@@ -12,5 +12,4 @@ public interface Repository<T,K> {
     List<T> findByTitle(String title);
     List<T> findAll();
     List<T> findByAuthorAndTitle(String author,String title);
-    List<T> findByPublishers(String publishers);
 }
