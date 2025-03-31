@@ -11,7 +11,7 @@
 ## Description du Projet
 
 
-Lexiandria est une application Java permettant de gérer une bibliothèque personnelle de livres et de suivre la progression de lecture de chaque ouvrage enregistré par un utilisateur. Grâce à une interface graphique intuitive, l'utilisateur peut scanner ses livres, les ajouter à sa collection et les consulter facilement. Il peut ainsi organiser sa bibliothèque de manière efficace et classer ses lectures selon leur statut : en cours, terminées, à lire plus tard ou encore favorites.
+Lexandria est une application Java permettant de gérer une bibliothèque personnelle de livres et de suivre la progression de lecture de chaque ouvrage enregistré par un utilisateur. Grâce à une interface graphique intuitive, l'utilisateur peut scanner ses livres, les ajouter à sa collection et les consulter facilement. Il peut ainsi organiser sa bibliothèque de manière efficace et classer ses lectures selon leur statut : en cours, terminées, à lire plus tard ou encore favorites.
 
 L'utilisateur peut également configurer diverses informations liées au suivi de lecture, comme la date de début et de fin de lecture.
 
@@ -31,7 +31,7 @@ L'architecture retenue pour ce projet est _model-view-presenter_.
 
 
 
-  A. MVC
+A. MVC
 - Permet des tests qui seraient difficiles autrement, notamment parce que la mise à jour de la View est compliquée à tester unitairement.
 
 - Le Controller est fortement dépendant de la View et du Model et est responsable de leur liaison via addObserver.
