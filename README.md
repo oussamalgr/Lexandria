@@ -11,19 +11,20 @@
 ## Description du Projet
 
 
-Lexandria est une application Java permettant de gérer une bibliothèque personnelle de livres et de suivre la progression de lecture de chaque ouvrage enregistré par un utilisateur. Grâce à une interface graphique intuitive, l'utilisateur peut scanner ses livres, les ajouter à sa collection et les consulter facilement. Il peut ainsi organiser sa bibliothèque de manière efficace et classer ses lectures selon leur statut : en cours, terminées, à lire plus tard ou encore favorites.
 
-L'utilisateur peut également configurer diverses informations liées au suivi de lecture, comme la date de début et de fin de lecture.
+Lexandria est une application Java permettant aux utilisateurs de gérer leur bibliothèque personnelle de manière intuitive et efficace. Grâce à un système de scan, ils peuvent ajouter rapidement des livres à leur collection ou les enregistrer manuellement. Chaque ouvrage peut être classé selon son statut de lecture, qu'il soit en cours, terminé, abandonné ou à lire plus tard, offrant ainsi un suivi précis de la progression de lecture. L’application permet également aux utilisateurs de laisser des commentaires et d’attribuer des notes aux livres selon plusieurs critères, tels que l'originalité ou des aspects spécifiques au genre : romance, fantasy,fun, originalité, pédagogie,...
 
-L'application propose aussi des fonctionnalités avancées, telles que la possibilité de laisser un avis, de noter un livre selon différents critères (romance, thriller, etc.) ou encore de filtrer ses ouvrages personnels.
+Pour enrichir l’expérience, Lexandria propose un système de recommandation. Un outil de filtrage avancé permet également d’explorer sa bibliothèque selon divers critères, comme l’auteur, le statut ou encore si le livre a été ajouté aux favoris. 
 
-Enfin, l'utilisateur pourra accéder à des statistiques de lecture et vérifier la disponibilité d'un livre dans les grandes enseignes (Fnac, Amazon, etc.).
+De plus, l’application offre un accès à des statistiques de lecture détaillées, permettant aux lecteurs de suivre leur évolution, notamment le nombre de livres en cours, terminés,abandonnés,...
+
+ Enfin, Lexandria intègre une fonctionnalité permettant de vérifier la disponibilité d’un livre dans des enseignes majeures comme Fnac, Amazon et Club, facilitant ainsi l’achat ou l’emprunt de nouveaux ouvrages.
 
 ## Diagramme de Classe
 
 Le diagramme de classe ci-dessous illustre la structure du modèle de l'application. 
 
-![Diagramme de classe](./images/diagramme_classe.png)
+![Diagramme de classe](./images/LexandriaUML.png)
 
 ## Choix de l'Architecture
 
@@ -32,20 +33,20 @@ L'architecture retenue pour ce projet est _model-view-presenter_.
 
 
 A. MVC
-- Permet des tests qui seraient difficiles autrement, notamment parce que la mise à jour de la View est compliquée à tester unitairement.
 
 - Le Controller est fortement dépendant de la View et du Model et est responsable de leur liaison via addObserver.
 
 - La View dépend faiblement du Model grâce au pattern Observer.
 
 B. MVP
+
 - La View ne dépend pas du Model.
 
 - Le Presenter dépend de la View et du Model.
 
 - Suppression de la liaison directe entre le Model et la View, car le Presenter gère leurs interactions.
 
-- La View est passive : elle ne donne plus aucun ordre et ne contient plus de logique. Elle ne nécessite donc plus de tests unitaires (le Model reste à tester comme en MVC, et le Presenter se teste comme le Controller via Mockito).
+- La View est passive : elle ne donne plus aucun ordre et ne contient plus de logique. Elle ne nécessite donc plus de tests unitaires (le Model reste à tester comme en MVC, et le Presenter se teste comme le Controller via Mockito p.e).
 
 C. MVVM
 - MVVM a été délaissé, car il est bien plus adapté aux applications mobiles.
