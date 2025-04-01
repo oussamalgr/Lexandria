@@ -15,7 +15,7 @@ public class ConnectionManager {
                 String url = "jdbc:sqlite:sql-data/demo.db";
                 connection = DriverManager.getConnection(url);
             }catch (SQLException ex){
-                throw new RepositoryException("Failed to connect",ex);
+                return null;
             }
         }
         return connection;
@@ -25,9 +25,10 @@ public class ConnectionManager {
         try {
             if(connection != null && !connection.isClosed()){
                 connection.close();
+
             }
         }catch (SQLException ex){
-            throw new RepositoryException("Unable to close",ex);
+            
         }
     }
 
