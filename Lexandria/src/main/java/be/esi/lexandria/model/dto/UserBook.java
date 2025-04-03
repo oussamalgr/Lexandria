@@ -2,7 +2,7 @@ package be.esi.lexandria.model.dto;
 
 import java.time.LocalDate;
 
-public class UserLibrary {
+public class UserBook {
     private long isbn;
     private int status_id;
     private  int current_page;
@@ -11,7 +11,7 @@ public class UserLibrary {
     private boolean favorite;
     private int num_user;
 
-    public UserLibrary(long isbn, int status_id, int current_page, LocalDate date_started, LocalDate date_finished, boolean favorite, int num_user) {
+    public UserBook(long isbn, int status_id, int current_page, LocalDate date_started, LocalDate date_finished, boolean favorite, int num_user) {
         this.isbn = isbn;
         this.status_id = status_id;
         this.current_page = current_page;
