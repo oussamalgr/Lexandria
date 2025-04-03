@@ -360,15 +360,15 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
 
 ## Maquettes 
 
-Voici les deux interfaces principales de notre applications :
+Voici les deux interfaces principales de notre application :
 
 ![Main page](./images/main.png)
 
 ![detail page](./images/detailPage.png)
 
-Un fichier book fxml représentant la première image est dépose dans le dossier "images".
+Un fichier book fxml représentant la première image a été déposée dans le dossier "images".
 
-Remarque : Les données des livres sont affichés dynamiquement via du code java et sont donc absente du fichier "book.fxml"
+Remarque : Les données des livres sont affichées dynamiquement via du code java et sont donc absentes du fichier "book.fxml"
 
 ## Installation et utilisation
 
