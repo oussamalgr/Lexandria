@@ -28,7 +28,7 @@ public class ConnectionManager {
 
             }
         }catch (SQLException ex){
-            
+
         }
     }
 

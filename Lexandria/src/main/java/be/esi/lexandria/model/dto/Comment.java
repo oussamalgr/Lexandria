@@ -1,0 +1,45 @@
+package be.esi.lexandria.model.dto;
+
+import java.time.LocalDate;
+
+public class Comment {
+    private int id;
+    private String comment_text;
+    private LocalDate comment_date;
+    private long  book_isbn;
+    private int num_user;
+
+
+    public Comment(int id, String comment_text, LocalDate comment_date, long book_isbn, int num_user) {
+        this.id = id;
+        this.comment_text = comment_text;
+        this.comment_date = comment_date;
+        this.book_isbn = book_isbn;
+        this.num_user = num_user;
+    }
+
+
+    public void setComment_text(String comment_text) {
+        this.comment_text = comment_text;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getComment_text() {
+        return comment_text;
+    }
+
+    public LocalDate getComment_date() {
+        return comment_date;
+    }
+
+    public long getBook_isbn() {
+        return book_isbn;
+    }
+
+    public int getNum_user() {
+        return num_user;
+    }
+}
