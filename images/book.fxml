@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1">
+    <left>
+        <VBox fx:id="leftPane" prefHeight="400.0" prefWidth="200.0" spacing="10.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </padding>
+            <children>
+                <Label style="-fx-font-weight: bold;" text="Filtres" />
+                <Button fx:id="home" maxWidth="Infinity" mnemonicParsing="false" text="Home" />
+                <Button fx:id="readingButton" maxWidth="Infinity" mnemonicParsing="false" text="Reading" />
+                <Button fx:id="finishedButton" maxWidth="Infinity" mnemonicParsing="false" text="Finished" />
+                <Button fx:id="abandonedButton" maxWidth="Infinity" mnemonicParsing="false" text="Abandoned" />
+                <Button fx:id="favoriteButton" maxWidth="Infinity" mnemonicParsing="false" text="Favorite" />
+                <Button fx:id="toReadButton" maxWidth="Infinity" mnemonicParsing="false" text="ToRead" />
+
+                <Pane VBox.vgrow="ALWAYS" /> <!-- Espace vide extensible -->
+
+                <VBox alignment="CENTER" spacing="20.0">
+                    <Label text="Scannez un livre à ajouter" />
+                    <Button fx:id="scanButton" mnemonicParsing="false" text="Scan" />
+                </VBox>
+
+                <VBox alignment="CENTER" spacing="20.0">
+                    <Label text="Ajouter un livre manuellement" />
+                    <Button fx:id="manualButton" mnemonicParsing="false" text="Manuellement" />
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+    <top>
+        <HBox fx:id="topPane" alignment="CENTER" prefHeight="60.0" prefWidth="800.0" spacing="10.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </padding>
+            <children>
+                <Label text="Filtre:" />
+                <ComboBox fx:id="filterComboBox" prefWidth="150.0" promptText="..." />
+                <HBox alignment="CENTER" spacing="10.0">
+                    <TextField fx:id="searchField" prefWidth="300.0" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="goButton" mnemonicParsing="false" text="Go" />
+                </HBox>
+            </children>
+        </HBox>
+    </top>
+    <right>
+        <VBox fx:id="rightPane" prefHeight="400.0" prefWidth="480.0" spacing="10.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </padding>
+            <children>
+                <Label style="-fx-font-weight: bold;" text="Recommandations du jour" />
+                <Button fx:id="resetButton" mnemonicParsing="false" text="Reset" />
+            </children>
+        </VBox>
+    </right>
+    <center>
+        <BorderPane fx:id="centerPane" prefHeight="400.0" prefWidth="207.0" BorderPane.alignment="CENTER">
+            <top>
+                <Label style="-fx-font-weight: bold; -fx-font-size: 16;" text="Votre bibliothèque" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets top="10.0" />
+                    </padding>
+                </Label>
+            </top>
+            <center>
+                <StackPane>
+                    <ScrollPane fx:id="scrollPane" fitToWidth="true">
+                        <content>
+                            <VBox fx:id="booksListView" spacing="10.0" alignment="CENTER"/>
+                        </content>
+                    </ScrollPane>
+                </StackPane>
+            </center>
+            <bottom>
+                <HBox alignment="CENTER" spacing="20.0" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                    </padding>
+                    <children>
+                        <Button fx:id="previousButton" mnemonicParsing="false" text="Previous" />
+                        <Label fx:id="pageInfoLabel" text="Showing 1-4 of 14 books" />
+                        <Button fx:id="nextButton" mnemonicParsing="false" text="Next" />
+                    </children>
+                </HBox>
+            </bottom>
+        </BorderPane>
+    </center>
+</BorderPane>

@@ -1,4 +1,4 @@
-# Nom du Projet
+# Lexendria
 
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=flat&logo=openjdk&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white) ![Markdown](https://img.shields.io/badge/Markdown-000000?style=flat&logo=markdown&logoColor=white)    
 
@@ -31,7 +31,6 @@ Le diagramme de classe ci-dessous illustre la structure du modèle de l'applicat
 L'architecture retenue pour ce projet est _model-view-presenter_.
 
 
-
 A. MVC
 
 - Le Controller est fortement dépendant de la View et du Model et est responsable de leur liaison via addObserver.
@@ -61,7 +60,6 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Étape(s)
       1. Cliquer sur le bouton "Importer un livre".
       2. Sélectionner le fichier image.
-      3. Valider l’importation en cliquant sur le bouton "Valider"
    - Données d'entrée : 
       - Une photo (png,jpeg,jpg)
    - Résultat attendu : 
@@ -97,25 +95,13 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Étape(s) :
       1. Cliquer sur le bouton "Importer un livre".
       2. Sélectionner le fichier image.
-      3. Valider l’importation en cliquant sur le bouton "Valider".
-
    - Données d'entrée : 
             - Une image (png,jpeg,jpg)
 
    - Résultat attendu : 
       - Message d'erreur et prompt invitant l'utilisateur à réessayer
+
 - T5
-
-   - Scénario : Validation  de l'importation d'une image sans avoir importer une image
-   - Étape(s) :
-        3. Valider l’importation (sans image) en cliquant sur le bouton "Valider".
-
-   - Donnée d'entrée :
-      - Aucune 
-   - Résultat :
-      - Message d'erreur 
-
-- T6
    - Scénario :  Rechercher un livre par titre
    - Étape(s) :
       1. Entrer le titre du/des livre(s) recherchés.
@@ -125,7 +111,7 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu :
       - Le(s) livre(s) correspondant(s) au filtre sont/est affiché(s).
 
-- T7
+- T6
    - Scénario :  Rechercher un livre par auteur
    - Étape(s) :
       1. Entrer l'auteur du/des livre(s) recherché(s).
@@ -136,7 +122,7 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
       - Le(s) livre(s) correspondant(s) au filtre sont/est affiché(s).
       
 
-- T8 
+- T7
    - Scénario : Demarrage initial de l'application
    - Étape(s) : 
       - Lancer l'application
@@ -145,7 +131,7 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu :
       - L’interface s’affiche correctement, aucun livre n'est affiché, tout est vierge et aucune erreur ne se produit.
 
-- T9 
+- T8 
 
    - Scénario : Démarrage de l'application après des ajouts de commentaires ou livres
    - Étape(s) : 
@@ -155,7 +141,7 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultats attendu :
       - Les livres en base de données sont affichés au démarrage.
 
-- T10
+- T9
 
    - Scénario :  Supprimer un livre personnel
    - Étape(s):
@@ -167,13 +153,22 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
       - Livre disaru de la liste des livres personnels
       - suppression du livre de la base de données
 
+- T10 
+   - Scénario : Changer l'état d'un livre
+   - Étape(s):
+         1. Passer un livre d'un état à un autre par exemple (toRead à finsihed) en selectionnant le bon paramètre.
+   - Données d'entrée : 
+      - Aucun
+   - Résultat attendu : 
+      - Livre n'apparait plus dans la liste des livres toRead (à lire)
+      - Livre apparait dans la liste des livres finished. 
+
 - T11  
    - Scénario :  Ajouter un commentaire pour un livre
    - Étape(s) :
       1. Sélectionner un livre.
-      2. Cliquer sur "Mettre un commentaire".
-      3. Saisir le commentaire et valider.
-
+      2. Saisir le commentaire
+      3. Valider
    - Données d'entrée :
        - "Bonne surprise je recommande".
    - Résultat attendu : 
@@ -234,7 +229,7 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
 - T16
     - Scénario : Ajouter un livre aux favoris
    - Étape(s) :
-      1. Cliquer sur le logo "favori" pour le livre souhaité
+      1. Cliquer sur "favori" sur le livre souhaité
 
    - Données d'entrée :
       - Aucune
@@ -326,21 +321,54 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
 | Qui       | Description  
 |--         | --
 |Tous       | Analyse du projet.
-|Alice      | Initialisation de Git
-|Bob        | Configuration de l'environnement de développement
+|Oussama    | Initialisation de Git
+|Jashan     | Installation et configuration de l'environnement de développement (JDK, IDE, dépendances).
 
 ### Semaine 2 - 6H
 
 | Qui       | Description  
 |--         | --
-|Alice      | Implémentation de la partie OCR
-|Bob        | Implémentation de la base de données
+|Tous       | Reflexion sur la partie base de données du projet et Classes java
+|Oussama    | Création du diagramme UML 
+|Jashan     | Création des premiers croquis FXML de l’interface utilisateur.
 
 
-### Semaine 3 - 6H
+### Semaine 3 - 12H
+| Qui       | Description  
+|--         | --
+|Tous       | Démarrage du projet Java : codage du squelette de l'application (model).
+|Oussama    | Mise en place de la connexion à la base de données.
+|Jashan     | Création des scripts SQL pour la structure de la base de données (tables, relations, contraintes).
+|Oussama    | Implémentation connexion API et des classes webSearcher
+|Jashan     | Implémentation de la classe scanner
 
-...
+### Semaine 4 - 6H
 
+| Qui       | Description  
+|--         | --
+|Tous       | implémentation des différentes view en FXML et presenter
+|Oussama    | Amélioration du style de l'interface graphique
+|Jashan     | Gestion de la génération des fichiers csv sur les statistiques utilisateurs
+
+
+### Semaine 5 - 6H
+| Qui       | Description  
+|--         | --
+|Tous       | Tests, débogage et finalisation de l'application
+|Oussama    | finalisation et amélioration de la fluidité de l'interface utilisateur
+|Jashan     | Optimisation du code 
+
+## Maquettes 
+
+Voici les deux interfaces principales de notre applications :
+
+![Main page](./images/main.png)
+
+![detail page](./images/detailPage.png)
+
+Un fichier book fxml représentant la première image est dépose dans le dossier "images".
+
+Remarque : Les données des livres sont affichés dynamiquement via du code java et sont donc absente du fichier "book.fxml"
 
 ## Installation et utilisation
 
