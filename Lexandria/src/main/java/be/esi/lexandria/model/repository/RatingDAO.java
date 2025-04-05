@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class RatingDAO {
-    private Connection connection;
+    private final Connection connection;
 
     public RatingDAO(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "Connexion requise");
@@ -97,11 +97,11 @@ public class RatingDAO {
 
     Optional<Rating> findById(long paramIsbn) {
         String sql = """
-                SELECT 
-                    * 
-                FROM 
+                SELECT\s
+                    *\s
+                FROM\s
                     rating
-                WHERE 
+                WHERE\s
                     book_isbn = ?
                 """;
         Rating rating = null;

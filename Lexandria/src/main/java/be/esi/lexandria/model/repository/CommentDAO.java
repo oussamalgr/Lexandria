@@ -11,8 +11,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class CommentDAO {
-    private Connection connection;
-    private DateTimeFormatter formatter;
+    private final Connection connection;
+    private final DateTimeFormatter formatter;
 
     public CommentDAO(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "Connection is required");

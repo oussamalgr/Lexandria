@@ -8,8 +8,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RatingRepository {
-    private Map<Long, Rating> ratingCache;
-    private RatingDAO ratingDAO;
+    private final Map<Long, Rating> ratingCache;
+    private final RatingDAO ratingDAO;
 
     public RatingRepository() {
         Connection connection = ConnectionManager.getConnection();
