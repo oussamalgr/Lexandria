@@ -38,15 +38,9 @@ public class RatingRepository {
         return result;
     }
 
-    public Rating findById(long isbn) {
-        Rating rating = ratingCache.get(isbn);
-        if (rating == null) {
-            rating = ratingDAO.findById(isbn);
-            if (rating != null) {
-                ratingCache.put(isbn, rating);
-            }
-        }
-        return rating;
+    public Optional<Rating> findById(long isbn) {
+        return Optional.ofNullable(ratingCache.get(isbn))
+                .or(() -> ratingDAO.findById(isbn));
     }
 
     List<Rating> findAll() {

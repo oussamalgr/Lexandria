@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class CommentDAO {
     private Connection connection;
@@ -101,7 +102,7 @@ public class CommentDAO {
         return comments;
     }
 
-    public Comment findById(int id) {
+    public Optional<Comment> findById(int id) {
         String sql = "SELECT * FROM Comment WHERE id = ?";
         Comment comment = null;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -109,13 +110,14 @@ public class CommentDAO {
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 comment = extractCommentFromResultSet(rs);
+                return Optional.of(comment);
             }
         } catch (SQLException e) {
             System.out.println("=".repeat(100));
             System.out.println("FindById CommentDAO : " + e.getMessage());
             System.out.println("=".repeat(100));
         }
-        return comment;
+        return Optional.empty();
     }
 
     public boolean delete(int id) {

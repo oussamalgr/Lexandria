@@ -43,15 +43,9 @@ public class CommentRepository {
         return new ArrayList<>(commentCache.values());
     }
 
-    public Comment findById(int id) {
-        Comment comment = commentCache.get(id);
-        if (comment == null) {
-            comment = commentDAO.findById(id);
-            if (comment != null) {
-                commentCache.put(id, comment);
-            }
-        }
-        return comment;
+    public Optional<Comment> findById(int id) {
+        return Optional.ofNullable(commentCache.get(id))
+                .or(() -> commentDAO.findById(id));
     }
 
     public boolean delete(int id) {

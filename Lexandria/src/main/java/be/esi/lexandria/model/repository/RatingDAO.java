@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class RatingDAO {
     private Connection connection;
@@ -94,7 +95,7 @@ public class RatingDAO {
         return updatedRows; // Retourne le nombre de lignes affectées
     }
 
-    Rating findById(long paramIsbn) {
+    Optional<Rating> findById(long paramIsbn) {
         String sql = """
                 SELECT 
                     * 
@@ -117,6 +118,7 @@ public class RatingDAO {
                     int originality = rs.getInt("originality_rating");
 
                     rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality);
+                    return Optional.of(rating);
                 }
             }
         } catch (SQLException e) {
@@ -124,7 +126,7 @@ public class RatingDAO {
             System.out.println("FindId RatingDao : " + e.getMessage());
             System.out.println("=".repeat(100));
         }
-        return rating;
+        return Optional.empty();
     }
 
     List<Rating> findAll() {
