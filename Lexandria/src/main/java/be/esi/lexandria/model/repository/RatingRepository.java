@@ -1,12 +1,10 @@
 package be.esi.lexandria.model.repository;
 
+import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.Rating;
 
 import java.sql.Connection;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RatingRepository {
@@ -27,13 +25,38 @@ public class RatingRepository {
     }
 
     public boolean save(Rating rating) {
-        return ratingDAO.save(rating);
+        long isbn = ratingDAO.save(rating);
+        boolean result = false;
+        if (isbn != 0) {
+            ratingCache.put(
+                    isbn, new Rating(isbn, rating.getRomance_rating(), rating.getThriller_rating(),
+                            rating.getFantasy_rating(), rating.getFun_rating(), rating.getEducational_rating(),
+                            rating.getOriginal_rating()
+            ));
+            result = true;
+        }
+        return result;
     }
-    // todo problématique de pas pouvoir mettre le nouveau rating dans le cache directement en récupérant
-    // todo l'id autogénéré retourné par userDao.save()
+
+    public Rating findById(long isbn) {
+        Rating rating = ratingCache.get(isbn);
+        if (rating == null) {
+            rating = ratingDAO.findById(isbn);
+            if (rating != null) {
+                ratingCache.put(isbn, rating);
+            }
+        }
+        return rating;
+    }
 
     List<Rating> findAll() {
         return new ArrayList<>(ratingCache.values());
+    }
+
+    public boolean delete(long isbn) {
+        boolean result = ratingDAO.delete(isbn);
+        ratingCache.remove(isbn);
+        return result;
     }
 
     private void loadCache() {
@@ -41,15 +64,12 @@ public class RatingRepository {
                 rating -> ratingCache.put(rating.getBook_isbn(), rating)
         );
     }
-    // todo problématique car on aura plusieurs fois le même isbn pour des clés différentes
 
     private void close() {
         ConnectionManager.close();
     }
 
-    /*
-    public findById(long id) : Rating
-    default delete(long id) : boolean
-    default ratingRecommandations : List<Book>
-    */
+    public List<Book> ratingRecommandations() {
+        return ratingDAO.ratingRecommandations();
+    }
 }

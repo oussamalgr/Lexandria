@@ -1,5 +1,6 @@
 package be.esi.lexandria.model.repository;
 
+import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.Rating;
 
 import java.sql.Connection;
@@ -17,14 +18,35 @@ public class RatingDAO {
         this.connection = Objects.requireNonNull(connection, "Connexion requise");
     }
 
-    public boolean save(Rating rating) {
-        return insert(rating);
+    long save(Rating rating) {
+        long result = 0;
+        String sql = "SELECT COUNT(*) FROM rating WHERE book_isbn = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, rating.getBook_isbn());
+            ResultSet rs = stmt.executeQuery();
+            boolean found = rs.next() && rs.getInt(1)>0;
+            if (found) {
+                if (this.update(rating)>0) {
+                    result = rating.getBook_isbn();
+                }
+            } else {
+                if (this.insert(rating)) {
+                    result = rating.getBook_isbn();
+                }
+            }
+        }
+        catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("Save RatingDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return result;
     }
 
     private boolean insert(Rating rating) {
         String sql = """
                 INSERT INTO\s
-                    ratings (book_isbn, romance_rating, thriller_rating, fantasy_rating, fun_rating,
+                    rating (book_isbn, romance_rating, thriller_rating, fantasy_rating, fun_rating,
                     educational_rating, originality_rating)\s
                 VALUES\s
                     (?, ?, ?, ?, ?, ?, ?)
@@ -48,11 +70,66 @@ public class RatingDAO {
         return inserted;
     }
 
+    private int update(Rating rating) {
+        String sql = """
+                UPDATE rating
+                SET
+                    romance_rating = ?, thriller_rating = ?, fantasy_rating = ?, fun_rating = ?,
+                    educational_rating = ?, originality_rating = ?
+                """;
+        int updatedRows = 0;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, rating.getRomance_rating());
+            stmt.setInt(2, rating.getThriller_rating());
+            stmt.setInt(3, rating.getFantasy_rating());
+            stmt.setInt(4, rating.getFun_rating());
+            stmt.setInt(5, rating.getEducational_rating());
+            stmt.setInt(6, rating.getOriginal_rating());
+            updatedRows = stmt.executeUpdate();
 
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("Update RatingDao : " + e.getMessage());
+            System.out.println("=".repeat(100));        }
+        return updatedRows; // Retourne le nombre de lignes affectées
+    }
 
-    public List<Rating> findAll() {
-        List<Rating> users = new ArrayList<>();
-        String sql = "SELECT * FROM ratings";
+    Rating findById(long paramIsbn) {
+        String sql = """
+                SELECT 
+                    * 
+                FROM 
+                    rating
+                WHERE 
+                    book_isbn = ?
+                """;
+        Rating rating = null;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, paramIsbn);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    long isbn = rs.getInt("book_isbn");
+                    int romance = rs.getInt("romance_rating");
+                    int thriller = rs.getInt("thriller_rating");
+                    int fantasy = rs.getInt("fantasy_rating");
+                    int fun = rs.getInt("fun_rating");
+                    int educational = rs.getInt("educational_rating");
+                    int originality = rs.getInt("originality_rating");
+
+                    rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("FindId RatingDao : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return rating;
+    }
+
+    List<Rating> findAll() {
+        List<Rating> ratings = new ArrayList<>();
+        String sql = "SELECT * FROM rating";
         try (PreparedStatement stmt = connection.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
@@ -65,20 +142,32 @@ public class RatingDAO {
                 int originality = rs.getInt("originality_rating");
 
                 Rating rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality);
-                users.add(rating);
+                ratings.add(rating);
             }
         } catch (SQLException e) {
             System.out.println("=".repeat(100));
             System.out.println("FindAll RatingDao : " + e.getMessage());
             System.out.println("=".repeat(100));
         }
-        return users;
+        return ratings;
     }
 
+    boolean delete(long isbn) {
+        String sql = "DELETE FROM rating WHERE book_isbn = ?";
+        boolean result = false;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, isbn);
+            stmt.executeUpdate();
+            result = true;
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("delete RatingDao : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return result;
+    }
 
-    /*
-    default findById(long id) : Rating
-    default delete(long id) : boolean
-    default ratingRecommandations : List<Book>
-    */
+    List<Book> ratingRecommandations() {
+        return new ArrayList<>();
+    }
 }
