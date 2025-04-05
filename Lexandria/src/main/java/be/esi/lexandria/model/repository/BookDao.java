@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class BookDao {
 
@@ -32,6 +31,10 @@ public class BookDao {
             pstmt.setLong(1, ISBN);
             ResultSet result = pstmt.executeQuery();
             {
+                if(!result.next()){
+                    return Optional.empty();
+                }
+
                 long isbn = result.getLong("isbn");
                 String title = result.getString("title");
                 String author = result.getString("author");
@@ -41,6 +44,7 @@ public class BookDao {
                 String publishers = result.getString("publishers");
 
                 String date_published = result.getString("publish_date");
+                System.out.println(date_published);
                 LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
                 String date_added = result.getString("added_date");
@@ -58,14 +62,14 @@ public class BookDao {
 
 
     boolean save(Book book) {
-        if (findByID(book.isbn()).isEmpty()) {
+        if (findByID(book.isbn()).isPresent()) {
             return false;
         }
 
         String SQLQuery = """
                 INSERT INTO books
                     (isbn,title,author,description,total_pages,cover_images,publishers,publish_date)
-                    (?,?,?,?,?,?,?,?)
+                    VALUES(?,?,?,?,?,?,?,?)
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setLong(1, book.isbn());
@@ -80,13 +84,14 @@ public class BookDao {
             int status = pstmt.executeUpdate();
             return status > 0;
         } catch (SQLException ex) {
+            System.out.println(ex);
             return false;
         }
     }
 
     boolean delete(long ISBN) {
         String SQLQuery = "DELETE FROM books where isbn = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery) {
+        try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setLong(1, ISBN);
             int status = pstmt.executeUpdate();
             return status > 0;
@@ -168,13 +173,13 @@ public class BookDao {
         return allBooks;
     }
 
-    public List<Book> findByAuthorAndTitle(String author, String title) {
+    public List<Book> findByAuthorAndTitle(String authorName, String titleBook) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = "SELECT * FROM books WHERE title like ? and author like ?";
         try{
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1,"%"+ title + "%");
-            pstmt.setString(2,"%" + author+"%");
+            pstmt.setString(1,"%"+ titleBook + "%");
+            pstmt.setString(2,"%" + authorName+"%");
             ResultSet result = pstmt.executeQuery();
             {
                 while(result.next()){
