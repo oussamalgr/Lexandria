@@ -1,11 +1,10 @@
 package be.esi.lexandria.model.dto;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 public record Book(long isbn, String author, String title, String summary,
                    String image, int nbPages, String publishers,
-                   LocalDate publishDate, LocalDateTime addedDate) {
+                   LocalDate publishDate, LocalDate addedDate) {
 
     public long getIsbn() {
         return isbn;
@@ -47,7 +46,7 @@ public record Book(long isbn, String author, String title, String summary,
     }
 
 
-    public LocalDateTime getAddedDate() {
+    public LocalDate getAddedDate() {
         return addedDate;
     }
 }
