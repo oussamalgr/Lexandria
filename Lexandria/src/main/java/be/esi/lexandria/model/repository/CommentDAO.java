@@ -1,0 +1,145 @@
+package be.esi.lexandria.model.repository;
+
+import be.esi.lexandria.model.dto.Comment;
+
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+public class CommentDAO {
+    private Connection connection;
+    private DateTimeFormatter formatter;
+
+    public CommentDAO(Connection connection) {
+        this.connection = Objects.requireNonNull(connection, "Connection is required");
+        this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    }
+
+    public int save(Comment comment) {
+        String sql = "SELECT COUNT(*) FROM Comment WHERE id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, comment.getId());
+            ResultSet rs = stmt.executeQuery();
+            boolean exists = rs.next() && rs.getInt(1) > 0;
+            if (exists) {
+                int updated = update(comment);
+                return updated > 0 ? comment.getId() : -1;
+            } else {
+                return insert(comment);
+            }
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("save CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+            return -1;
+        }
+    }
+
+    private int insert(Comment comment) {
+        String sql = """
+                INSERT INTO Comment (comment_text, comment_date, book_isbn, NumUser)
+                VALUES (?, ?, ?, ?)
+                """;
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, comment.getComment_text());
+            stmt.setString(2, formatter.format(comment.getComment_date()));
+            stmt.setLong(3, comment.getBook_isbn());
+            stmt.setInt(4, comment.getNum_user());
+            stmt.executeUpdate();
+
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1); // ID généré
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("insert CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return -1;
+    }
+
+    private int update(Comment comment) {
+        String sql = """
+                UPDATE Comment
+                SET comment_text = ?, comment_date = ?, book_isbn = ?, NumUser = ?
+                WHERE id = ?
+                """;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, comment.getComment_text());
+            stmt.setString(2, formatter.format(comment.getComment_date()));
+            stmt.setLong(3, comment.getBook_isbn());
+            stmt.setInt(4, comment.getNum_user());
+            stmt.setInt(5, comment.getId());
+
+            return stmt.executeUpdate(); // nombre de lignes modifiées
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("update CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+            return 0;
+        }
+    }
+
+    public List<Comment> findAll() {
+        List<Comment> comments = new ArrayList<>();
+        String sql = "SELECT * FROM Comment";
+        try (PreparedStatement stmt = connection.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                comments.add(extractCommentFromResultSet(rs));
+            }
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("FindAll CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return comments;
+    }
+
+    public Comment findById(int id) {
+        String sql = "SELECT * FROM Comment WHERE id = ?";
+        Comment comment = null;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                comment = extractCommentFromResultSet(rs);
+            }
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("FindById CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return comment;
+    }
+
+    public boolean delete(int id) {
+        String sql = "DELETE FROM Comment WHERE id = ?";
+        boolean deleted = false;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            deleted = stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("Delete CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return deleted;
+    }
+
+    private Comment extractCommentFromResultSet(ResultSet rs) throws SQLException {
+        int id = rs.getInt("id");
+        String text = rs.getString("comment_text");
+        LocalDate date = rs.getDate("comment_date").toLocalDate();
+        date = LocalDate.parse(formatter.format(date));
+        long isbn = rs.getLong("book_isbn");
+        int user = rs.getInt("NumUser");
+
+        return new Comment(id, text, date, isbn, user);
+    }
+}

@@ -55,7 +55,9 @@ public class RatingRepository {
 
     public boolean delete(long isbn) {
         boolean result = ratingDAO.delete(isbn);
-        ratingCache.remove(isbn);
+        if (result) {
+            ratingCache.remove(isbn);
+        }
         return result;
     }
 
