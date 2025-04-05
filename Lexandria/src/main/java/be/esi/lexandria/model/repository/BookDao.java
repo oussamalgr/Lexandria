@@ -81,8 +81,8 @@ public class BookDao {
             pstmt.setString(7, book.publishers());
             String publish_date = formatter.format(book.publishDate());
             pstmt.setString(8, publish_date);
-            int status = pstmt.executeUpdate();
-            return status > 0;
+            int row_saved = pstmt.executeUpdate();
+            return row_saved > 0;
         } catch (SQLException ex) {
             System.out.println(ex);
             return false;
@@ -93,8 +93,8 @@ public class BookDao {
         String SQLQuery = "DELETE FROM books where isbn = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setLong(1, ISBN);
-            int status = pstmt.executeUpdate();
-            return status > 0;
+            int row_deleted = pstmt.executeUpdate();
+            return row_deleted > 0;
         } catch (SQLException ex) {
             return false;
         }
