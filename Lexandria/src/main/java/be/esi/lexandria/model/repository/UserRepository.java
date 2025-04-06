@@ -55,4 +55,8 @@ public class UserRepository {
 
     }
 
+    public void close(){
+        ConnectionManager.close();
+    }
+
 }
