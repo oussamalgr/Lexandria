@@ -84,16 +84,12 @@ public class UserBookRepository {
     public boolean updateRating(long isbn, int romance, int fun, int fantasy, int thriller, int educational, int originality) {
         boolean updated = userBookDao.updateRating(isbn, num_user, romance, fun, fantasy, thriller, educational, originality);
         if (updated) {
-            refreshCacheEntry(isbn);
+            userBookDao.findUserBookByID(isbn, num_user).ifPresent(userBook -> userBookCache.put(isbn, userBook));
         }
         return updated;
     }
 
 
-    private void refreshCacheEntry(long isbn) {
-        userBookDao.findByID(isbn, num_user).ifPresent(book -> bookCache.put(isbn, book));
-        userBookDao.findUserBookByID(isbn, num_user).ifPresent(userBook -> userBookCache.put(isbn, userBook));
-    }
 
     public List<Book> findAll() {
         return new ArrayList<>(bookCache.values());
@@ -135,13 +131,20 @@ public class UserBookRepository {
     }
 
     public boolean update_date_started(long ISBN, int num_user, LocalDate date_started) {
-        return userBookDao.update_date_started(ISBN, num_user, date_started);
+        boolean isUpdated = userBookDao.update_date_started(ISBN, num_user, date_started);
+        if(isUpdated){
+            userBookDao.findUserBookByID(ISBN, num_user).ifPresent(userBook -> userBookCache.put(ISBN, userBook));
+        }
+        return isUpdated;
     }
 
     public boolean update_date_finished(long ISBN, int num_user, LocalDate date_finished) {
-        return userBookDao.update_date_finished(ISBN, num_user, date_finished);
+        boolean isUpdated = userBookDao.update_date_finished(ISBN, num_user, date_finished);
+        if(isUpdated){
+            userBookDao.findUserBookByID(ISBN, num_user).ifPresent(userBook -> userBookCache.put(ISBN, userBook));
+        }
+        return isUpdated;
     }
-
     public LocalDate get_date_started(long ISBN, int num_user) {
         return userBookDao.get_date_started(ISBN, num_user);
     }
