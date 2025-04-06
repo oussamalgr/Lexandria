@@ -544,7 +544,7 @@ public class UserBookDao {
         }
     }
 
-
+/*
     int get_current_page(long ISBN, int num_user) {
         if (findByID(ISBN, num_user).isEmpty()) {
             return -1;
@@ -565,6 +565,8 @@ public class UserBookDao {
 
         }
     }
+
+
 
 
     LocalDate get_date_started(long ISBN, int num_user) {
@@ -610,7 +612,7 @@ public class UserBookDao {
         }
 
     }
-
+*/
 
     boolean delete(long ISBN, int num_user) {
         if (findByID(ISBN, num_user).isEmpty()) {

@@ -43,6 +43,13 @@ public class UserBookRepository {
     }
 
 
+    // Peut être utiliser pour récuperer la date, current_page etc...
+    public Optional<UserBook> findUserBookByID(long ISBN){
+        return  userBookDao.findUserBookByID(ISBN,num_user);
+    }
+
+
+
     public Optional<Book> findByID(long ISBN) {
         return Optional.ofNullable(bookCache.get(ISBN)).or(() -> userBookDao.findByID(ISBN, num_user));
     }
@@ -95,11 +102,15 @@ public class UserBookRepository {
         return userBookDao.findInProgressBooks(num_user);
     }
 
+    /*
+
+
+
     public int get_current_page(long ISBN) {
         return userBookDao.get_current_page(ISBN, num_user);
     }
 
-
+ */
     public List<Book> findFavoriteBooks() {
         return userBookDao.findFavoriteBooks(num_user);
     }
@@ -112,14 +123,6 @@ public class UserBookRepository {
         return userBookDao.update_date_finished(ISBN, num_user, date_finished);
     }
 
-    public LocalDate get_date_started(long ISBN, int num_user) {
-        return userBookDao.get_date_started(ISBN, num_user);
-    }
-
-    public LocalDate get_date_finished(long ISBN, int num_user) {
-        return userBookDao.get_date_finished(ISBN, num_user);
-    }
-
 
     public boolean delete(long ISBN, int num_user) {
         boolean isDeleted = userBookDao.delete(ISBN, num_user);
@@ -128,6 +131,7 @@ public class UserBookRepository {
         }
         return isDeleted;
     }
+
 
     public void close() {
         ConnectionManager.close();
