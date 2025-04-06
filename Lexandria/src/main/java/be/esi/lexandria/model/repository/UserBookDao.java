@@ -28,7 +28,7 @@ public class UserBookDao {
 
 
     boolean save(UserBook userBook) {
-        if (findByID(userBook.getIsbn(), userBook.getNum_user()).isEmpty()) {
+        if (findByID(userBook.getIsbn(), userBook.getNum_user()).isPresent()) {
             return false;
         }
         String SQLQuery = """
@@ -73,7 +73,7 @@ public class UserBookDao {
                 String date_published = result.getString("publish_date");
                 LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                String date_added = result.getString("added_date");
+                String date_added = result.getString("added_date").substring(0, 10);
                 LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                 Book book = new Book(isbn, title, author, description, cover, total_pages,
@@ -85,6 +85,7 @@ public class UserBookDao {
         }
     }
 
+      /*
     List<Book> findByAuthor(String authorName, int num_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -128,6 +129,8 @@ public class UserBookDao {
         return books;
     }
 
+*/
+
     List<Book> findAll(int num_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -153,10 +156,10 @@ public class UserBookDao {
                     String date_published = result.getString("publish_date");
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
+                    String date_added = result.getString("added_date").substring(0, 10);
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author,title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }

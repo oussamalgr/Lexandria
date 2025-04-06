@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class UserBookRepository {
     private final UserBookDao userBookDao;
@@ -77,13 +78,24 @@ public class UserBookRepository {
         return new ArrayList<>(bookCache.values());
     }
 
+    /*
+
+
     public List<Book> findByTitle(String title) {
         return userBookDao.findByTitle(title, num_user);
+    }
+     */
+    public List<Book> findByTitle(String title){
+        return bookCache.values().stream()
+                .filter(book -> book.getTitle().toLowerCase().contains(title.toLowerCase()))
+                .collect(Collectors.toList());
     }
 
 
     public List<Book> findByAuthor(String author) {
-        return userBookDao.findByAuthor(author, num_user);
+        return bookCache.values().stream()
+                .filter(book -> book.getAuthor().toLowerCase().contains(author.toLowerCase()))
+                .collect(Collectors.toList());
     }
 
     public List<Book> findToReadBooks() {

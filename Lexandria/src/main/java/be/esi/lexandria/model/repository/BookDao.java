@@ -158,7 +158,8 @@ public class BookDao {
                 String date_published = result.getString("publish_date");
                 LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                String date_added = result.getString("added_date");
+                String date_added = result.getString("added_date").substring(0, 10);
+
                 LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                 Book book = new Book(isbn, title, author, description, cover, total_pages,
