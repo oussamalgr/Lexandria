@@ -11,14 +11,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class UserBookRepository {
     private final UserBookDao userBookDao;
     private final Map<Long, Book> bookCache;
-    private final Map<Long, UserBook> userBookCache;
     private int num_user;
 
     public UserBookRepository(int num_user) {
         Connection connection = ConnectionManager.getConnection();
         this.userBookDao = new UserBookDao(connection);
         this.bookCache = new ConcurrentHashMap<>();
-        this.userBookCache = new ConcurrentHashMap<>();
         this.num_user = num_user;
         loadCache();
     }
@@ -26,7 +24,6 @@ public class UserBookRepository {
     UserBookRepository(UserBookDao userBookDao, int num_user) {
         this.userBookDao = Objects.requireNonNull(userBookDao, "bookDao is required");
         this.bookCache = new ConcurrentHashMap<>();
-        this.userBookCache = new ConcurrentHashMap<>();
         this.num_user = num_user;
         loadCache();
 
@@ -35,60 +32,38 @@ public class UserBookRepository {
 
     private void loadCache() {
         userBookDao.findAll(num_user).forEach(book -> bookCache.put(book.isbn(), book));
-        userBookDao.findAllLibrary(num_user).forEach(userBook -> userBookCache.put(userBook.getIsbn(), userBook));
-
     }
 
     public boolean save(UserBook userBook) {
         boolean saved = userBookDao.save(userBook);
         if (saved) {
-            userBookDao.findByID(userBook.getIsbn(), num_user).ifPresent(book -> bookCache.put(book.isbn(), book));
-            userBookCache.put(userBook.getIsbn(), new UserBook(userBook.getIsbn(), num_user));
-
+            findByID(userBook.getIsbn()).ifPresent(book -> bookCache.put(book.isbn(), book));
         }
         return saved;
     }
 
 
-    public Optional<UserBook> findByID(long ISBN) {
-        return Optional.ofNullable(userBookCache.get(ISBN)).or(() -> userBookDao.findUserBookByID(ISBN, num_user));
-
+    public Optional<Book> findByID(long ISBN) {
+        return Optional.ofNullable(bookCache.get(ISBN)).or(() -> userBookDao.findByID(ISBN, num_user));
     }
 
     public boolean updateStatus(ReadingStatus status, long isbn) {
-        boolean updated = userBookDao.updateStatus(status, isbn, num_user);
-        if (updated) {
-            userBookDao.findUserBookByID(isbn, num_user).ifPresent(userBook -> userBookCache.put(isbn, userBook));
+        return userBookDao.updateStatus(status, isbn, num_user);
 
-        }
-        return updated;
     }
 
     public boolean updateFavorite(int isFavorite, long isbn) {
-        boolean updated = userBookDao.updateFavorite(isFavorite, isbn, num_user);
-        if (updated) {
-            userBookDao.findUserBookByID(isbn, num_user).ifPresent(userBook -> userBookCache.put(isbn, userBook));
-
-        }
-        return updated;
+        return userBookDao.updateFavorite(isFavorite, isbn, num_user);
     }
 
     public boolean updateCurrentPage(long isbn, int currentPage) {
-        boolean updated = userBookDao.updateCurrentPage(isbn, num_user, currentPage);
-        if (updated) {
-            userBookDao.findUserBookByID(isbn, num_user).ifPresent(userBook -> userBookCache.put(isbn, userBook));
-        }
-        return updated;
+
+        return  userBookDao.updateCurrentPage(isbn, num_user, currentPage);
     }
 
     public boolean updateRating(long isbn, int romance, int fun, int fantasy, int thriller, int educational, int originality) {
-        boolean updated = userBookDao.updateRating(isbn, num_user, romance, fun, fantasy, thriller, educational, originality);
-        if (updated) {
-            userBookDao.findUserBookByID(isbn, num_user).ifPresent(userBook -> userBookCache.put(isbn, userBook));
-        }
-        return updated;
+        return userBookDao.updateRating(isbn, num_user, romance, fun, fantasy, thriller, educational, originality);
     }
-
 
 
     public List<Book> findAll() {
@@ -127,24 +102,16 @@ public class UserBookRepository {
 
     public List<Book> findFavoriteBooks() {
         return userBookDao.findFavoriteBooks(num_user);
-
     }
 
     public boolean update_date_started(long ISBN, int num_user, LocalDate date_started) {
-        boolean isUpdated = userBookDao.update_date_started(ISBN, num_user, date_started);
-        if(isUpdated){
-            userBookDao.findUserBookByID(ISBN, num_user).ifPresent(userBook -> userBookCache.put(ISBN, userBook));
-        }
-        return isUpdated;
+        return  userBookDao.update_date_started(ISBN, num_user, date_started);
     }
 
     public boolean update_date_finished(long ISBN, int num_user, LocalDate date_finished) {
-        boolean isUpdated = userBookDao.update_date_finished(ISBN, num_user, date_finished);
-        if(isUpdated){
-            userBookDao.findUserBookByID(ISBN, num_user).ifPresent(userBook -> userBookCache.put(ISBN, userBook));
-        }
-        return isUpdated;
+        return userBookDao.update_date_finished(ISBN, num_user, date_finished);
     }
+
     public LocalDate get_date_started(long ISBN, int num_user) {
         return userBookDao.get_date_started(ISBN, num_user);
     }
@@ -156,8 +123,7 @@ public class UserBookRepository {
 
     public boolean delete(long ISBN, int num_user) {
         boolean isDeleted = userBookDao.delete(ISBN, num_user);
-        if(isDeleted){
-            userBookCache.remove(ISBN);
+        if (isDeleted) {
             bookCache.remove(ISBN);
         }
         return isDeleted;
