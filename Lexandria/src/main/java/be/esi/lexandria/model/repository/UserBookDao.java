@@ -235,7 +235,7 @@ public class UserBookDao {
                     String date_published = result.getString("publish_date");
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
+                    String date_added = result.getString("added_date").substring(0, 10);
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                     Book book = new Book(isbn, title, author, description, cover, total_pages,
@@ -274,7 +274,7 @@ public class UserBookDao {
                     String date_published = result.getString("publish_date");
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
+                    String date_added = result.getString("added_date").substring(0, 10);;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                     Book book = new Book(isbn, title, author, description, cover, total_pages,
@@ -313,7 +313,7 @@ public class UserBookDao {
                     String date_published = result.getString("publish_date");
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
+                    String date_added = result.getString("added_date").substring(0, 10);;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                     Book book = new Book(isbn, title, author, description, cover, total_pages,
@@ -352,7 +352,7 @@ public class UserBookDao {
                     String date_published = result.getString("publish_date");
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
+                    String date_added = result.getString("added_date").substring(0, 10);;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                     Book book = new Book(isbn, title, author, description, cover, total_pages,
@@ -391,7 +391,7 @@ public class UserBookDao {
                     String date_published = result.getString("publish_date");
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
+                    String date_added = result.getString("added_date").substring(0, 10);;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                     Book book = new Book(isbn, title, author, description, cover, total_pages,
@@ -544,6 +544,31 @@ public class UserBookDao {
             return rows_updated > 0;
         } catch (SQLException e) {
             return false;
+        }
+    }
+
+
+    ReadingStatus getStatus(long ISBN, int num_user){
+        if (findByID(ISBN, num_user).isEmpty()) {
+            return null;
+        }
+        String SQLQuery = "SELECT status_id  FROM userbook WHERE isbn = ? AND num_user= ?";
+
+        try{
+            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
+            pstmt.setLong(1,ISBN);
+            pstmt.setInt(2,num_user);
+            ResultSet result = pstmt.executeQuery();
+            {
+                int id = result.getInt("status_id");
+                ReadingStatus status = ReadingStatus.fromId(id);
+
+                return status;
+            }
+
+
+        }catch (SQLException ex){
+            return null;
         }
     }
 
