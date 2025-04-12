@@ -28,9 +28,7 @@ public class UserBookDao {
 
 
     boolean save(UserBook userBook) {
-        if (findByID(userBook.getIsbn(), userBook.getNum_user()).isPresent()) {
-            return false;
-        }
+
         String SQLQuery = """
                 INSERT INTO userbook(isbn,num_user)
                 values(?,?)
@@ -46,17 +44,17 @@ public class UserBookDao {
     }
 
 
-    Optional<Book> findByID(long ISBN, int num_user) {
+    Optional<Book> findByID(long ISBN, String current_user) {
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.isbn = ? AND u.num_user = ?
+                WHERE u.isbn = ? AND u.num_user = (select num_user from users  where pseudo = ?)
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
             pstmt.setLong(1, ISBN);
-            pstmt.setInt(2, num_user);
+            pstmt.setString(2, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 if (!result.next()) {
@@ -131,17 +129,17 @@ public class UserBookDao {
 
 */
 
-    List<Book> findAll(int num_user) {
+    List<Book> findAll(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ?
+                WHERE u.num_user = (select num_user from users  where pseudo = ?)
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -170,17 +168,18 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findByTitle(String titleBook, int num_user) {
+    List<Book> findByTitle(String titleBook, String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ? AND b.title like ?
+                JOIN users s ON s.num_user = u.num_user
+                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND b.title like ?
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             pstmt.setString(2, "%" + titleBook + "%");
             ResultSet result = pstmt.executeQuery();
             {
@@ -210,17 +209,17 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findToReadBooks(int num_user) {
+    List<Book> findToReadBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ? AND u.status_id = 1
+                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND u.status_id = 1
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -249,17 +248,17 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findFinishedBooks(int num_user) {
+    List<Book> findFinishedBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ? AND u.status_id = 3
+                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND u.status_id = 3
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -288,17 +287,17 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findAbandonedBooks(int num_user) {
+    List<Book> findAbandonedBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ? AND u.status_id = 4
+                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND u.status_id = 4
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -327,17 +326,17 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findInProgressBooks(int num_user) {
+    List<Book> findInProgressBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ? AND u.status_id = 2
+                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND u.status_id = 2
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -366,17 +365,17 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findFavoriteBooks(int num_user) {
+    List<Book> findFavoriteBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
                 FROM books b
                 JOIN userbook u ON b.isbn = u.isbn
-                WHERE u.num_user = ? AND u.favorite = 1
+                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND u.favorite = 1
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, num_user);
+            pstmt.setString(1, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -405,21 +404,18 @@ public class UserBookDao {
         return books;
     }
 
-    boolean updateCurrentPage(long ISBN, int num_user, int current_page) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean updateCurrentPage(long ISBN, String current_user, int current_page) {
         String SQLQuery = """
                 UPDATE userbook
                 SET current_page = ?
-                WHERE isbn = ? AND num_user = ?
+                WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?)
                 """;
 
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
 
             pstmt.setInt(1, current_page);
             pstmt.setLong(2, ISBN);
-            pstmt.setInt(3, num_user);
+            pstmt.setString(3, current_user);
 
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
@@ -429,19 +425,16 @@ public class UserBookDao {
         }
     }
 
-    boolean updateFavorite(int isFavorite, long ISBN, int num_user) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean updateFavorite(int isFavorite, long ISBN, String current_user) {
         String SQLQuery = """
                 UPDATE userbook
                 SET favorite = ?
-                WHERE isbn = ? AND num_user = ?;
+                WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?);
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setInt(1, isFavorite);
             pstmt.setLong(2, ISBN);
-            pstmt.setInt(3, num_user);
+            pstmt.setString(3, current_user);
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
         } catch (SQLException ex) {
@@ -450,20 +443,18 @@ public class UserBookDao {
 
     }
 
-    boolean updateStatus(ReadingStatus readingStatus, long ISBN, int num_user) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean updateStatus(ReadingStatus readingStatus, long ISBN, String current_user) {
+
 
         String SQLQuery = """
                 UPDATE userbook
                 SET status_id = ?
-                WHERE isbn = ? AND num_user = ?;
+                WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?);
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setInt(1, readingStatus.getId());
             pstmt.setLong(2, ISBN);
-            pstmt.setInt(3, num_user);
+            pstmt.setString(3, current_user);
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
         } catch (SQLException ex) {
@@ -472,10 +463,7 @@ public class UserBookDao {
 
     }
 
-    boolean updateRating(long ISBN, int num_user, int romance_rating, int fun_rating, int fantasy_rating, int thriller_rating, int educational_rating, int originality_rating) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean updateRating(long ISBN, String current_user, int romance_rating, int fun_rating, int fantasy_rating, int thriller_rating, int educational_rating, int originality_rating) {
 
         String SQLQuery = """
                 UPDATE userbook
@@ -485,7 +473,7 @@ public class UserBookDao {
                     thriller_rating = ?,
                     educational_rating = ?,
                     originality_rating = ?
-                WHERE isbn = ? AND num_user = ?;
+                WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?);
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setInt(1, romance_rating);
@@ -495,7 +483,7 @@ public class UserBookDao {
             pstmt.setInt(5, educational_rating);
             pstmt.setInt(6, originality_rating);
             pstmt.setLong(7, ISBN);
-            pstmt.setInt(8, num_user);
+            pstmt.setString(8, current_user);
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
         } catch (SQLException ex) {
@@ -505,20 +493,18 @@ public class UserBookDao {
     }
 
 
-    boolean update_date_started(long ISBN, int num_user, LocalDate date_started) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean update_date_started(long ISBN, String current_user, LocalDate date_started) {
+
         String SQLQuery = """
                 UPDATE userbook
                 set date_started = ?
-                where isbn = ? and num_user = ?
+                where isbn = ? and num_user = (select num_user from users  where pseudo = ?)
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             String date = formatter.format(date_started);
             pstmt.setString(1, date);
             pstmt.setLong(2, ISBN);
-            pstmt.setInt(3, num_user);
+            pstmt.setString(3, current_user);
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
         } catch (SQLException e) {
@@ -526,20 +512,18 @@ public class UserBookDao {
         }
     }
 
-    boolean update_date_finished(long ISBN, int num_user, LocalDate date_finished) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean update_date_finished(long ISBN, String current_user, LocalDate date_finished) {
+
         String SQLQuery = """
                 UPDATE userbook
                 set date_finished = ?
-                where isbn = ? and num_user = ?
+                where isbn = ? and num_user = (select num_user from users  where pseudo = ?)
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             String date = formatter.format(date_finished);
             pstmt.setString(1, date);
             pstmt.setLong(2, ISBN);
-            pstmt.setInt(3, num_user);
+            pstmt.setString(3, current_user);
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
         } catch (SQLException e) {
@@ -548,16 +532,14 @@ public class UserBookDao {
     }
 
 
-    ReadingStatus getStatus(long ISBN, int num_user){
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return null;
-        }
-        String SQLQuery = "SELECT status_id  FROM userbook WHERE isbn = ? AND num_user= ?";
+    ReadingStatus getStatus(long ISBN, String current_user){
+
+        String SQLQuery = "SELECT status_id  FROM userbook WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?)";
 
         try{
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
             pstmt.setLong(1,ISBN);
-            pstmt.setInt(2,num_user);
+            pstmt.setString(2,current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 int id = result.getInt("status_id");
@@ -642,15 +624,13 @@ public class UserBookDao {
     }
 */
 
-    boolean delete(long ISBN, int num_user) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return false;
-        }
+    boolean delete(long ISBN, String current_user) {
 
-        String SQLQuery = "DELETE FROM userbook WHERE isbn = ? AND num_user = ?";
+
+        String SQLQuery = "DELETE FROM userbook WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?)";
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setLong(1, ISBN);
-            pstmt.setLong(2, num_user);
+            pstmt.setString(2, current_user);
 
             int rows_deleted = pstmt.executeUpdate();
             return rows_deleted > 0;
@@ -659,16 +639,16 @@ public class UserBookDao {
         }
     }
 
-    List<UserBook> findAllLibrary(int id_user){
+    List<UserBook> findAllLibrary(String current_user){
         List<UserBook> userbooks = new ArrayList<>();
         String SQLQuery = """
                 SELECT *
                 FROM userbook
-                where num_user = ?
+                where num_user = (select num_user from users  where pseudo = ?)
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1,id_user);
+            pstmt.setString(1,current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 while (result.next()) {
@@ -703,16 +683,16 @@ public class UserBookDao {
         return userbooks;
     }
 
-    Optional<UserBook> findUserBookByID(long ISBN,int id_user){
+    Optional<UserBook> findUserBookByID(long ISBN,String current_user){
         String SQLQuery = """
                 SELECT *
                 FROM userbook
-                WHERE u.isbn = ? AND u.num_user = ?
+                WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?)
                 """;
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
             pstmt.setLong(1, ISBN);
-            pstmt.setInt(2, id_user);
+            pstmt.setString(2, current_user);
             ResultSet result = pstmt.executeQuery();
             {
                 if (!result.next()) {

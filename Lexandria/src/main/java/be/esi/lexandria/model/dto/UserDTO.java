@@ -1,6 +1,6 @@
 package be.esi.lexandria.model.dto;
 
-public class User {
+public class UserDTO {
 
     private int number;
     private String pseudo;
@@ -8,13 +8,12 @@ public class User {
     private String hashedPassword;
     private String salt;
 
-    public User(int number, String pseudo, String profile_picture) {
-        this.number = number;
+    public UserDTO(String pseudo, String profile_picture) {
         this.pseudo = pseudo;
         this.profile_picture = profile_picture;
     }
 
-    public User(String pseudo,String hashedPassword,String salt){
+    public UserDTO(String pseudo, String hashedPassword, String salt){
         this.pseudo = pseudo;
         this.hashedPassword = hashedPassword;
         this.salt = salt;
@@ -25,6 +24,13 @@ public class User {
     }
 
 
+    public String getHashedPassword() {
+        return hashedPassword;
+    }
+
+    public String getSalt() {
+        return salt;
+    }
 
     public String getPseudo() {
         return pseudo;
@@ -36,7 +42,7 @@ public class User {
 
     @Override
     public String toString() {
-        return "User{" +
+        return "UserDTO{" +
                 "number=" + number +
                 ", pseudo='" + pseudo + '\'' +
                 ", profile_picture='" + profile_picture + '\'' +

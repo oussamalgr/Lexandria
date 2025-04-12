@@ -33,6 +33,7 @@ public class UserBook {
         this.originality_rating = originality_rating;
     }
 
+    // constructor for the new book added with default value
     public UserBook(long isbn, int num_user) {
         this.isbn = isbn;
         this.status_id = 1;
