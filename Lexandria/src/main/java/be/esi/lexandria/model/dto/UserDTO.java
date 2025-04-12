@@ -5,6 +5,8 @@ public class User {
     private int number;
     private String pseudo;
     private String profile_picture;
+    private String hashedPassword;
+    private String salt;
 
     public User(int number, String pseudo, String profile_picture) {
         this.number = number;
@@ -12,10 +14,17 @@ public class User {
         this.profile_picture = profile_picture;
     }
 
+    public User(String pseudo,String hashedPassword,String salt){
+        this.pseudo = pseudo;
+        this.hashedPassword = hashedPassword;
+        this.salt = salt;
+    }
 
     public int getNumber() {
         return number;
     }
+
+
 
     public String getPseudo() {
         return pseudo;
