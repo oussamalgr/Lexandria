@@ -17,16 +17,7 @@ import java.time.format.DateTimeFormatter;
  */
 public class ReadingStatisticsGenerator {
 
-    private final int userId;
 
-    /**
-     * Constructeur pour le générateur de statistiques.
-     *
-     * @param userId L'identifiant de l'utilisateur dont on veut générer les statistiques
-     */
-    public ReadingStatisticsGenerator(int userId) {
-        this.userId = userId;
-    }
 
     /**
      * Génère les statistiques de lecture et les exporte vers un fichier CSV sur le bureau.
@@ -45,7 +36,7 @@ public class ReadingStatisticsGenerator {
      * @return Un objet ReadingStatistics contenant les données de lecture de l'utilisateur
      */
     private ReadingStatistics collectStatistics() {
-        UserBookRepository userBookRepository = new UserBookRepository(userId);
+        UserBookRepository userBookRepository = new UserBookRepository();
 
         int totalBooks = userBookRepository.findAll().size();
         int booksInProgress = userBookRepository.findInProgressBooks().size();
@@ -104,8 +95,8 @@ public class ReadingStatisticsGenerator {
      * @return Le chemin vers le fichier CSV généré
      * @throws IOException Si une erreur survient lors de l'écriture du fichier
      */
-    static String generateStatisticsForUser(int userId) throws IOException {
-        ReadingStatisticsGenerator generator = new ReadingStatisticsGenerator(userId);
+    static String generateStatisticsForUser() throws IOException {
+        ReadingStatisticsGenerator generator = new ReadingStatisticsGenerator();
         return generator.generateAndExportStatistics();
     }
 }
