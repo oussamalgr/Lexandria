@@ -22,7 +22,7 @@ public class StatisticsUtil {
      */
     public static void generateStatistics(int userId) {
         try {
-            String filePath = ReadingStatisticsGenerator.generateStatisticsForUser(userId);
+            String filePath = ReadingStatisticsGenerator.generateStatisticsForUser();
             showSuccessAlert(filePath);
         } catch (IOException e) {
             showErrorAlert(e.getMessage());

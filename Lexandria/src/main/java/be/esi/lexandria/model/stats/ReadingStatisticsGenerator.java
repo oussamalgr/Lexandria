@@ -91,7 +91,6 @@ public class ReadingStatisticsGenerator {
      * Méthode principale pour générer des statistiques pour un utilisateur.
      * Cette méthode peut être liée à un clic sur un bouton dans l'interface utilisateur.
      *
-     * @param userId L'identifiant de l'utilisateur pour lequel générer des statistiques
      * @return Le chemin vers le fichier CSV généré
      * @throws IOException Si une erreur survient lors de l'écriture du fichier
      */
