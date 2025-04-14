@@ -28,9 +28,10 @@ public class Model {
         return isConnected;
     }
 
-    public boolean logout() {
+    public void logout() {
         //TODO : Faire un système de logout
-        return false;
+         userManager.logout();
+
     }
 
     public boolean register(String username, String password) {
