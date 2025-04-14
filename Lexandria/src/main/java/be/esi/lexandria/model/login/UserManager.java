@@ -11,12 +11,15 @@ public class UserManager {
 
     private UserRepository userRepository;
     private static boolean Authenticated = false;
-    private static String USERNAME;
+    private static String USERNAME = null;
     public UserManager() {
         this.userRepository = new UserRepository();
     }
 
     public boolean authenticate(String username, String password) {
+        if(Authenticated && USERNAME != null){
+            return false;
+        }
         List<UserDTO> users = userRepository.findAll();
         for (UserDTO user : users) {
             if (username.equalsIgnoreCase(user.getPseudo())) {
@@ -39,7 +42,7 @@ public class UserManager {
         return userRepository.save(new UserDTO(username, hashed_password, generated_salt));
 
     }
-    public void  logout(){
+    public void logout(){
         Authenticated = false;
         USERNAME  = null;
     }

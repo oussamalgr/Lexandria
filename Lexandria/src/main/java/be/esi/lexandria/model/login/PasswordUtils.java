@@ -14,6 +14,7 @@ public class PasswordUtils {
     private static final int KEY_LENGTH = 128;
 
 
+
     public static String generateSalt() {
         SecureRandom random = new SecureRandom();
         byte[] salt = new byte[SALT_LENGTH];
