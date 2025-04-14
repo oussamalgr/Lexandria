@@ -1,7 +1,7 @@
 package be.esi.lexandria.model.repository;
 
 
-import be.esi.lexandria.model.dto.User;
+import be.esi.lexandria.model.dto.UserDTO;
 
 import java.sql.Connection;
 import java.util.*;
@@ -11,7 +11,7 @@ public class UserRepository {
 
 
     private final UserDao userDao;
-    private final Map<Integer, User> userCache;
+    private final Map<String, UserDTO> userCache;
 
 
     public UserRepository() {
@@ -28,19 +28,19 @@ public class UserRepository {
     }
 
     private void loadCache() {
-        userDao.findAll().forEach(user -> userCache.put(user.getNumber(),user));
+        userDao.findAll().forEach(user -> userCache.put(user.getPseudo(),user));
     }
 
-    public Optional<User> findByID(int id_user){
-        return Optional.ofNullable(userCache.get(id_user)).or(() -> userDao.findByID(id_user));
+    public Optional<UserDTO> findByPseudo(String pseudo){
+        return Optional.ofNullable(userCache.get(pseudo)).or(() -> userDao.findCredentialsByPseudo(pseudo));
     }
 
-    public List<User> findAll(){
+    public List<UserDTO> findAll(){
         return new ArrayList<>(userCache.values());
     }
-    public boolean save(User user){
+    public boolean save(UserDTO user){
         if(userDao.save(user)){
-            userCache.put(user.getNumber(),user);
+            userCache.put(user.getPseudo(),user);
             return true;
         };
         return false;

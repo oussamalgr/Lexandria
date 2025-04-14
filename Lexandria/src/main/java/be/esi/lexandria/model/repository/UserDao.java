@@ -1,7 +1,7 @@
 package be.esi.lexandria.model.repository;
 
 
-import be.esi.lexandria.model.dto.User;
+import be.esi.lexandria.model.dto.UserDTO;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -17,21 +17,20 @@ public class UserDao {
         this.connection = Objects.requireNonNull(connection, "connection required");
     }
 
-    Optional<User> findByID(int id_user) {
-        String SQLQuery = "SELECT * FROM users WHERE num_user = ?";
+    Optional<UserDTO> findUser(String username) {
+        String SQLQuery = "SELECT * FROM users WHERE LOWER(pseudo) = LOWER(?)";
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setInt(1, id_user);
+            pstmt.setString(1, username);
             ResultSet result = pstmt.executeQuery();
             {
                 if (!result.next()) {
                     return Optional.empty();
                 }
-                int num_user = result.getInt("num_user");
                 String pseudo = result.getString("pseudo");
                 String profilePicture = result.getString("profile_picture");
-                User user = new User(num_user, pseudo, profilePicture);
-                return Optional.empty();
+                UserDTO user = new UserDTO( pseudo, profilePicture);
+                return Optional.of(user);
             }
 
         } catch (SQLException e) {
@@ -42,24 +41,18 @@ public class UserDao {
     }
 
 
-    boolean save(User user) {
-        if (findByPseudo(user.getPseudo())) {
+    boolean save(UserDTO user) {
+        if (findUser(user.getPseudo()).isPresent()) {
             return false;
         }
         String SQLQuery = """
-                INSERT INTO users(num_user,pseudo,profile_picture)
+                INSERT INTO users(pseudo,hashed_password,salt)
                 values(?,?,?)
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
-            pstmt.setInt(1, user.getNumber());
-            pstmt.setString(2, user.getPseudo());
-
-            if (user.getProfile_picture().isEmpty()) {
-                pstmt.setString(3, "avatar.png");
-            } else {
-                pstmt.setString(3, user.getProfile_picture());
-            }
-
+            pstmt.setString(1, user.getPseudo());
+            pstmt.setString(2,user.getHashedPassword());
+            pstmt.setString(3,user.getSalt());
             int row_saved = pstmt.executeUpdate();
             return row_saved > 0;
         } catch (SQLException ex) {
@@ -68,16 +61,16 @@ public class UserDao {
         }
     }
 
-    List<User> findAll() {
-        List<User> users = new ArrayList<>();
+    List<UserDTO> findAll() {
+        List<UserDTO> users = new ArrayList<>();
         String SQLQuery = "select * from users";
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
              ResultSet result = pstmt.executeQuery()) {
             while (result.next()) {
-                int id_user = result.getInt("num_user");
                 String pseudo = result.getString("pseudo");
-                String profilePicture = result.getString("profile_picture");
-                User user = new User(id_user, pseudo, profilePicture);
+                String hashed_password = result.getString("hashed_password");
+                String salt = result.getString("salt");
+                UserDTO user = new UserDTO(pseudo, hashed_password,salt);
                 users.add(user);
             }
 
@@ -102,21 +95,24 @@ public class UserDao {
     }
 
 
-    private boolean findByPseudo(String pseudo) {
+     Optional<UserDTO> findCredentialsByPseudo(String pseudo) {
         String SQLQuery = "select * from users where lower(pseudo) = lower(?)";
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
             pstmt.setString(1, pseudo);
             ResultSet result = pstmt.executeQuery();
             {
-                if (result.next()) {
-                    return true;
-                } else {
-                    return false;
+                if (!result.next()) {
+                    return Optional.empty();
                 }
+                String username = result.getString("pseudo");
+                String hashed_password = result.getString("hashed_password");
+                String salt = result.getString("salt");
+                UserDTO user = new UserDTO(username,hashed_password,salt);
+                return Optional.of(user);
             }
         } catch (SQLException e) {
-            return false;
+            return Optional.empty();
         }
     }
 }
