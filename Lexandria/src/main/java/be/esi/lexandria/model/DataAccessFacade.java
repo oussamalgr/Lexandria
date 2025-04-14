@@ -1,7 +1,6 @@
 package be.esi.lexandria.model;
 
-import be.esi.lexandria.model.dto.Book;
-import be.esi.lexandria.model.dto.UserBook;
+
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.BookRepository;
 import be.esi.lexandria.model.repository.UserBookRepository;
@@ -29,14 +28,15 @@ public class Model {
     }
 
     public void logout() {
-        //TODO : Faire un système de logout
          userManager.logout();
-
     }
 
     public boolean register(String username, String password) {
         return userManager.register(username, password);
     }
+
+
+
 
 
 
