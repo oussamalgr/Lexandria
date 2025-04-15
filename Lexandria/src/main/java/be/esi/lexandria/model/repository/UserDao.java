@@ -80,13 +80,13 @@ public class UserDao {
         return users;
     }
 
-    boolean delete(int id_user) {
+    boolean delete(String username) {
         String SQLQuery = """
                 DELETE FROM users
-                WHERE num_user = ?
+                WHERE lower(pseudo) like lower(?)
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
-            pstmt.setInt(1, id_user);
+            pstmt.setString(1, username);
             int row_deleted = pstmt.executeUpdate();
             return row_deleted > 0;
         } catch (SQLException e) {
@@ -113,6 +113,20 @@ public class UserDao {
             }
         } catch (SQLException e) {
             return Optional.empty();
+        }
+    }
+
+
+    int findIDByPseudo(String username){
+        String SQLQuery = "select num_user from users where lower(pseudo) like lower(?)";
+        try{
+            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
+            pstmt.setString(1,username);
+            ResultSet result = pstmt.executeQuery();
+            int num_user = result.getInt("num_user");
+            return num_user;
+        }catch (SQLException e){
+            return 0;
         }
     }
 }

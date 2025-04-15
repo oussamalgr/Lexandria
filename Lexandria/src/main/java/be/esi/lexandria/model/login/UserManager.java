@@ -12,6 +12,7 @@ public class UserManager {
     private UserRepository userRepository;
     private static boolean Authenticated = false;
     private static String USERNAME = null;
+    private static int ID;
     public UserManager() {
         this.userRepository = new UserRepository();
     }
@@ -25,6 +26,7 @@ public class UserManager {
             if (username.equalsIgnoreCase(user.getPseudo())) {
                 USERNAME = username;
                 Authenticated = PasswordUtils.verify(password, user.getHashedPassword(), user.getSalt());
+                ID = userRepository.findIDByPseudo(USERNAME);
                 break;
             }
         }
@@ -45,6 +47,11 @@ public class UserManager {
     public void logout(){
         Authenticated = false;
         USERNAME  = null;
+    }
+
+
+    public static int getUserId() {
+        return ID;
     }
 
     public static boolean isAuthenticated() {

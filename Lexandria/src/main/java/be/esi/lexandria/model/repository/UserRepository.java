@@ -46,9 +46,9 @@ public class UserRepository {
         return false;
     }
 
-    public boolean delete(int id_user){
-        if(userDao.delete(id_user)){
-            userCache.remove(id_user);
+    public boolean delete(String pseudo){
+        if(userDao.delete(pseudo)){
+            userCache.remove(pseudo);
             return  true;
         }
         return false;
@@ -57,6 +57,11 @@ public class UserRepository {
 
     public void close(){
         ConnectionManager.close();
+    }
+
+
+    public int findIDByPseudo(String username){
+        return userDao.findIDByPseudo(username);
     }
 
 }
