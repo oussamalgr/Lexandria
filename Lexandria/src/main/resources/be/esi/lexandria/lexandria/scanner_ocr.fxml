@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+
+    <Label text="Scanner un livre" style="-fx-font-size: 20; -fx-font-weight: bold;" />
+
+    <Label text="Sélectionnez une image contenant un code ISBN ou la couverture d'un livre" wrapText="true" textAlignment="CENTER" />
+
+    <Button fx:id="chooseImageButton" text="Choisir une image" prefWidth="200.0" />
+
+    <ProgressBar fx:id="progressBar" prefWidth="300.0"/>
+
+    <Label fx:id="statusLabel" text="Prêt pour le scan" />
+
+    <VBox fx:id="resultBox" spacing="10.0" alignment="CENTER">
+        <padding>
+            <Insets top="10.0" />
+        </padding>
+
+        <Label text="Résultat du scan" style="-fx-font-weight: bold;" />
+
+        <GridPane hgap="10.0" vgap="5.0">
+            <Label text="ISBN:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <Label fx:id="isbnLabel" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+            <Label text="Titre:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <Label fx:id="titleLabel" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+            <Label text="Auteur:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <Label fx:id="authorLabel" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+            <Label text="Année:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+            <Label fx:id="yearLabel" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+            <Label text="Pages:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+            <Label fx:id="pagesLabel" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+        </GridPane>
+    </VBox>
+
+    <Region VBox.vgrow="ALWAYS" />
+
+    <Button fx:id="cancelScanButton" text="Annuler" prefWidth="120.0" />
+</VBox>
