@@ -1,11 +1,12 @@
 package be.esi.lexandria.model;
 
 
+import be.esi.lexandria.model.dto.Book;
+import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
-import be.esi.lexandria.model.repository.BookRepository;
-import be.esi.lexandria.model.repository.CommentRepository;
-import be.esi.lexandria.model.repository.RatingRepository;
-import be.esi.lexandria.model.repository.UserBookRepository;
+import be.esi.lexandria.model.repository.*;
+
+import java.util.List;
 
 public class DataAccessFacade {
 
@@ -41,9 +42,31 @@ public class DataAccessFacade {
 
 
 
+    public Book findUserBookbyISBN(long isbn){
+        return userBookRepository.findByID(isbn).get();
+    }
+
+    public boolean saveBook(UserBook book){
+        return userBookRepository.save(book);
+    }
+
+    public List<Book> findBookByAuthor(String author){
+        return bookRepository.findByAuthor(author);
+    }
 
 
+    public ReadingStatus get_statut(long isbn){
+        return userBookRepository.get_status(isbn);
+    }
 
+    public boolean updateStatut(long isbn,ReadingStatus status){
+        return userBookRepository.updateStatus(status, isbn);
+    }
+
+
+    public boolean delete_book_from_user_library(long isbn){
+        return userBookRepository.delete(isbn);
+    }
 
 
 

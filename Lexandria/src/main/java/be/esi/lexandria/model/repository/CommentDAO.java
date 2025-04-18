@@ -20,7 +20,7 @@ public class CommentDAO {
     }
 
     public int save(Comment comment) {
-        String sql = "SELECT COUNT(*) FROM Comment WHERE id = ?";
+        String sql = "SELECT COUNT(*) FROM Comments WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, comment.getId());
             ResultSet rs = stmt.executeQuery();
@@ -41,7 +41,7 @@ public class CommentDAO {
 
     private int insert(Comment comment) {
         String sql = """
-                INSERT INTO Comment (comment_text, comment_date, book_isbn, NumUser)
+                INSERT INTO Comments (comment_text, comment_date, book_isbn, NumUser)
                 VALUES (?, ?, ?, ?)
                 """;
         try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -66,7 +66,7 @@ public class CommentDAO {
 
     private int update(Comment comment) {
         String sql = """
-                UPDATE Comment
+                UPDATE Comments
                 SET comment_text = ?, comment_date = ?, book_isbn = ?, NumUser = ?
                 WHERE id = ?
                 """;
@@ -88,7 +88,7 @@ public class CommentDAO {
 
     public List<Comment> findAll() {
         List<Comment> comments = new ArrayList<>();
-        String sql = "SELECT * FROM Comment";
+        String sql = "SELECT * FROM Comments";
         try (PreparedStatement stmt = connection.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
@@ -103,7 +103,7 @@ public class CommentDAO {
     }
 
     public Optional<Comment> findById(int id) {
-        String sql = "SELECT * FROM Comment WHERE id = ?";
+        String sql = "SELECT * FROM Comments WHERE id = ?";
         Comment comment = null;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -121,7 +121,7 @@ public class CommentDAO {
     }
 
     public boolean delete(int id) {
-        String sql = "DELETE FROM Comment WHERE id = ?";
+        String sql = "DELETE FROM Comments WHERE id = ?";
         boolean deleted = false;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
