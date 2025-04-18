@@ -1,0 +1,775 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.effect.DropShadow?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.paint.Color?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefHeight="950.0" prefWidth="1116.0" style="-fx-background-color: #1E2A3A;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
+   <top>
+      <AnchorPane prefHeight="50.0" style="-fx-background-color: #152238;">
+         <children>
+            <Button layoutX="14.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;">
+               <graphic>
+                  <Label text="&lt;" textFill="WHITE">
+                     <font>
+                        <Font name="System Bold" size="24.0" />
+                     </font>
+                  </Label>
+               </graphic>
+            </Button>
+         </children>
+         <effect>
+            <DropShadow height="8.0" radius="3.5" width="8.0">
+               <color>
+                  <Color opacity="0.25" />
+               </color>
+            </DropShadow>
+         </effect>
+      </AnchorPane>
+   </top>
+   <left>
+      <VBox alignment="TOP_CENTER" prefHeight="600.0" prefWidth="180.0" spacing="12.0" style="-fx-background-color: #1A2536; -fx-border-color: #111B29; -fx-border-width: 0 1 0 0;">
+         <children>
+            <ImageView fx:id="couverture" fitHeight="160.0" fitWidth="130.0" pickOnBounds="true" preserveRatio="true">
+               <VBox.margin>
+                  <Insets bottom="15.0" top="25.0" />
+               </VBox.margin>
+               <image>
+                  <Image url="@../../../../../../../../../../../../../Harry-Potter-et-le-prisonnier-d-Azkaban.jpg" />
+               </image>
+               <effect>
+                  <DropShadow height="30.0" radius="14.5" width="30.0">
+                     <color>
+                        <Color opacity="0.35" />
+                     </color>
+                  </DropShadow>
+               </effect>
+            </ImageView>
+            <Label fx:id="statut" style="-fx-background-color: green;" text="Statut : en cours" textFill="WHITE">
+               <font>
+                  <Font name="System Bold" size="12.0" />
+               </font>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </Label>
+            <Label text="Titre : Harry Potter" textFill="WHITE">
+               <font>
+                  <Font name="Segoe UI Bold" size="14.0" />
+               </font>
+               <effect>
+                  <DropShadow>
+                     <color>
+                        <Color opacity="0.3" />
+                     </color>
+                  </DropShadow>
+               </effect>
+            </Label>
+            <Label fx:id="author" text="Auteur : J.K Rowling" textFill="#e6e6e6">
+               <font>
+                  <Font name="Segoe UI" size="13.0" />
+               </font>
+            </Label>
+            <Label fx:id="publisher" text="Maison d'édition : Lorem" textFill="#e6e6e6">
+               <font>
+                  <Font name="Segoe UI" size="13.0" />
+               </font>
+            </Label>
+            <Label fx:id="total_pages" text="Pages au total : 300" textFill="#e6e6e6">
+               <font>
+                  <Font name="Segoe UI" size="13.0" />
+               </font>
+               <VBox.margin>
+                  <Insets bottom="20.0" />
+               </VBox.margin>
+            </Label>
+            <Button maxWidth="150.0" minHeight="36.0" mnemonicParsing="false" onAction="#showUpdateStatusModal" style="-fx-background-color: #3673B6; -fx-background-radius: 8; -fx-cursor: hand;" text="Modifier le statut" textFill="WHITE">
+               <VBox.margin>
+                  <Insets bottom="15.0" />
+               </VBox.margin>
+               <font>
+                  <Font name="Segoe UI Semibold" size="13.0" />
+               </font>
+               <effect>
+                  <DropShadow height="8.0" radius="3.5" width="8.0">
+                     <color>
+                        <Color opacity="0.25" />
+                     </color>
+                  </DropShadow>
+               </effect>
+            </Button>
+            <Button maxWidth="150.0" minHeight="36.0" mnemonicParsing="false" onAction="#showUpDeleteBookModal" style="-fx-background-color: #BF3636; -fx-background-radius: 8; -fx-cursor: hand;" text="Supprimer de ma&#10;bibliothèque" textAlignment="CENTER" textFill="WHITE">
+               <font>
+                  <Font name="Segoe UI Semibold" size="13.0" />
+               </font>
+               <effect>
+                  <DropShadow height="8.0" radius="3.5" width="8.0">
+                     <color>
+                        <Color opacity="0.25" />
+                     </color>
+                  </DropShadow>
+               </effect>
+            </Button>
+         </children>
+         <padding>
+            <Insets bottom="30.0" left="15.0" right="15.0" />
+         </padding>
+         <BorderPane.margin>
+            <Insets />
+         </BorderPane.margin>
+      </VBox>
+   </left>
+   <center>
+      <ScrollPane fitToWidth="true" style="-fx-background: #1E2A3A; -fx-background-color: #1E2A3A;" BorderPane.alignment="CENTER">
+         <content>
+            <VBox prefWidth="660.0" style="-fx-background-color: #1E2A3A;">
+               <children>
+                  <AnchorPane prefHeight="70.0" prefWidth="660.0" style="-fx-background-color: #1E2A3A;">
+                     <children>
+                        <Label fx:id="title" layoutX="25.0" layoutY="20.0" text="Harry Potter" textFill="WHITE">
+                           <font>
+                              <Font name="Segoe UI Bold" size="26.0" />
+                           </font>
+                           <effect>
+                              <DropShadow height="10.0" radius="4.5" width="10.0">
+                                 <color>
+                                    <Color opacity="0.3" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                        </Label>
+                     </children>
+                  </AnchorPane>
+                  <VBox prefWidth="660.0" spacing="10.0">
+                     <children>
+                        <Label text="Résumé" textFill="WHITE">
+                           <font>
+                              <Font name="Segoe UI Bold" size="18.0" />
+                           </font>
+                           <VBox.margin>
+                              <Insets bottom="10.0" />
+                           </VBox.margin>
+                           <effect>
+                              <DropShadow height="5.0" radius="2.0" width="5.0">
+                                 <color>
+                                    <Color opacity="0.3" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                        </Label>
+                        <Label fx:id="summary" style="-fx-background-color: #2A3546; -fx-background-radius: 10;" text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat." textFill="#e6e6e6" wrapText="true">
+                           <font>
+                              <Font name="Segoe UI" size="14.0" />
+                           </font>
+                           <padding>
+                              <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                           </padding>
+                           <effect>
+                              <DropShadow height="8.0" radius="3.5" width="8.0">
+                                 <color>
+                                    <Color opacity="0.25" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                        </Label>
+                     </children>
+                     <padding>
+                        <Insets left="25.0" right="25.0" top="20.0" />
+                     </padding>
+                  </VBox>
+                  <VBox prefWidth="660.0" spacing="10.0">
+                     <children>
+                        <Label fx:id="suggestions" text="L'auteur de Harry Potter a aussi écrit :" textFill="WHITE">
+                           <font>
+                              <Font name="Segoe UI Bold" size="18.0" />
+                           </font>
+                           <VBox.margin>
+                              <Insets bottom="15.0" top="30.0" />
+                           </VBox.margin>
+                           <effect>
+                              <DropShadow height="5.0" radius="2.0" width="5.0">
+                                 <color>
+                                    <Color opacity="0.3" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                        </Label>
+                        <HBox fx:id="booksContainer" alignment="CENTER_LEFT" spacing="20.0" style="-fx-background-color: #1E2A3A; -fx-padding: 15; -fx-background-radius: 10;" VBox.vgrow="NEVER">
+                           <children>
+                              <VBox alignment="CENTER" prefHeight="150.0" prefWidth="120.0" style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;">
+                                 <children>
+                                    <ImageView fitHeight="100.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                       <image>
+                                          <Image url="@book1.png" />
+                                       </image>
+                                       <effect>
+                                          <DropShadow height="8.0" radius="3.5" width="8.0">
+                                             <color>
+                                                <Color opacity="0.3" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </ImageView>
+                                    <Label text="Book 1" textFill="WHITE">
+                                       <VBox.margin>
+                                          <Insets top="8.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="14.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.3" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              <VBox alignment="CENTER" prefHeight="150.0" prefWidth="120.0" style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;">
+                                 <children>
+                                    <ImageView fitHeight="100.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                       <image>
+                                          <Image url="@book2.png" />
+                                       </image>
+                                       <effect>
+                                          <DropShadow height="8.0" radius="3.5" width="8.0">
+                                             <color>
+                                                <Color opacity="0.3" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </ImageView>
+                                    <Label text="Book 2" textFill="WHITE">
+                                       <VBox.margin>
+                                          <Insets top="8.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="14.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.3" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              <VBox alignment="CENTER" prefHeight="150.0" prefWidth="120.0" style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;">
+                                 <children>
+                                    <ImageView fitHeight="100.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                       <image>
+                                          <Image url="@book3.png" />
+                                       </image>
+                                       <effect>
+                                          <DropShadow height="8.0" radius="3.5" width="8.0">
+                                             <color>
+                                                <Color opacity="0.3" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </ImageView>
+                                    <Label text="Book 3" textFill="WHITE">
+                                       <VBox.margin>
+                                          <Insets top="8.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="14.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.3" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              <VBox alignment="CENTER" prefHeight="150.0" prefWidth="120.0" style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;">
+                                 <children>
+                                    <ImageView fitHeight="100.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                       <image>
+                                          <Image url="@book4.png" />
+                                       </image>
+                                       <effect>
+                                          <DropShadow height="8.0" radius="3.5" width="8.0">
+                                             <color>
+                                                <Color opacity="0.3" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </ImageView>
+                                    <Label text="Book 4" textFill="WHITE">
+                                       <VBox.margin>
+                                          <Insets top="8.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="14.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.3" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              <VBox alignment="CENTER" prefHeight="150.0" prefWidth="120.0" style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;">
+                                 <children>
+                                    <ImageView fitHeight="100.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                       <image>
+                                          <Image url="@book5.png" />
+                                       </image>
+                                       <effect>
+                                          <DropShadow height="8.0" radius="3.5" width="8.0">
+                                             <color>
+                                                <Color opacity="0.3" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </ImageView>
+                                    <Label text="Book 5" textFill="WHITE">
+                                       <VBox.margin>
+                                          <Insets top="8.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="14.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.3" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              <VBox alignment="CENTER" prefHeight="150.0" prefWidth="120.0" style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;">
+                                 <children>
+                                    <ImageView fitHeight="100.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                                       <image>
+                                          <Image url="@book6.png" />
+                                       </image>
+                                       <effect>
+                                          <DropShadow height="8.0" radius="3.5" width="8.0">
+                                             <color>
+                                                <Color opacity="0.3" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </ImageView>
+                                    <Label text="Book 6" textFill="WHITE">
+                                       <VBox.margin>
+                                          <Insets top="8.0" />
+                                       </VBox.margin>
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="14.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.3" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                           </children>
+                           <padding>
+                              <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                           </padding>
+                        </HBox>
+                     </children>
+                     <padding>
+                        <Insets left="25.0" right="25.0" />
+                     </padding>
+                  </VBox>
+                  
+                  <!-- Section Espace commentaires -->
+                  <VBox prefWidth="660.0" spacing="15.0">
+                     <children>
+                        <Label text="Espace commentaires" textFill="WHITE">
+                           <font>
+                              <Font name="Segoe UI Bold" size="18.0" />
+                           </font>
+                           <VBox.margin>
+                              <Insets bottom="15.0" top="30.0" />
+                           </VBox.margin>
+                           <effect>
+                              <DropShadow height="5.0" radius="2.0" width="5.0">
+                                 <color>
+                                    <Color opacity="0.3" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                        </Label>
+                        
+                        <!-- Zone de saisie de commentaire -->
+                        <VBox style="-fx-background-color: #2A3546; -fx-background-radius: 10; -fx-padding: 15;">
+                           <children>
+                              <Label text="Ajouter un commentaire" textFill="WHITE">
+                                 <font>
+                                    <Font name="Segoe UI Bold" size="14.0" />
+                                 </font>
+                                 <VBox.margin>
+                                    <Insets bottom="10.0" />
+                                 </VBox.margin>
+                              </Label>
+                              <TextArea prefHeight="80.0" prefWidth="610.0" promptText="Partagez votre avis sur ce livre..." style="-fx-background-color: #F5F5F5; -fx-background-radius: 5; -fx-prompt-text-fill: #999999; -fx-text-fill: #333333;">
+                                 <font>
+                                    <Font name="Segoe UI" size="13.0" />
+                                 </font>
+                                 <VBox.margin>
+                                    <Insets bottom="10.0" />
+                                 </VBox.margin>
+                              </TextArea>
+                              
+                              <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="5.0">
+                                       <children>
+                                          <Label text="Note :" textFill="WHITE">
+                                             <font>
+                                                <Font name="Segoe UI" size="13.0" />
+                                             </font>
+                                          </Label>
+                                          <Label style="-fx-cursor: hand;" text="★★★★★" textFill="#cccccc">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </HBox>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button mnemonicParsing="false" style="-fx-background-color: #3673B6; -fx-background-radius: 8; -fx-cursor: hand;" text="Publier le commentaire" textFill="WHITE">
+                                       <font>
+                                          <Font name="Segoe UI Semibold" size="13.0" />
+                                       </font>
+                                       <padding>
+                                          <Insets bottom="8.0" left="15.0" right="15.0" top="8.0" />
+                                       </padding>
+                                       <effect>
+                                          <DropShadow height="4.0" radius="1.5" width="4.0">
+                                             <color>
+                                                <Color opacity="0.25" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </Button>
+                                 </children>
+                              </HBox>
+                           </children>
+                           <effect>
+                              <DropShadow height="10.0" radius="4.5" width="10.0">
+                                 <color>
+                                    <Color opacity="0.15" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                           <VBox.margin>
+                              <Insets bottom="15.0" />
+                           </VBox.margin>
+                        </VBox>
+                        
+                        <!-- Commentaires existants -->
+                        <VBox spacing="15.0" style="-fx-background-color: #2A3546; -fx-background-radius: 10; -fx-padding: 20;">
+                           <children>
+                              <!-- Premier commentaire -->
+                              <VBox style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 15;">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                       <children>
+                                          <Circle fill="#3673B6" radius="20.0" stroke="#295896" strokeType="INSIDE" />
+                                          <VBox>
+                                             <children>
+                                                <Label text="MagicFan28" textFill="WHITE">
+                                                   <font>
+                                                      <Font name="Segoe UI Bold" size="15.0" />
+                                                   </font>
+                                                </Label>
+                                                <Label text="Il y a 2 jours" textFill="#cccccc">
+                                                   <font>
+                                                      <Font name="Segoe UI" size="12.0" />
+                                                   </font>
+                                                </Label>
+                                             </children>
+                                          </VBox>
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <HBox alignment="CENTER" spacing="2.0">
+                                             <children>
+                                                <Label text="★★★★★" textFill="#ffd54f">
+                                                   <font>
+                                                      <Font name="System Bold" size="14.0" />
+                                                   </font>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" />
+                                       </VBox.margin>
+                                    </HBox>
+                                    <Separator prefWidth="200.0" style="-fx-background-color: #4A5366;">
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" />
+                                       </VBox.margin>
+                                       <effect>
+                                          <DropShadow height="1.0" radius="0.0" width="0.0">
+                                             <color>
+                                                <Color opacity="0.15" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </Separator>
+                                    <Label text="Un chef-d'œuvre intemporel ! L'univers créé par J.K. Rowling est fascinant et immersif. Les personnages sont attachants et évoluent magnifiquement tout au long de l'histoire. La plume de l'auteur nous transporte littéralement dans le monde des sorciers. Je recommande absolument cette lecture à tous les âges !" textFill="WHITE" wrapText="true">
+                                       <font>
+                                          <Font name="Segoe UI" size="14.0" />
+                                       </font>
+                                    </Label>
+                                    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                       <children>
+                                          <Button mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;" text="J'aime (24)" textFill="#90c8ff">
+                                             <font>
+                                                <Font name="Segoe UI" size="12.0" />
+                                             </font>
+                                          </Button>
+                                          <Button mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Répondre" textFill="#90c8ff">
+                                             <font>
+                                                <Font name="Segoe UI" size="12.0" />
+                                             </font>
+                                          </Button>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets top="10.0" />
+                                       </VBox.margin>
+                                    </HBox>
+                                 </children>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.15" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              
+                              <!-- Deuxième commentaire -->
+                              <VBox style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 15;">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                       <children>
+                                          <Circle fill="#BF3636" radius="20.0" stroke="#A42D2D" strokeType="INSIDE" />
+                                          <VBox>
+                                             <children>
+                                                <Label text="PoudlardForever" textFill="WHITE">
+                                                   <font>
+                                                      <Font name="Segoe UI Bold" size="15.0" />
+                                                   </font>
+                                                </Label>
+                                                <Label text="Il y a 1 semaine" textFill="#cccccc">
+                                                   <font>
+                                                      <Font name="Segoe UI" size="12.0" />
+                                                   </font>
+                                                </Label>
+                                             </children>
+                                          </VBox>
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <HBox alignment="CENTER" spacing="2.0">
+                                             <children>
+                                                <Label text="★★★★☆" textFill="#ffd54f">
+                                                   <font>
+                                                      <Font name="System Bold" size="14.0" />
+                                                   </font>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" />
+                                       </VBox.margin>
+                                    </HBox>
+                                    <Separator prefWidth="200.0" style="-fx-background-color: #4A5366;">
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" />
+                                       </VBox.margin>
+                                       <effect>
+                                          <DropShadow height="1.0" radius="0.0" width="0.0">
+                                             <color>
+                                                <Color opacity="0.15" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </Separator>
+                                    <Label text="J'ai relu ce livre pour la troisième fois et je découvre toujours de nouveaux détails. La construction du monde magique est impressionnante, et j'adore particulièrement les passages à Poudlard. Les personnages secondaires sont aussi très bien développés. Seul bémol : certains passages du début sont un peu lents, mais l'intrigue s'accélère rapidement ensuite." textFill="WHITE" wrapText="true">
+                                       <font>
+                                          <Font name="Segoe UI" size="14.0" />
+                                       </font>
+                                    </Label>
+                                    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                       <children>
+                                          <Button mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;" text="J'aime (18)" textFill="#90c8ff">
+                                             <font>
+                                                <Font name="Segoe UI" size="12.0" />
+                                             </font>
+                                          </Button>
+                                          <Button mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Répondre" textFill="#90c8ff">
+                                             <font>
+                                                <Font name="Segoe UI" size="12.0" />
+                                             </font>
+                                          </Button>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets top="10.0" />
+                                       </VBox.margin>
+                                    </HBox>
+                                 </children>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.15" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                              
+                              <!-- Troisième commentaire -->
+                              <VBox style="-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 15;">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                       <children>
+                                          <Circle fill="#379237" radius="20.0" stroke="#2C7A2C" strokeType="INSIDE" />
+                                          <VBox>
+                                             <children>
+                                                <Label text="Hermione2022" textFill="WHITE">
+                                                   <font>
+                                                      <Font name="Segoe UI Bold" size="15.0" />
+                                                   </font>
+                                                </Label>
+                                                <Label text="Il y a 3 semaines" textFill="#cccccc">
+                                                   <font>
+                                                      <Font name="Segoe UI" size="12.0" />
+                                                   </font>
+                                                </Label>
+                                             </children>
+                                          </VBox>
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <HBox alignment="CENTER" spacing="2.0">
+                                             <children>
+                                                <Label text="★★★★★" textFill="#ffd54f">
+                                                   <font>
+                                                      <Font name="System Bold" size="14.0" />
+                                                   </font>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" />
+                                       </VBox.margin>
+                                    </HBox>
+                                    <Separator prefWidth="200.0" style="-fx-background-color: #4A5366;">
+                                       <VBox.margin>
+                                          <Insets bottom="10.0" />
+                                       </VBox.margin>
+                                       <effect>
+                                          <DropShadow height="1.0" radius="0.0" width="0.0">
+                                             <color>
+                                                <Color opacity="0.15" />
+                                             </color>
+                                          </DropShadow>
+                                       </effect>
+                                    </Separator>
+                                    <Label text="Ce qui me fascine dans ce livre, c'est la magie qui opère même après plusieurs lectures. Les thèmes d'amitié, de courage et de découverte de soi sont magnifiquement traités. J'apprécie particulièrement la façon dont Harry évolue face à l'adversité. La meilleure saga fantastique de tous les temps, sans aucun doute !" textFill="WHITE" wrapText="true">
+                                       <font>
+                                          <Font name="Segoe UI" size="14.0" />
+                                       </font>
+                                    </Label>
+                                    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                       <children>
+                                          <Button mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;" text="J'aime (32)" textFill="#90c8ff">
+                                             <font>
+                                                <Font name="Segoe UI" size="12.0" />
+                                             </font>
+                                          </Button>
+                                          <Button mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;" text="Répondre" textFill="#90c8ff">
+                                             <font>
+                                                <Font name="Segoe UI" size="12.0" />
+                                             </font>
+                                          </Button>
+                                       </children>
+                                       <VBox.margin>
+                                          <Insets top="10.0" />
+                                       </VBox.margin>
+                                    </HBox>
+                                 </children>
+                                 <effect>
+                                    <DropShadow height="10.0" radius="4.5" width="10.0">
+                                       <color>
+                                          <Color opacity="0.15" />
+                                       </color>
+                                    </DropShadow>
+                                 </effect>
+                              </VBox>
+                           </children>
+                           <effect>
+                              <DropShadow height="8.0" radius="3.5" width="8.0">
+                                 <color>
+                                    <Color opacity="0.25" />
+                                 </color>
+                              </DropShadow>
+                           </effect>
+                           <VBox.margin>
+                              <Insets bottom="30.0" />
+                           </VBox.margin>
+                        </VBox>
+                     </children>
+                     <padding>
+                        <Insets bottom="30.0" left="25.0" right="25.0" />
+                     </padding>
+                  </VBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>
