@@ -6,6 +6,8 @@ import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.ReadingStatus;
 import be.esi.lexandria.view.BookDetailView;
+import javafx.animation.FadeTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -25,9 +27,15 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static javafx.stage.Modality.WINDOW_MODAL;
 
@@ -49,6 +57,7 @@ public class BookDetailPresenter {
 
     @FXML
     private HBox booksContainer;
+
     @FXML
     private Label publisher;
 
@@ -65,27 +74,24 @@ public class BookDetailPresenter {
 
     private BookDetailView detailView;
 
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private List<Book> authorBooks;
     private Book bookdetail;
 
     private final DataAccessFacade dataAccessFacade;
+    private final ExecutorService imageLoadExecutor = Executors.newFixedThreadPool(3);
 
     private Stage detailStage;
 
-    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage) {
+    private final int BOOKS_PER_PAGE = 6;
 
+    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage) {
+        this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
         dataAccessFacade.login("jashan", "jadoredevops");
-        title = new Label();
-        couverture = new ImageView();
-        summary = new Label();
-        author = new Label();
-        publisher = new Label();
-        total_pages = new Label();
-        suggestions = new Label();
-        booksContainer = new HBox();
-        this.statut = new Label();
         this.detailStage = stage;
-        this.detailView = view;
+
         loadFXML();
 
     }
@@ -94,11 +100,16 @@ public class BookDetailPresenter {
     private void loadFXML() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/detailpage.fxml"));
+
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 700);
             detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut);
             detailView.show(scene);
+            initializeBookDetail();
+            detailStage.setOnCloseRequest(event -> cleanup());
+
+
         } catch (IOException e) {
             e.printStackTrace();
             System.err.println("Erreur lors du chargement  de la vue de connexion: " + e.getMessage());
@@ -106,19 +117,20 @@ public class BookDetailPresenter {
     }
 
 
-    @FXML
-    private void initialize() {
+    private void initializeBookDetail() {
         bookdetail = dataAccessFacade.findUserBookbyISBN(isbn);
+        authorBooks = dataAccessFacade.findBookByAuthor(bookdetail.author());
+        preloadImages(authorBooks);
         title.setText(bookdetail.title());
         couverture.setImage(new Image(bookdetail.image()));
-        summary.setText(bookdetail.summary());
-        author.setText("Auteur : " + bookdetail.author());
-        publisher.setText("Maison d'édition : " + bookdetail.publishers());
-        total_pages.setText("Nombre de pages : " + bookdetail.nbPages());
+        summary.setText(bookdetail.summary() == null ? "Cet ouvrage n'a pas de résumé disponible pour le moment." : bookdetail.summary());
+        author.setText(bookdetail.author() == null ? "Auteur inconnu " : "Auteur : " + bookdetail.author());
+        publisher.setText(bookdetail.publishers() == null ? "Maison d'édition : ?" : "Maison d'édition : " + bookdetail.publishers());
+        total_pages.setText(bookdetail.nbPages() == 0 ? "Nombre de pages : ?" : "Nombre de pages : " + bookdetail.nbPages());
         suggestions.setText("l'auteur de " + bookdetail.title() + " a aussi écrit");
         String status_message = convertingEnum(dataAccessFacade.get_statut(isbn));
         statut.setText("Statut : " + status_message);
-        loadSuggestedBooks();
+        initSuggestedBooks();
     }
 
 
@@ -138,29 +150,79 @@ public class BookDetailPresenter {
         }
     }
 
-    private void loadSuggestedBooks() {
+
+    private void initSuggestedBooks() {
+
         booksContainer.getChildren().clear();
 
-        List<Book> authorBooks = dataAccessFacade.findBookByAuthor(bookdetail.author());
-
-        authorBooks.removeIf(book -> book.isbn() == isbn);
         if (authorBooks.isEmpty()) {
             VBox emptyMessage = createEmptyState();
-            booksContainer.getChildren().add(emptyMessage);
+            detailView.addBookToContainer(emptyMessage);
             return;
         }
-        int maxBooks = Math.min(authorBooks.size(), 6);
 
+        int booksToShow = Math.min(authorBooks.size(), BOOKS_PER_PAGE);
         // Créer les éléments visuels pour chaque livre
-        for (int i = 0; i < maxBooks; i++) {
+        for (int i = 0; i < booksToShow; i++) {
             Book book = authorBooks.get(i);
-            VBox bookBox = createBookBox(book, i + 1);
-
+            VBox bookBox = createBookBox(book);
             detailView.addBookToContainer(bookBox);
+        }
+
+        // Ajouter le bouton de rafraîchissement aléatoire seulement si nous avons plus de livres que BOOKS_PER_PAGE
+        if (authorBooks.size() > BOOKS_PER_PAGE) {
+            VBox randomButton = createRandomRefreshButton();
+            detailView.addBookToContainer(randomButton);
         }
     }
 
-    private VBox createBookBox(Book book, int index) {
+    private void randomRefreshBooks() {
+        // Lancer le traitement en arrière-plan sans bloquer l'UI
+        executor.submit(() -> {
+            // Créer une copie de la liste et la mélanger en arrière-plan
+            List<Book> shuffledBooks = new ArrayList<>(authorBooks);
+            Collections.shuffle(shuffledBooks);
+
+            // Préparer les éléments UI en arrière-plan
+            List<VBox> newBookBoxes = new ArrayList<>();
+            int booksToShow = Math.min(shuffledBooks.size(), BOOKS_PER_PAGE);
+
+            for (int i = 0; i < booksToShow; i++) {
+                final Book book = shuffledBooks.get(i);
+                // Créer les boîtes pour chaque livre en arrière-plan
+                final VBox bookBox = createBookBox(book);
+                newBookBoxes.add(bookBox);
+            }
+
+            // Ajouter le bouton de rafraîchissement si nécessaire
+            final VBox refreshButton = shuffledBooks.size() > BOOKS_PER_PAGE ?
+                    createRandomRefreshButton() : null;
+
+            // Mettre à jour l'UI sur le thread JavaFX
+            Platform.runLater(() -> updateUIWithNewBooks(shuffledBooks, newBookBoxes, refreshButton));
+        });
+    }
+
+    private void updateUIWithNewBooks(List<Book> shuffledBooks, List<VBox> newBookBoxes, VBox refreshButton) {
+        // Mettre à jour la liste d'origine
+        authorBooks.clear();
+        authorBooks.addAll(shuffledBooks);
+
+        // Mettre à jour l'UI avec les éléments déjà créés
+        booksContainer.getChildren().clear();
+
+        // Ajouter les boîtes de livres
+        for (VBox box : newBookBoxes) {
+            detailView.addBookToContainer(box);
+        }
+
+        // Ajouter le bouton si nécessaire
+        if (refreshButton != null) {
+            detailView.addBookToContainer(refreshButton);
+        }
+    }
+
+    private VBox createBookBox(Book book) {
         VBox bookBox = new VBox();
         bookBox.setAlignment(Pos.CENTER);
         bookBox.setPrefHeight(150.0);
@@ -175,32 +237,19 @@ public class BookDetailPresenter {
         coverImage.setPickOnBounds(true);
         coverImage.setPreserveRatio(true);
         coverImage.setStyle("-fx-cursor: hand;");
+        loadImageAsync(coverImage, book.image(), book.getImage());
 
-        //todo : une image par défaut si aucune couverture
-        String imageUrl = book.image();
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            coverImage.setImage(new Image(imageUrl));
-        } else {
-            coverImage.setImage(new Image("@book" + index + ".png"));
-        }
 
-        DropShadow shadow = new DropShadow();
-        shadow.setHeight(8.0);
-        shadow.setRadius(3.5);
-        shadow.setWidth(8.0);
-        shadow.setColor(Color.color(0, 0, 0, 0.3));
+        DropShadow shadow = stylingBookBox(8.0, 3.5, 8.0, Color.color(0, 0, 0, 0.3));
         coverImage.setEffect(shadow);
 
         Label titleLabel = new Label(book.title());
+
         titleLabel.setTextFill(Color.WHITE);
         titleLabel.setFont(Font.font("Segoe UI Semibold", 14.0));
         VBox.setMargin(titleLabel, new Insets(8, 0, 0, 0));
 
-        DropShadow boxShadow = new DropShadow();
-        boxShadow.setHeight(10.0);
-        boxShadow.setRadius(4.5);
-        boxShadow.setWidth(10.0);
-        boxShadow.setColor(Color.color(0, 0, 0, 0.3));
+        DropShadow boxShadow = stylingBookBox(10.0, 4.5, 10.0, Color.color(0, 0, 0, 0.3));
         bookBox.setEffect(boxShadow);
 
         bookBox.getChildren().addAll(coverImage, titleLabel);
@@ -208,6 +257,34 @@ public class BookDetailPresenter {
         return bookBox;
     }
 
+    private DropShadow stylingBookBox(double height, double radius, double width, Color color) {
+        DropShadow shadow = new DropShadow();
+        shadow.setHeight(height);
+        shadow.setRadius(radius);
+        shadow.setWidth(width);
+        shadow.setColor(color);
+        return shadow;
+    }
+
+
+    private void loadImageAsync(ImageView imageView, String imageUrl, String fallbackUrl) {
+        imageLoadExecutor.submit(() -> {
+            try {
+                final Image image;
+                String url = (imageUrl != null && !imageUrl.isEmpty()) ? imageUrl : fallbackUrl;
+
+
+                image = ImageUtils.getImage(url);
+
+
+                // Changer l'image sur le thread JavaFX uniquement quand elle est prête
+                Platform.runLater(() -> imageView.setImage(image));
+            } catch (Exception e) {
+                // Log l'erreur mais ne change pas l'image
+                System.err.println("Erreur de chargement d'image: " + e.getMessage());
+            }
+        });
+    }
 
     private VBox createEmptyState() {
         VBox messageBox = new VBox();
@@ -238,9 +315,7 @@ public class BookDetailPresenter {
         shadow.setColor(Color.color(0, 0, 0, 0.25));
         shadow.setRadius(8);
         messageBox.setEffect(shadow);
-
         messageBox.getChildren().addAll(mainMessage, decorLine, subMessage);
-
         return messageBox;
     }
 
@@ -262,7 +337,8 @@ public class BookDetailPresenter {
 
         Button confirmButton = new Button("Mettre à jour");
         confirmButton.setStyle("-fx-background-color: #4A7AB8; -fx-text-fill: white;");
-        Label errorLabel = new Label("Erreur lors de la mise à jour du statut");
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: white;");
 
         confirmButton.setOnAction(e -> {
             ReadingStatus selectedStatus = statusComboBox.getValue();
@@ -271,9 +347,10 @@ public class BookDetailPresenter {
                 boolean updated = dataAccessFacade.updateStatut(isbn, selectedStatus);
                 if (updated) {
                     errorLabel.setVisible(false);
-                    detailView.setStatut(convertingEnum(selectedStatus));
+                    detailView.updateStatutInfo(convertingEnum(selectedStatus));
                     modalStage.close();
                 } else {
+                    errorLabel.setText("Erreur lors de la mise à jour du statut");
                     errorLabel.setStyle("-fx-text-fill: white;");
                     errorLabel.setVisible(true);
 
@@ -294,6 +371,24 @@ public class BookDetailPresenter {
         modalStage.showAndWait();
     }
 
+
+    private void preloadImages(List<Book> books) {
+        executor.submit(() -> {
+            for (Book book : books) {
+                String url = (book.image() != null && !book.image().isEmpty()) ?
+                        book.image() : book.getImage();
+
+                if (url != null && !url.isEmpty() && !ImageUtils.contains(url)) {
+                    try {
+                        Image image = new Image(url, true);
+                        ImageUtils.addToCache(url, image);
+                    } catch (Exception e) {
+                        System.err.println("Erreur de préchargement: " + e.getMessage());
+                    }
+                }
+            }
+        });
+    }
 
     private void stylingLayout(VBox layout) {
         layout.setPadding(new Insets(20));
@@ -327,7 +422,6 @@ public class BookDetailPresenter {
         header.setFont(Font.font("Segoe UI Bold", 16));
         header.setTextFill(Color.web("white"));
 
-
         HBox hbox = new HBox(15);
         hbox.setAlignment(Pos.CENTER);
 
@@ -349,6 +443,7 @@ public class BookDetailPresenter {
             modalStage.close();
 
         });
+
         hbox.getChildren().addAll(non, oui);
 
         VBox layout = new VBox(15);
@@ -361,5 +456,54 @@ public class BookDetailPresenter {
         modalStage.showAndWait();
     }
 
+    private void backToMain() {
+        detailStage.close();
+
+        Stage mainStage = new Stage();
+
+
+    }
+
+
+    private VBox createRandomRefreshButton() {
+        VBox buttonBox = new VBox();
+        buttonBox.setAlignment(Pos.CENTER);
+        buttonBox.setPrefHeight(150.0);
+        buttonBox.setPrefWidth(120.0);
+        buttonBox.setStyle("-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;");
+        buttonBox.setPadding(new Insets(10, 10, 10, 10));
+
+        Label refreshIcon = new Label("🔄");
+        refreshIcon.setFont(Font.font("Segoe UI Bold", 24.0));
+        refreshIcon.setTextFill(Color.WHITE);
+
+        Label refreshLabel = new Label("Découvrir d'autres");
+        refreshLabel.setTextFill(Color.WHITE);
+        refreshLabel.setFont(Font.font("Segoe UI Semibold", 14.0));
+        refreshLabel.setTextAlignment(TextAlignment.CENTER);
+        refreshLabel.setWrapText(true);
+
+        buttonBox.getChildren().addAll(refreshIcon, refreshLabel);
+
+        // Ajouter l'effet de survol et le style
+        DropShadow boxShadow = new DropShadow();
+        boxShadow.setHeight(10.0);
+        boxShadow.setRadius(4.5);
+        boxShadow.setWidth(10.0);
+        boxShadow.setColor(Color.color(0, 0, 0, 0.3));
+        buttonBox.setEffect(boxShadow);
+
+        // Ajouter l'action du clic
+        buttonBox.setOnMouseClicked(event -> randomRefreshBooks());
+        buttonBox.setCursor(javafx.scene.Cursor.HAND);
+
+        return buttonBox;
+    }
+
+
+    private void cleanup() {
+        executor.shutdown();
+        imageLoadExecutor.shutdown();
+    }
 
 }

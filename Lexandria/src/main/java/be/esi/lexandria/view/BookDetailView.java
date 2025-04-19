@@ -40,6 +40,8 @@ public class BookDetailView {
     }
 
 
+
+
     public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut){
         this.title = title;
         this.couverture = couverture;
@@ -61,15 +63,10 @@ public class BookDetailView {
     }
 
 
-
-
-    public void setStatut(String msg){
+    public void updateStatutInfo(String msg){
         statut.setText("Status : " + msg);
     }
 
-    public void updateStatutInfo(String status){
-        //todo
-    }
 
     public Stage getStage() {
         return stage;
@@ -78,5 +75,9 @@ public class BookDetailView {
     public void addBookToContainer(VBox cover){
         booksContainer.getChildren().add(cover);
 
+    }
+
+    public void addEmptyMsgtoBookContainer(VBox vbox){
+        booksContainer.getChildren().add(vbox);
     }
 }

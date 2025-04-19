@@ -103,10 +103,10 @@ public class BookDao {
         List<Book> booksOfAuthor = new ArrayList<>();
         String SQLQuery =
                 """
-                        SELECT * 
+                        SELECT *
                         FROM books
-                        WHERE author LIKE ?      
-                                """;
+                        WHERE lower(author) LIKE lower(?)
+                        """;
 
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
@@ -128,7 +128,7 @@ public class BookDao {
                     String date_added = result.getString("added_date");
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     booksOfAuthor.add(book);
                 }
@@ -162,7 +162,7 @@ public class BookDao {
 
                 LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                Book book = new Book(isbn, title, author, description, cover, total_pages,
+                Book book = new Book(isbn, author, title, description, cover, total_pages,
                         publishers, publish_date, added_date);
                 allBooks.add(book);
             }
