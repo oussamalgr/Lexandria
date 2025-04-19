@@ -22,6 +22,7 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
@@ -74,29 +75,30 @@ public class BookDetailPresenter {
     @FXML
     private Label secondTitle;
 
-    private long isbn ;
+    private long isbn;
 
     private BookDetailView detailView;
 
-    private ExecutorService executor;
 
     private List<Book> authorBooks;
     private Book bookdetail;
 
     private final DataAccessFacade dataAccessFacade;
     private ExecutorService imageLoadExecutor;
+    private ExecutorService executor;
+
 
     private Stage detailStage;
 
+    private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
     private final int BOOKS_PER_PAGE = 6;
 
-    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage,long isbn) {
+    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage, long isbn) {
         this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
         dataAccessFacade.login("jashan", "jadoredevops");
         this.detailStage = stage;
         this.isbn = isbn;
-
         loadFXML();
 
     }
@@ -109,12 +111,12 @@ public class BookDetailPresenter {
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 700);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut,scene);
+            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, scene);
             detailView.show(scene);
-            initializeBookDetail();
-
+            executor = Executors.newSingleThreadExecutor();
+            imageLoadExecutor = Executors.newFixedThreadPool(3);
+            loadDataAsync();
             detailStage.setOnCloseRequest(event -> cleanup());
-
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -126,24 +128,88 @@ public class BookDetailPresenter {
     /**
      * Initializes and populates the UI components with book details retrieved from the data access layer.
      */
-    private void initializeBookDetail() {
-        executor = Executors.newSingleThreadExecutor();
-        imageLoadExecutor = Executors.newFixedThreadPool(3);
-        bookdetail = dataAccessFacade.findUserBookbyISBN(isbn);
-        authorBooks = dataAccessFacade.findBookByAuthor(bookdetail.author());
-        preloadImages(authorBooks);
-        title.setText(bookdetail.title());
-        secondTitle.setText("Titre : " + bookdetail.title());
-        couverture.setImage(new Image(bookdetail.image()));
-        summary.setText(bookdetail.summary() == null ? "Cet ouvrage n'a pas de résumé disponible pour le moment." : bookdetail.summary());
-        author.setText(bookdetail.author() == null ? "Auteur inconnu " : "Auteur : " + bookdetail.author());
-        publisher.setText(bookdetail.publishers() == null ? "Maison d'édition : ?" : "Maison d'édition : " + bookdetail.publishers());
-        total_pages.setText(bookdetail.nbPages() == 0 ? "Nombre de pages : ?" : "Nombre de pages : " + bookdetail.nbPages());
-        suggestions.setText("l'auteur de " + bookdetail.title() + " a aussi écrit");
-        String status_message = convertingEnum(dataAccessFacade.get_statut(isbn));
-        statut.setText("Statut : " + status_message);
-        initSuggestedBooks();
+    private void loadDataAsync() {
+        // Utilisation de variables finales pour le scope des lambdas
+        final long bookIsbn = this.isbn;
+
+        // Soumettre directement la tâche à l'executor
+        executor.submit(() -> {
+            try {
+                // 1. Charger les détails du livre
+                Book book = dataAccessFacade.findUserBookbyISBN(bookIsbn);
+                bookdetail = book;
+
+                // Mise à jour de l'interface principale
+                Platform.runLater(() -> updateBookDetails(book));
+
+                // 2 & 3. Charger le statut et les livres en parallèle
+                executor.submit(() -> loadBookStatus(bookIsbn));
+                executor.submit(() -> loadAuthorBooks(book.author()));
+
+            } catch (Exception e) {
+                Platform.runLater(() ->
+                        detailView.showAlert(Alert.AlertType.ERROR, "Erreur",
+                                "Impossible de charger les détails: " + e.getMessage()));
+            }
+        });
     }
+
+    private void updateBookDetails(Book book) {
+        try {
+            title.setText(book.title());
+            secondTitle.setText("Titre : " + book.title());
+            summary.setText(book.summary() == null ?
+                    "Cet ouvrage n'a pas de résumé disponible pour le moment." :
+                    book.summary());
+            author.setText(book.author() == null ?
+                    "Auteur inconnu" :
+                    "Auteur : " + book.author());
+            publisher.setText(book.publishers() == null ?
+                    "Maison d'édition : ?" :
+                    "Maison d'édition : " + book.publishers());
+            total_pages.setText(book.nbPages() == 0 ?
+                    "Nombre de pages : ?" :
+                    "Nombre de pages : " + book.nbPages());
+
+            String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
+            loadImageAsync(couverture, imageUrl);
+        } catch (Exception e) {
+            System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
+        }
+    }
+
+    private void loadBookStatus(long isbn) {
+        try {
+            ReadingStatus status = dataAccessFacade.get_statut(isbn);
+            final String statusMessage = convertingEnum(status);
+            Platform.runLater(() -> statut.setText("Statut : " + statusMessage));
+        } catch (Exception e) {
+            System.err.println(": " + e.getMessage());
+            detailView.showAlert(Alert.AlertType.ERROR,"Erreur","Erreur lors du chargement du statut");
+
+        }
+    }
+
+    private void loadAuthorBooks(String authorName) {
+        try {
+            List<Book> books = dataAccessFacade.findBookByAuthor(authorName);
+            authorBooks = new ArrayList<>(books);
+            authorBooks.removeIf(b -> b.isbn() == isbn);
+
+            // Précharger les images
+            preloadImages(authorBooks);
+
+            Platform.runLater(() -> {
+                suggestions.setText("L'auteur de " + bookdetail.title() + " a aussi écrit");
+                initSuggestedBooks();
+            });
+        } catch (Exception e) {
+            System.err.println("Erreur lors du chargement des livres de l'auteur: " + e.getMessage());
+            detailView.showAlert(Alert.AlertType.ERROR,"Erreur","Erreur lors du chargements des livres de l'auteur");
+        }
+    }
+
+
 
 
     private String convertingEnum(ReadingStatus readingStatus) {
@@ -298,7 +364,6 @@ public class BookDetailPresenter {
         header.setTextFill(Color.web("white"));
 
 
-
         Button oui = new Button("Oui");
         Button non = new Button("Non");
         VBox layout = new VBox(15);
@@ -325,7 +390,7 @@ public class BookDetailPresenter {
 
 
             }
-            ok.setOnAction(event ->{
+            ok.setOnAction(event -> {
                 modalStage.close();
 
             });
@@ -400,7 +465,7 @@ public class BookDetailPresenter {
         imageLoadExecutor.submit(() -> {
             try {
                 final Image image;
-                String url = (imageUrl != null) ? imageUrl : getClass().getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
+                String url = (imageUrl != null) ? imageUrl : DEFAULT_COVER;
 
                 image = ImageUtils.getImage(url);
 
@@ -632,19 +697,11 @@ public class BookDetailPresenter {
         imageLoadExecutor.shutdown();
     }
 
-
     private void openNewDetailView(Book book) {
         cleanup();
-
-     //   detailStage.setScene(null);
         this.isbn = book.isbn();
         loadFXML();
-
-
-}
-
-
-
+    }
 
 
 }
