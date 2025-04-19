@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -129,30 +130,31 @@ public class BookDetailPresenter {
      * Initializes and populates the UI components with book details retrieved from the data access layer.
      */
     private void loadDataAsync() {
-        // Utilisation de variables finales pour le scope des lambdas
         final long bookIsbn = this.isbn;
 
-        // Soumettre directement la tâche à l'executor
-        executor.submit(() -> {
-            try {
-                // 1. Charger les détails du livre
-                Book book = dataAccessFacade.findUserBookbyISBN(bookIsbn);
-                bookdetail = book;
+        // Charger le livre et déclencher les autres opérations
+        CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return dataAccessFacade.findUserBookbyISBN(bookIsbn);
+                    } catch (Exception e) {
+                        Platform.runLater(() ->
+                                detailView.showAlert(Alert.AlertType.ERROR, "Erreur",
+                                        "Impossible de charger les détails: " + e.getMessage()));
+                        throw new CompletionException(e);
+                    }
+                }, executor)
+                .thenAccept(book -> {
+                    // Stocker et afficher les détails du livre
+                    bookdetail = book;
+                    Platform.runLater(() -> updateBookDetails(book));
 
-                // Mise à jour de l'interface principale
-                Platform.runLater(() -> updateBookDetails(book));
+                    // Lancer les autres opérations sans attendre leur résultat
+                    CompletableFuture.runAsync(() -> loadBookStatus(bookIsbn), executor);
+                    CompletableFuture.runAsync(() -> loadAuthorBooks(book.author()), executor);
+                });
 
-                // 2 & 3. Charger le statut et les livres en parallèle
-                executor.submit(() -> loadBookStatus(bookIsbn));
-                executor.submit(() -> loadAuthorBooks(book.author()));
-
-            } catch (Exception e) {
-                Platform.runLater(() ->
-                        detailView.showAlert(Alert.AlertType.ERROR, "Erreur",
-                                "Impossible de charger les détails: " + e.getMessage()));
-            }
-        });
     }
+
 
     private void updateBookDetails(Book book) {
         try {
