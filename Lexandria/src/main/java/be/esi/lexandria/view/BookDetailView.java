@@ -2,11 +2,13 @@ package be.esi.lexandria.view;
 
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.apache.commons.io.monitor.FileAlterationListener;
 
 public class BookDetailView {
 
@@ -20,7 +22,7 @@ public class BookDetailView {
     private Label author;
 
 
-
+    private Scene scene;
     private HBox booksContainer;
 
     private Label publisher;
@@ -42,7 +44,7 @@ public class BookDetailView {
 
 
 
-    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut){
+    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut,Scene scene){
         this.title = title;
         this.couverture = couverture;
         this.summary = summary;
@@ -52,6 +54,7 @@ public class BookDetailView {
         this.total_pages = total_pages;
         this.suggestions = suggestions;
         this.statut = statut;
+        this.scene = scene;
 
 
     }
@@ -79,5 +82,18 @@ public class BookDetailView {
 
     public void addEmptyMsgtoBookContainer(VBox vbox){
         booksContainer.getChildren().add(vbox);
+    }
+
+    public void showAlert(Alert.AlertType type,String title,String content){
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.initOwner(stage);
+        alert.showAndWait();
+    }
+
+    public void setNewScene(){
+        stage.setScene(scene);
     }
 }

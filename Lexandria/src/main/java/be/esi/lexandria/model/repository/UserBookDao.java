@@ -74,7 +74,7 @@ public class UserBookDao {
                 String date_added = result.getString("added_date").substring(0, 10);
                 LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                Book book = new Book(isbn, title, author, description, cover, total_pages,
+                Book book = new Book(isbn, author, title, description, cover, total_pages,
                         publishers, publish_date, added_date);
                 return Optional.of(book);
             }

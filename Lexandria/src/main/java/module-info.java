@@ -6,6 +6,7 @@ module be.esi.lexandria.lexandria {
     requires tess4j;
     requires opencv;
     requires java.desktop;
+    requires org.apache.commons.io;
 
     opens be.esi.lexandria to javafx.fxml;
     opens be.esi.lexandria.view to javafx.fxml;

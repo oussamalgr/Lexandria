@@ -7,6 +7,7 @@ import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.*;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DataAccessFacade {
 
@@ -69,5 +70,8 @@ public class DataAccessFacade {
     }
 
 
+    public Optional<Book> findByID(long isbn){
+        return userBookRepository.findByID(isbn);
+    }
 
 }

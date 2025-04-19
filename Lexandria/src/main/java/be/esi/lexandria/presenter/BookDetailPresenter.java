@@ -14,6 +14,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -70,27 +71,31 @@ public class BookDetailPresenter {
     @FXML
     private Label statut;
 
-    private long isbn = 9658742365L;
+    @FXML
+    private Label secondTitle;
+
+    private long isbn ;
 
     private BookDetailView detailView;
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private ExecutorService executor;
 
     private List<Book> authorBooks;
     private Book bookdetail;
 
     private final DataAccessFacade dataAccessFacade;
-    private final ExecutorService imageLoadExecutor = Executors.newFixedThreadPool(3);
+    private ExecutorService imageLoadExecutor;
 
     private Stage detailStage;
 
     private final int BOOKS_PER_PAGE = 6;
 
-    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage) {
+    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage,long isbn) {
         this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
         dataAccessFacade.login("jashan", "jadoredevops");
         this.detailStage = stage;
+        this.isbn = isbn;
 
         loadFXML();
 
@@ -104,9 +109,10 @@ public class BookDetailPresenter {
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 700);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut);
+            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut,scene);
             detailView.show(scene);
             initializeBookDetail();
+
             detailStage.setOnCloseRequest(event -> cleanup());
 
 
@@ -117,11 +123,17 @@ public class BookDetailPresenter {
     }
 
 
+    /**
+     * Initializes and populates the UI components with book details retrieved from the data access layer.
+     */
     private void initializeBookDetail() {
+        executor = Executors.newSingleThreadExecutor();
+        imageLoadExecutor = Executors.newFixedThreadPool(3);
         bookdetail = dataAccessFacade.findUserBookbyISBN(isbn);
         authorBooks = dataAccessFacade.findBookByAuthor(bookdetail.author());
         preloadImages(authorBooks);
         title.setText(bookdetail.title());
+        secondTitle.setText("Titre : " + bookdetail.title());
         couverture.setImage(new Image(bookdetail.image()));
         summary.setText(bookdetail.summary() == null ? "Cet ouvrage n'a pas de résumé disponible pour le moment." : bookdetail.summary());
         author.setText(bookdetail.author() == null ? "Auteur inconnu " : "Auteur : " + bookdetail.author());
@@ -140,7 +152,6 @@ public class BookDetailPresenter {
                 return "À lire";
             case ABANDONED:
                 return "Abandonné";
-
             case FINISHED:
                 return "Terminé";
             case IN_PROGRESS:
@@ -154,6 +165,7 @@ public class BookDetailPresenter {
     private void initSuggestedBooks() {
 
         booksContainer.getChildren().clear();
+        authorBooks.removeIf(book -> book.isbn() == isbn);
 
         if (authorBooks.isEmpty()) {
             VBox emptyMessage = createEmptyState();
@@ -237,7 +249,15 @@ public class BookDetailPresenter {
         coverImage.setPickOnBounds(true);
         coverImage.setPreserveRatio(true);
         coverImage.setStyle("-fx-cursor: hand;");
-        loadImageAsync(coverImage, book.image(), book.getImage());
+        loadImageAsync(coverImage, book.image());
+        coverImage.setOnMouseClicked(e -> {
+            if (dataAccessFacade.findByID(book.isbn()).isPresent()) {
+                showModalToRedirectToOtherBookDetail(book);
+
+            } else {
+                showModalToSaveBook(book);
+            }
+        });
 
 
         DropShadow shadow = stylingBookBox(8.0, 3.5, 8.0, Color.color(0, 0, 0, 0.3));
@@ -267,20 +287,126 @@ public class BookDetailPresenter {
     }
 
 
-    private void loadImageAsync(ImageView imageView, String imageUrl, String fallbackUrl) {
+    private void showModalToSaveBook(Book book) {
+        Stage modalStage = new Stage();
+        modalStage.setTitle("Sauvegarder le livre ");
+        modalStage.initOwner(detailStage);
+        modalStage.initModality(WINDOW_MODAL);
+
+        Label header = new Label("Voulez-vous ajouter ce livre à votre bibliothéque ?");
+        header.setFont(Font.font("Segoe UI Bold", 16));
+        header.setTextFill(Color.web("white"));
+
+
+
+        Button oui = new Button("Oui");
+        Button non = new Button("Non");
+        VBox layout = new VBox(15);
+        String buttonStyle = "-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;";
+
+        oui.setStyle(buttonStyle);
+        non.setStyle(buttonStyle);
+
+        oui.setOnAction(e -> {
+            boolean isSaved = dataAccessFacade.saveBook(new UserBook(book.isbn(), UserManager.getUserId()));
+            Button ok = new Button("OK");
+            ok.setStyle(buttonStyle);
+            if (isSaved) {
+                layout.getChildren().clear();
+                Label success = new Label("Livre enregistré avec succès !");
+                success.setStyle("-fx-text-fill: white;");
+                layout.getChildren().addAll(success, ok);
+
+            } else {
+                layout.getChildren().clear();
+                Label error = new Label("Erreur lors de l'enregistrmeent du livre");
+                error.setStyle("-fx-text-fill: white;");
+                layout.getChildren().addAll(error, ok);
+
+
+            }
+            ok.setOnAction(event ->{
+                modalStage.close();
+
+            });
+
+        });
+
+        non.setOnAction(e -> {
+            modalStage.close();
+
+        });
+
+        stylingLayout(layout);
+        layout.getChildren().addAll(header, oui, non);
+
+
+        Scene modalScene = new Scene(layout, 590, 200);
+        modalStage.setScene(modalScene);
+
+        modalStage.showAndWait();
+
+    }
+
+    private void showModalToRedirectToOtherBookDetail(Book book) {
+        Stage modalStage = new Stage();
+        modalStage.setTitle("Redirection vers un autre livre");
+        modalStage.initOwner(detailStage);
+        modalStage.initModality(WINDOW_MODAL);
+
+        Label header = new Label("Souhaitez-vous voir les details de ce livre ?");
+        header.setFont(Font.font("Segoe UI Bold", 16));
+        header.setTextFill(Color.web("white"));
+
+
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: white;");
+
+        Button oui = new Button("Oui");
+        Button non = new Button("Non");
+        VBox layout = new VBox(15);
+        String buttonStyle = "-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;";
+
+        oui.setStyle(buttonStyle);
+        non.setStyle(buttonStyle);
+
+        oui.setOnAction(e -> {
+            openNewDetailView(book);
+
+            modalStage.close();
+
+
+        });
+
+        non.setOnAction(e -> {
+            modalStage.close();
+
+        });
+
+        stylingLayout(layout);
+        layout.getChildren().addAll(header, oui, non);
+
+
+        Scene modalScene = new Scene(layout, 590, 200);
+        modalStage.setScene(modalScene);
+
+        modalStage.showAndWait();
+
+
+    }
+
+
+    private void loadImageAsync(ImageView imageView, String imageUrl) {
         imageLoadExecutor.submit(() -> {
             try {
                 final Image image;
-                String url = (imageUrl != null && !imageUrl.isEmpty()) ? imageUrl : fallbackUrl;
-
+                String url = (imageUrl != null) ? imageUrl : getClass().getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
 
                 image = ImageUtils.getImage(url);
 
-
-                // Changer l'image sur le thread JavaFX uniquement quand elle est prête
                 Platform.runLater(() -> imageView.setImage(image));
             } catch (Exception e) {
-                // Log l'erreur mais ne change pas l'image
+                detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "impossible du chargement de certaine image");
                 System.err.println("Erreur de chargement d'image: " + e.getMessage());
             }
         });
@@ -505,5 +631,20 @@ public class BookDetailPresenter {
         executor.shutdown();
         imageLoadExecutor.shutdown();
     }
+
+
+    private void openNewDetailView(Book book) {
+        cleanup();
+
+     //   detailStage.setScene(null);
+        this.isbn = book.isbn();
+        loadFXML();
+
+
+}
+
+
+
+
 
 }
