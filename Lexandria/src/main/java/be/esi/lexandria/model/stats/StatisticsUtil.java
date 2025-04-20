@@ -1,6 +1,5 @@
 package be.esi.lexandria.model.stats;
 
-import be.esi.lexandria.model.stats.ReadingStatisticsGenerator;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
