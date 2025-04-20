@@ -60,6 +60,7 @@ public class ScannerView {
      */
     public ScannerView(Stage stage) {
         this.stage = stage;
+        stage.initModality(Modality.APPLICATION_MODAL);
     }
 
     /**
@@ -112,8 +113,6 @@ public class ScannerView {
      * Affiche la vue de choix principale
      */
     public void show(Scene scene) {
-        stage.setTitle("Lexandria - Scanner un livre");
-        stage.initModality(Modality.APPLICATION_MODAL);
         stage.setScene(scene);
         stage.show();
     }

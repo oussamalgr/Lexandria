@@ -66,12 +66,13 @@ public class ScannerPresenter implements PropertyChangeListener {
     private final UserBookRepository userBookRepository;
     private final ScannerService scannerService;
     private final BookInfoFetcher bookInfoFetcher;
-    private final MainPresenter mainPresenter; // Ajout d'une référence au MainPresenter
+    private final MainPresenter mainPresenter; // Référence au MainPresenter
 
     // État du presenter
     private FXMLLoader currentLoader;
     private Parent currentRoot;
     private Scene currentScene;
+    private boolean initialViewLoaded = false;
 
     /**
      * Constructeur du presenter du scanner
@@ -118,8 +119,18 @@ public class ScannerPresenter implements PropertyChangeListener {
             // Passer les références des contrôles UI à la vue
             view.setMainViewUIControls(scanOcrButton, manualEntryButton, cancelButton);
 
-            // Afficher la vue
-            view.show(currentScene);
+            // Afficher ou mettre à jour la scène selon l'état
+            Stage stage = view.getStage();
+            if (!initialViewLoaded) {
+                // Premier chargement - définir le titre et afficher
+                stage.setTitle("Lexandria - Scanner un livre");
+                view.show(currentScene);
+                initialViewLoaded = true;
+            } else {
+                // Chargements suivants - juste mettre à jour la scène
+                stage.setScene(currentScene);
+                stage.setTitle("Lexandria - Scanner un livre");
+            }
 
             // Notifier la vue que la vue principale est affichée
             view.choiceViewShown();
@@ -148,7 +159,7 @@ public class ScannerPresenter implements PropertyChangeListener {
                     statusLabel, resultBox, isbnLabel, titleLabel,
                     authorLabel, yearLabel, pagesLabel);
 
-            // Mettre à jour la vue
+            // Mettre à jour la vue - sans réinitialiser la modalité
             Stage stage = view.getStage();
             stage.setTitle("Lexandria - Scanner avec OCR");
             stage.setScene(currentScene);
@@ -180,7 +191,7 @@ public class ScannerPresenter implements PropertyChangeListener {
                     publishDatePicker, autoFillButton, saveButton,
                     cancelEntryButton, progressIndicator, statusLabel2);
 
-            // Mettre à jour la vue
+            // Mettre à jour la vue - sans réinitialiser la modalité
             Stage stage = view.getStage();
             stage.setTitle("Lexandria - Ajouter un livre manuellement");
             stage.setScene(currentScene);
