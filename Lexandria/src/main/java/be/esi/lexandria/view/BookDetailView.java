@@ -22,11 +22,11 @@ public class BookDetailView {
     private Label author;
 
 
-    private Scene scene;
     private HBox booksContainer;
 
     private Label publisher;
 
+    private VBox commentView;
 
     private Label total_pages;
 
@@ -44,7 +44,7 @@ public class BookDetailView {
 
 
 
-    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut,Scene scene){
+    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut,VBox comments){
         this.title = title;
         this.couverture = couverture;
         this.summary = summary;
@@ -54,7 +54,7 @@ public class BookDetailView {
         this.total_pages = total_pages;
         this.suggestions = suggestions;
         this.statut = statut;
-        this.scene = scene;
+        this.commentView = comments;
 
 
     }
@@ -66,6 +66,10 @@ public class BookDetailView {
     }
 
 
+    public void addCommentsToContainer(VBox box){
+        commentView.getChildren().add(box);
+    }
+
     public void updateStatutInfo(String msg){
         statut.setText("Status : " + msg);
     }
@@ -76,6 +80,7 @@ public class BookDetailView {
     }
 
     public void addBookToContainer(VBox cover){
+
         booksContainer.getChildren().add(cover);
 
     }
@@ -93,7 +98,5 @@ public class BookDetailView {
         alert.showAndWait();
     }
 
-    public void setNewScene(){
-        stage.setScene(scene);
-    }
+
 }

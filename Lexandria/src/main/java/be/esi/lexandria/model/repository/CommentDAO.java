@@ -120,6 +120,9 @@ public class CommentDAO {
         return Optional.empty();
     }
 
+
+
+
     public boolean delete(int id) {
         String sql = "DELETE FROM Comments WHERE id = ?";
         boolean deleted = false;
@@ -137,11 +140,16 @@ public class CommentDAO {
     private Comment extractCommentFromResultSet(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         String text = rs.getString("comment_text");
-        LocalDate date = rs.getDate("comment_date").toLocalDate();
-        date = LocalDate.parse(formatter.format(date));
+        String date_comment = rs.getString("comment_date");
+        LocalDate date = LocalDate.parse(date_comment, formatter);
+
         long isbn = rs.getLong("book_isbn");
         int user = rs.getInt("NumUser");
 
         return new Comment(id, text, date, isbn, user);
     }
+
+
+
+
 }

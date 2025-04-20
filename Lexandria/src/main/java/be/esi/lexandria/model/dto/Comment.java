@@ -42,4 +42,16 @@ public class Comment {
     public int getNum_user() {
         return num_user;
     }
+
+
+    @Override
+    public String toString() {
+        return "Comment{" +
+               "id=" + id +
+               ", comment_text='" + comment_text + '\'' +
+               ", comment_date=" + comment_date +
+               ", book_isbn=" + book_isbn +
+               ", num_user=" + num_user +
+               '}';
+    }
 }

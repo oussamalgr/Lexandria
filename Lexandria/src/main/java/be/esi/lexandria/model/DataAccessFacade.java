@@ -2,6 +2,7 @@ package be.esi.lexandria.model;
 
 
 import be.esi.lexandria.model.dto.Book;
+import be.esi.lexandria.model.dto.Comment;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.*;
@@ -74,4 +75,14 @@ public class DataAccessFacade {
         return userBookRepository.findByID(isbn);
     }
 
+
+    public List<Comment> findAllCommentByISBN(long isbn){
+        return commentRepository.findAllbyISBN(isbn);
+    }
+
+
+    public boolean saveComment(Comment comment){
+        return commentRepository.save(comment);
+    }
 }
+

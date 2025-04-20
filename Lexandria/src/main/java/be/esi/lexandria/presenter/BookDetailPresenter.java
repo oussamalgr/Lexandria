@@ -2,36 +2,35 @@ package be.esi.lexandria.presenter;
 
 import be.esi.lexandria.model.DataAccessFacade;
 import be.esi.lexandria.model.dto.Book;
+import be.esi.lexandria.model.dto.Comment;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.ReadingStatus;
 import be.esi.lexandria.view.BookDetailView;
-import javafx.animation.FadeTransition;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -74,12 +73,19 @@ public class BookDetailPresenter {
     private Label statut;
 
     @FXML
+    private TextArea commentField;
+
+    @FXML
     private Label secondTitle;
+
+    @FXML
+    private VBox commentView;
 
     private long isbn;
 
     private BookDetailView detailView;
 
+    private List<Comment> commentList;
 
     private List<Book> authorBooks;
     private Book bookdetail;
@@ -94,6 +100,7 @@ public class BookDetailPresenter {
     private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
     private final int BOOKS_PER_PAGE = 6;
 
+    //todo : peut être recevoir le livre directement pour travailler dessus
     public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage, long isbn) {
         this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
@@ -112,7 +119,7 @@ public class BookDetailPresenter {
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 700);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, scene);
+            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, commentView);
             detailView.show(scene);
             executor = Executors.newSingleThreadExecutor();
             imageLoadExecutor = Executors.newFixedThreadPool(3);
@@ -148,9 +155,14 @@ public class BookDetailPresenter {
                     bookdetail = book;
                     Platform.runLater(() -> updateBookDetails(book));
 
-                    // Lancer les autres opérations sans attendre leur résultat
-                    CompletableFuture.runAsync(() -> loadBookStatus(bookIsbn), executor);
-                    CompletableFuture.runAsync(() -> loadAuthorBooks(book.author()), executor);
+                    CompletableFuture.runAsync(() -> {
+                        loadBookStatus(bookIsbn);
+                        loadAuthorBooks(book.author());
+                        loadComments();
+
+                    }, executor);
+
+
                 });
 
     }
@@ -187,7 +199,7 @@ public class BookDetailPresenter {
             Platform.runLater(() -> statut.setText("Statut : " + statusMessage));
         } catch (Exception e) {
             System.err.println(": " + e.getMessage());
-            detailView.showAlert(Alert.AlertType.ERROR,"Erreur","Erreur lors du chargement du statut");
+            detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargement du statut");
 
         }
     }
@@ -207,11 +219,9 @@ public class BookDetailPresenter {
             });
         } catch (Exception e) {
             System.err.println("Erreur lors du chargement des livres de l'auteur: " + e.getMessage());
-            detailView.showAlert(Alert.AlertType.ERROR,"Erreur","Erreur lors du chargements des livres de l'auteur");
+            detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargements des livres de l'auteur");
         }
     }
-
-
 
 
     private String convertingEnum(ReadingStatus readingStatus) {
@@ -328,7 +338,7 @@ public class BookDetailPresenter {
         });
 
 
-        DropShadow shadow = stylingBookBox(8.0, 3.5, 8.0, Color.color(0, 0, 0, 0.3));
+        DropShadow shadow = stylingDropShadow(8.0, 3.5, 8.0, Color.color(0, 0, 0, 0.3));
         coverImage.setEffect(shadow);
 
         Label titleLabel = new Label(book.title());
@@ -337,7 +347,7 @@ public class BookDetailPresenter {
         titleLabel.setFont(Font.font("Segoe UI Semibold", 14.0));
         VBox.setMargin(titleLabel, new Insets(8, 0, 0, 0));
 
-        DropShadow boxShadow = stylingBookBox(10.0, 4.5, 10.0, Color.color(0, 0, 0, 0.3));
+        DropShadow boxShadow = stylingDropShadow(10.0, 4.5, 10.0, Color.color(0, 0, 0, 0.3));
         bookBox.setEffect(boxShadow);
 
         bookBox.getChildren().addAll(coverImage, titleLabel);
@@ -345,7 +355,7 @@ public class BookDetailPresenter {
         return bookBox;
     }
 
-    private DropShadow stylingBookBox(double height, double radius, double width, Color color) {
+    private DropShadow stylingDropShadow(double height, double radius, double width, Color color) {
         DropShadow shadow = new DropShadow();
         shadow.setHeight(height);
         shadow.setRadius(radius);
@@ -438,9 +448,8 @@ public class BookDetailPresenter {
         non.setStyle(buttonStyle);
 
         oui.setOnAction(e -> {
-            openNewDetailView(book);
-
             modalStage.close();
+            openNewDetailView(book);
 
 
         });
@@ -569,7 +578,7 @@ public class BookDetailPresenter {
         executor.submit(() -> {
             for (Book book : books) {
                 String url = (book.image() != null && !book.image().isEmpty()) ?
-                        book.image() : book.getImage();
+                        book.image() : DEFAULT_COVER;
 
                 if (url != null && !url.isEmpty() && !ImageUtils.contains(url)) {
                     try {
@@ -678,15 +687,9 @@ public class BookDetailPresenter {
 
         buttonBox.getChildren().addAll(refreshIcon, refreshLabel);
 
-        // Ajouter l'effet de survol et le style
-        DropShadow boxShadow = new DropShadow();
-        boxShadow.setHeight(10.0);
-        boxShadow.setRadius(4.5);
-        boxShadow.setWidth(10.0);
-        boxShadow.setColor(Color.color(0, 0, 0, 0.3));
+        DropShadow boxShadow = stylingDropShadow(10.0,4.5,10.0,Color.color(0, 0, 0, 0.3));
         buttonBox.setEffect(boxShadow);
 
-        // Ajouter l'action du clic
         buttonBox.setOnMouseClicked(event -> randomRefreshBooks());
         buttonBox.setCursor(javafx.scene.Cursor.HAND);
 
@@ -705,5 +708,144 @@ public class BookDetailPresenter {
         loadFXML();
     }
 
+
+    @FXML
+    private void addComment() {
+        String comment_text = commentField.getText();
+        if (comment_text.isEmpty() || comment_text.isBlank()) {
+            detailView.showAlert(Alert.AlertType.WARNING, "Attention", "Le champ de commentaire ne peut pas être vide.");
+        }
+        LocalDate date_comment = LocalDate.parse(LocalDate.now().toString());
+        Comment comment = new Comment(0, comment_text, date_comment, bookdetail.isbn(), UserManager.getUserId());
+        if (dataAccessFacade.saveComment(comment)) {
+            commentView.getChildren().clear();
+            loadComments();
+        }else{
+            detailView.showAlert(Alert.AlertType.ERROR,"Commentaire non envoyé","Erreur lors de l'envoie du commentaire");
+        }
+
+
+    }
+
+
+    private void loadComments() {
+        List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(isbn);
+        Platform.runLater(() -> {
+
+            if (allComments.isEmpty()) {
+                VBox emptyCommentBox = createEmptyCommentState();
+                detailView.addCommentsToContainer(emptyCommentBox);
+
+                return;
+            }
+
+            for (Comment comment : allComments) {
+                VBox commentBox = createCommentBox(comment);
+                detailView.addCommentsToContainer(commentBox);
+            }
+        });
+    }
+
+
+    private VBox createEmptyCommentState() {
+        VBox messageBox = new VBox();
+        messageBox.setAlignment(Pos.CENTER);
+        messageBox.setPrefHeight(100.0);
+        messageBox.setStyle("-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 15;");
+
+        Label emptyMessage = new Label("Aucun commentaire pour le moment. Soyez le premier à donner votre avis !");
+        emptyMessage.setTextFill(Color.WHITE);
+        emptyMessage.setFont(Font.font("Segoe UI", 14.0));
+        emptyMessage.setWrapText(true);
+        emptyMessage.setTextAlignment(TextAlignment.CENTER);
+
+        DropShadow shadow = new DropShadow();
+        shadow.setColor(Color.color(0, 0, 0, 0.25));
+        shadow.setRadius(8);
+        messageBox.setEffect(shadow);
+        messageBox.getChildren().add(emptyMessage);
+
+        return messageBox;
+    }
+
+
+    /**
+     * Crée un élément visuel pour un commentaire
+     */
+    private VBox createCommentBox(Comment comment) {
+        VBox commentBox = new VBox();
+        commentBox.setStyle("-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 15;");
+
+        HBox header = new HBox(10);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        VBox userInfo = new VBox();
+
+        String username = UserManager.getUsername();
+
+        Label usernameLabel = new Label(username);
+        usernameLabel.setFont(Font.font("Segoe UI Bold", 15.0));
+        usernameLabel.setTextFill(Color.WHITE);
+
+        String dateText = formatCommentDate(comment.getComment_date());
+        Label dateLabel = new Label(dateText);
+        dateLabel.setFont(Font.font("Segoe UI", 12.0));
+        dateLabel.setTextFill(Color.web("#cccccc"));
+
+        userInfo.getChildren().addAll(usernameLabel, dateLabel);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+
+        header.getChildren().addAll(userInfo, spacer);
+        VBox.setMargin(header, new Insets(0, 0, 10, 0));
+
+        Separator separator = new Separator();
+        separator.setStyle("-fx-background-color: #4A5366;");
+        separator.setEffect(new DropShadow(0, 0, 1, Color.color(0, 0, 0, 0.15)));
+        VBox.setMargin(separator, new Insets(0, 0, 10, 0));
+
+        Label contentLabel = new Label(comment.getComment_text());
+        contentLabel.setTextFill(Color.WHITE);
+        contentLabel.setWrapText(true);
+        contentLabel.setFont(Font.font("Segoe UI", 14.0));
+
+        // Ajout des éléments à la boîte de commentaire
+        commentBox.getChildren().addAll(header, separator, contentLabel);
+
+        // Effet d'ombre
+        DropShadow boxShadow = stylingDropShadow(10.0,4.5,10.0,Color.color(0, 0, 0, 0.15));
+
+        commentBox.setEffect(boxShadow);
+
+        VBox.setMargin(commentBox, new Insets(0, 0, 15, 0));
+
+        return commentBox;
+    }
+
+    /**
+     * Formate la date du commentaire en texte relatif (ex: "Il y a 2 jours")
+     */
+    private String formatCommentDate(LocalDate commentDate) {
+        LocalDate now = LocalDate.now();
+        long daysBetween = java.time.temporal.ChronoUnit.DAYS.between(commentDate, now);
+
+        if (daysBetween == 0) {
+            return "Aujourd'hui";
+        } else if (daysBetween == 1) {
+            return "Hier";
+        } else if (daysBetween < 7) {
+            return "Il y a " + daysBetween + " jours";
+        } else if (daysBetween < 30) {
+            long weeks = daysBetween / 7;
+            return "Il y a " + weeks + (weeks > 1 ? " semaines" : " semaine");
+        } else if (daysBetween < 365) {
+            long months = daysBetween / 30;
+            return "Il y a " + months + (" mois");
+        } else {
+            long years = daysBetween / 365;
+            return "Il y a " + years + (years > 1 ? " ans" : " an");
+        }
+    }
 
 }
