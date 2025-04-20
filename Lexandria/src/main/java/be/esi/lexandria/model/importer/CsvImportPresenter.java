@@ -50,8 +50,22 @@ public class CsvImportPresenter {
         this.userId = userId;
 
         // Créer la vue avec ses composants UI
-        this.view = new CsvImportView(stage, importButton, progressBar,
-                statusLabel, importedLabel, duplicateLabel, errorLabel);
+        initializeView(stage);
+    }
+
+    /**
+     * Initialise la vue avec les composants UI
+     */
+    private void initializeView(Stage stage) {
+        this.view = new CsvImportView(
+                stage,
+                importButton,
+                progressBar,
+                statusLabel,
+                importedLabel,
+                duplicateLabel,
+                errorLabel
+        );
     }
 
     /**
@@ -71,59 +85,115 @@ public class CsvImportPresenter {
             return; // L'utilisateur a annulé
         }
 
-        // Créer l'importateur
-        CsvBookImporter importer = new CsvBookImporter(bookRepository, userBookRepository, userId);
+        // Lancer l'importation dans un thread séparé
+        startImportProcess(selectedFile);
+    }
+
+    /**
+     * Démarre le processus d'importation dans un thread séparé
+     */
+    private void startImportProcess(File selectedFile) {
+        // Créer un WorkStealingPool pour l'importation
         this.executorService = Executors.newWorkStealingPool();
 
+        // Créer l'importateur
+        CsvBookImporter importer = createImporter();
+
         // Soumettre la tâche d'importation au WorkStealingPool
-        executorService.submit(() -> {
-            try {
-                // Exécuter l'importation avec le callback de progression
-                ImportStatus result = importer.importBooks(selectedFile, status -> {
-                    // Ici nous devons utiliser Platform.runLater ou équivalent pour mettre à jour l'UI
-                    // depuis un thread différent
-                    Platform.runLater(() -> {
-                        view.updateProgress(
-                                status.getProcessedBooks(),
-                                status.getTotalBooks(),
-                                status.getImportedBooks(),
-                                status.getDuplicateBooks(),
-                                status.getErrorCount()
-                        );
-                    });
-                });
+        executorService.submit(() -> executeImport(importer, selectedFile));
+    }
 
-                // Traiter le résultat sur le thread UI
-                Platform.runLater(() -> {
-                    // Traiter le résultat de l'importation
-                    if (result.isCompleted() && result.getErrorCount() == 0 && result.getTotalBooks() > 0) {
-                        view.showSuccess(String.format(
-                                "Import terminé : %d livres importés, %d livres déjà présents.",
-                                result.getImportedBooks(), result.getDuplicateBooks()
-                        ));
-                    } else if (result.getErrorCount() > 0) {
-                        view.showError(String.format(
-                                "Import terminé avec des erreurs : %d livres importés, %d erreurs.",
-                                result.getImportedBooks(), result.getErrorCount()
-                        ));
-                    } else {
-                        view.showError("Aucun livre importé. Vérifiez le format du fichier CSV.");
-                    }
+    /**
+     * Crée un importateur CSV avec les dépendances nécessaires
+     */
+    private CsvBookImporter createImporter() {
+        return new CsvBookImporter(bookRepository, userBookRepository, userId);
+    }
 
-                    // Réactiver le bouton d'importation
-                    view.setImportButtonEnabled(true);
-                });
-            } catch (Exception ex) {
-                // Gérer les exceptions sur le thread UI
-                Platform.runLater(() -> {
-                    view.showError("Erreur lors de l'importation : " + ex.getMessage());
-                    view.setImportButtonEnabled(true);
-                });
-            } finally {
-                // Fermer l'ExecutorService après l'exécution de la tâche
-                shutdown();
-            }
+    /**
+     * Exécute l'importation des livres
+     */
+    private void executeImport(CsvBookImporter importer, File selectedFile) {
+        try {
+            // Exécuter l'importation avec le callback de progression
+            ImportStatus result = importer.importBooks(selectedFile, this::updateProgressUI);
+
+            System.out.println("import fini : " + result);
+            // Traiter le résultat sur le thread UI
+            Platform.runLater(() -> handleImportResult(result));
+        } catch (Exception ex) {
+            // Gérer les exceptions sur le thread UI
+            Platform.runLater(() -> handleImportError(ex));
+        } finally {
+            // Fermer l'ExecutorService après l'exécution de la tâche
+            shutdown();
+        }
+    }
+
+    /**
+     * Met à jour l'interface utilisateur avec la progression
+     */
+    private void updateProgressUI(ImportStatus status) {
+        Platform.runLater(() -> {
+            view.updateProgress(
+                    status.getProcessedBooks(),
+                    status.getTotalBooks(),
+                    status.getImportedBooks(),
+                    status.getDuplicateBooks(),
+                    status.getErrorCount()
+            );
         });
+    }
+
+    /**
+     * Gère le résultat de l'importation
+     */
+    private void handleImportResult(ImportStatus result) {
+        if (result.isCompleted() && result.getErrorCount() == 0 && result.getTotalBooks() > 0) {
+            showSuccessMessage(result);
+        } else if (result.getErrorCount() > 0) {
+            showErrorMessage(result);
+        } else {
+            showNoImportMessage();
+        }
+
+        // Réactiver le bouton d'importation
+        view.setImportButtonEnabled(true);
+    }
+
+    /**
+     * Affiche un message de succès
+     */
+    private void showSuccessMessage(ImportStatus result) {
+        view.showSuccess(String.format(
+                "Import terminé : %d livres importés, %d livres déjà présents.",
+                result.getImportedBooks(), result.getDuplicateBooks()
+        ));
+    }
+
+    /**
+     * Affiche un message d'erreur avec le nombre d'erreurs
+     */
+    private void showErrorMessage(ImportStatus result) {
+        view.showError(String.format(
+                "Import terminé avec des erreurs : %d livres importés, %d erreurs.",
+                result.getImportedBooks(), result.getErrorCount()
+        ));
+    }
+
+    /**
+     * Affiche un message quand aucun livre n'a été importé
+     */
+    private void showNoImportMessage() {
+        view.showError("Aucun livre importé. Vérifiez le format du fichier CSV.");
+    }
+
+    /**
+     * Gère les erreurs d'importation
+     */
+    private void handleImportError(Exception ex) {
+        view.showError("Erreur lors de l'importation : " + ex.getMessage());
+        view.setImportButtonEnabled(true);
     }
 
     /**
