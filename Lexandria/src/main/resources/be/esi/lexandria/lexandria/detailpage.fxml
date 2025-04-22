@@ -21,7 +21,7 @@
          <children>
             <Button layoutX="14.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;">
                <graphic>
-                  <Label text="&lt;" textFill="WHITE">
+                  <Label onMouseClicked="#backToMain" text="X" textFill="WHITE">
                      <font>
                         <Font name="System Bold" size="24.0" />
                      </font>
