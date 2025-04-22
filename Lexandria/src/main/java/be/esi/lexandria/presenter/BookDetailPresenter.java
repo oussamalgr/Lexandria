@@ -522,7 +522,7 @@ public class BookDetailPresenter {
             ReadingStatus selectedStatus = statusComboBox.getValue();
 
             if (selectedStatus != null) {
-                boolean updated = dataAccessFacade.updateStatut(bookdetail.isbn(), selectedStatus);
+                boolean updated = dataAccessFacade.updateStatus(bookdetail.isbn(), selectedStatus);
 
                 if (updated) {
                     errorLabel.setVisible(false);
@@ -569,7 +569,7 @@ public class BookDetailPresenter {
         statusComboBox.getItems().addAll(ReadingStatus.values());
 
 
-        statusComboBox.setValue(dataAccessFacade.get_statut(bookdetail.isbn()));
+        statusComboBox.setValue(dataAccessFacade.get_status(bookdetail.isbn()));
         statusComboBox.setPrefWidth(250);
     }
 
