@@ -7,6 +7,7 @@ import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.ReadingStatus;
 import be.esi.lexandria.view.BookDetailView;
+import be.esi.lexandria.view.MainView;
 import be.esi.lexandria.view.RatingView;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -83,7 +84,7 @@ public class BookDetailPresenter {
     @FXML
     private VBox commentView;
 
-    private long isbn;
+
 
 
     private BookDetailView detailView;
@@ -103,12 +104,11 @@ public class BookDetailPresenter {
     private final int BOOKS_PER_PAGE = 6;
 
     //todo : peut être recevoir le livre directement pour travailler dessus
-    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage, long isbn) {
+    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage, Book book) {
         this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
-        dataAccessFacade.login("jashan", "jadoredevops");
         this.detailStage = stage;
-        this.isbn = isbn;
+        this.bookdetail = book;
         loadFXML();
 
     }
@@ -140,56 +140,40 @@ public class BookDetailPresenter {
      */
     private void loadDataAsync() {
 
-        //garantir une valeur constante  pour les lambda
-        final long bookIsbn = this.isbn;
 
-        // Charger le livre et déclencher les autres opérations
-        CompletableFuture.supplyAsync(() -> {
-                    try {
-                        return dataAccessFacade.findUserBookbyISBN(bookIsbn);
-                    } catch (Exception e) {
-                        Platform.runLater(() ->
-                                detailView.showAlert(Alert.AlertType.ERROR, "Erreur",
-                                        "Impossible de charger les détails: " + e.getMessage()));
-                        throw new CompletionException(e);
-                    }
-                }, executor)
-                .thenAccept(book -> {
-                    // Stocker et afficher les détails du livre
-                    bookdetail = book;
-                    Platform.runLater(() -> {
-                        updateBookDetails(book);
+        Platform.runLater(() -> updateBookDetails(bookdetail));
 
-                        loadBookStatus(bookIsbn);
-                        loadAuthorBooks(book.author());
-                        loadComments();
-
-
-                    });
-
-                });
+        CompletableFuture.runAsync(() -> {
+            final long bookIsbn = bookdetail.isbn();
+            Book book = bookdetail;
+            Platform.runLater(() -> {
+                loadBookStatus(book.isbn());
+                loadAuthorBooks(book.author());
+                loadComments();
+            });
+        }, executor);
     }
 
 
     private void updateBookDetails(Book book) {
         try {
-            title.setText(book.title());
-            secondTitle.setText("Titre : " + book.title());
+            title.setText(bookdetail.title());
+            secondTitle.setText("Titre : " + bookdetail.title());
             summary.setText(book.summary() == null ?
                     "Cet ouvrage n'a pas de résumé disponible pour le moment." :
                     book.summary());
-            author.setText(book.author() == null ?
+            author.setText(bookdetail.author() == null ?
                     "Auteur inconnu" :
-                    "Auteur : " + book.author());
-            publisher.setText(book.publishers() == null ?
+                    "Auteur : " + bookdetail.author());
+            publisher.setText(bookdetail.publishers() == null ?
                     "Maison d'édition : ?" :
-                    "Maison d'édition : " + book.publishers());
-            total_pages.setText(book.nbPages() == 0 ?
+                    "Maison d'édition : " + bookdetail.publishers());
+            total_pages.setText(bookdetail.nbPages() == 0 ?
                     "Nombre de pages : ?" :
                     "Nombre de pages : " + book.nbPages());
             suggestions.setText("L'auteur de " + bookdetail.title() + " a aussi écrit");
 
-            String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
+            String imageUrl = bookdetail.image() == null ? DEFAULT_COVER : bookdetail.image();
             loadImageAsync(couverture, imageUrl);
         } catch (Exception e) {
             System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
@@ -210,9 +194,9 @@ public class BookDetailPresenter {
 
     private void loadAuthorBooks(String authorName) {
         try {
-            List<Book> books = dataAccessFacade.findBookByAuthor(authorName);
+            List<Book> books = dataAccessFacade.findBookByAuthor(bookdetail.author());
             authorBooks = new ArrayList<>(books);
-            authorBooks.removeIf(b -> b.isbn() == isbn);
+            authorBooks.removeIf(b -> b.isbn() == bookdetail.isbn());
             initSuggestedBooks();
         } catch (Exception e) {
             System.err.println("Erreur lors du chargement des livres de l'auteur: " + e.getMessage());
@@ -240,7 +224,7 @@ public class BookDetailPresenter {
     private void initSuggestedBooks() {
 
         booksContainer.getChildren().clear();
-        authorBooks.removeIf(book -> book.isbn() == isbn);
+        authorBooks.removeIf(book -> book.isbn() == bookdetail.isbn());
 
         if (authorBooks.isEmpty()) {
             VBox emptyMessage = createEmptyState();
@@ -539,7 +523,7 @@ public class BookDetailPresenter {
             ReadingStatus selectedStatus = statusComboBox.getValue();
 
             if (selectedStatus != null) {
-                boolean updated = dataAccessFacade.updateStatut(isbn, selectedStatus);
+                boolean updated = dataAccessFacade.updateStatut(bookdetail.isbn(), selectedStatus);
                 if (updated) {
                     errorLabel.setVisible(false);
                     detailView.updateStatutInfo(convertingEnum(selectedStatus));
@@ -583,7 +567,7 @@ public class BookDetailPresenter {
                 "-fx-border-radius: 3px;"
         );
         statusComboBox.getItems().addAll(ReadingStatus.values());
-        statusComboBox.setValue(dataAccessFacade.get_statut(isbn));
+        statusComboBox.setValue(dataAccessFacade.get_statut(bookdetail.isbn()));
         statusComboBox.setPrefWidth(250);
     }
 
@@ -611,8 +595,14 @@ public class BookDetailPresenter {
         non.setStyle(buttonStyle);
 
         oui.setOnAction(e -> {
-            boolean isDeleted = dataAccessFacade.delete_book_from_user_library(isbn);
+            boolean isDeleted = dataAccessFacade.delete_book_from_user_library(bookdetail.isbn());
             //todo : Une fonction permettant de retourner à la page précédente (ou) menu principale
+            if(isDeleted){
+                modalStage.close();
+                backToMain();
+
+            }
+
         });
 
 
@@ -633,11 +623,12 @@ public class BookDetailPresenter {
         modalStage.showAndWait();
     }
 
-    //il reste a donn
-    private void backToMain() {
-        detailStage.close();
 
+    @FXML
+    private void backToMain() {
         Stage mainStage = new Stage();
+        MainView mainView = new MainView(detailStage);
+        MainPresenter mainPresenter = new MainPresenter(mainView,dataAccessFacade);
 
     }
 
@@ -679,7 +670,7 @@ public class BookDetailPresenter {
 
     private void openNewDetailView(Book book) {
         cleanup();
-        this.isbn = book.isbn();
+        this.bookdetail = book;
         loadFXML();
     }
 
@@ -705,7 +696,7 @@ public class BookDetailPresenter {
 
 
     private void loadComments() {
-        List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(isbn);
+        List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(bookdetail.isbn());
         if (allComments.isEmpty()) {
             VBox emptyCommentBox = createEmptyCommentState();
             detailView.addCommentsToContainer(emptyCommentBox);
@@ -836,7 +827,7 @@ public class BookDetailPresenter {
         modalStage.initModality(WINDOW_MODAL);
 
         RatingView ratingView = new RatingView(modalStage);
-        RatingPresenter ratingPresenter = new RatingPresenter(isbn,dataAccessFacade,modalStage,ratingView);
+        RatingPresenter ratingPresenter = new RatingPresenter(bookdetail.isbn(), dataAccessFacade,modalStage,ratingView);
 
     }
 
