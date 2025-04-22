@@ -141,12 +141,11 @@ public class BookDetailPresenter {
     private void loadDataAsync() {
 
 
-        Platform.runLater(() -> updateBookDetails(bookdetail));
 
         CompletableFuture.runAsync(() -> {
-            final long bookIsbn = bookdetail.isbn();
             Book book = bookdetail;
             Platform.runLater(() -> {
+                updateBookDetails(book);
                 loadBookStatus(book.isbn());
                 loadAuthorBooks(book.author());
                 loadComments();
