@@ -5,6 +5,7 @@ import be.esi.lexandria.model.dto.Comment;
 import java.sql.Connection;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class CommentRepository {
     private final Map<Integer, Comment> commentCache;
@@ -58,6 +59,10 @@ public class CommentRepository {
 
     private void loadCache() {
         commentDAO.findAll().forEach(comment -> commentCache.put(comment.getId(), comment));
+    }
+
+    public List<Comment>findAllbyISBN(long isbn){
+      return  commentDAO.findAllCommentOfISBN(isbn);
     }
 
     private void close() {

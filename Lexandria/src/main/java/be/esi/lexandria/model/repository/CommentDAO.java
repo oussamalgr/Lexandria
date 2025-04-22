@@ -19,8 +19,8 @@ public class CommentDAO {
         this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     }
 
-    public int save(Comment comment) {
-        String sql = "SELECT COUNT(*) FROM Comment WHERE id = ?";
+    int save(Comment comment) {
+        String sql = "SELECT COUNT(*) FROM Comments WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, comment.getId());
             ResultSet rs = stmt.executeQuery();
@@ -41,7 +41,7 @@ public class CommentDAO {
 
     private int insert(Comment comment) {
         String sql = """
-                INSERT INTO Comment (comment_text, comment_date, book_isbn, NumUser)
+                INSERT INTO Comments (comment_text, comment_date, book_isbn, NumUser)
                 VALUES (?, ?, ?, ?)
                 """;
         try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -64,9 +64,9 @@ public class CommentDAO {
         return -1;
     }
 
-    private int update(Comment comment) {
+    int update(Comment comment) {
         String sql = """
-                UPDATE Comment
+                UPDATE Comments
                 SET comment_text = ?, comment_date = ?, book_isbn = ?, NumUser = ?
                 WHERE id = ?
                 """;
@@ -86,9 +86,9 @@ public class CommentDAO {
         }
     }
 
-    public List<Comment> findAll() {
+    List<Comment> findAll() {
         List<Comment> comments = new ArrayList<>();
-        String sql = "SELECT * FROM Comment";
+        String sql = "SELECT * FROM Comments";
         try (PreparedStatement stmt = connection.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
@@ -102,8 +102,8 @@ public class CommentDAO {
         return comments;
     }
 
-    public Optional<Comment> findById(int id) {
-        String sql = "SELECT * FROM Comment WHERE id = ?";
+    Optional<Comment> findById(int id) {
+        String sql = "SELECT * FROM Comments WHERE id = ?";
         Comment comment = null;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -120,8 +120,9 @@ public class CommentDAO {
         return Optional.empty();
     }
 
-    public boolean delete(int id) {
-        String sql = "DELETE FROM Comment WHERE id = ?";
+
+    boolean delete(int id) {
+        String sql = "DELETE FROM Comments WHERE id = ?";
         boolean deleted = false;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -137,11 +138,49 @@ public class CommentDAO {
     private Comment extractCommentFromResultSet(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         String text = rs.getString("comment_text");
-        LocalDate date = rs.getDate("comment_date").toLocalDate();
-        date = LocalDate.parse(formatter.format(date));
+        String date_comment = rs.getString("comment_date");
+        LocalDate date = LocalDate.parse(date_comment, formatter);
         long isbn = rs.getLong("book_isbn");
         int user = rs.getInt("NumUser");
 
-        return new Comment(id, text, date, isbn, user);
+        return  new Comment(id, text, date, isbn, user);
     }
+
+
+    List<Comment> findAllCommentOfISBN(long isbn) {
+        List<Comment> comments = new ArrayList<>();
+        String sql = """
+                SELECT id,comment_text,comment_date,pseudo,book_isbn,NumUser
+                FROM Comments c
+                join users u on c.numuser = u.num_user
+                where c.book_isbn = ?
+                """;
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setLong(1, isbn);
+            ResultSet rs = stmt.executeQuery();
+            {
+                while (rs.next()) {
+                    int id = rs.getInt("id");
+                    String text = rs.getString("comment_text");
+                    String date_comment = rs.getString("comment_date");
+                    LocalDate date = LocalDate.parse(date_comment, formatter);
+                    String pseudo = rs.getString("pseudo");
+                    long bookIsbn = rs.getLong("book_isbn");
+                    int user = rs.getInt("NumUser");
+
+                    Comment comment =  new Comment(id,text,date,bookIsbn,user,pseudo);
+                    comments.add(comment);
+                }
+
+            }
+        } catch (SQLException e) {
+            System.out.println("=".repeat(100));
+            System.out.println("FindAllCommentByISBN CommentDAO : " + e.getMessage());
+            System.out.println("=".repeat(100));
+        }
+        return comments;
+    }
+
+
 }

@@ -106,10 +106,10 @@ public class BookDao {
         List<Book> booksOfAuthor = new ArrayList<>();
         String SQLQuery =
                 """
-                        SELECT * 
+                        SELECT *
                         FROM books
-                        WHERE author LIKE ?      
-                                """;
+                        WHERE lower(author) LIKE lower(?)
+                        """;
 
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
