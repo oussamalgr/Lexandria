@@ -198,7 +198,7 @@ public class BookDetailPresenter {
 
     private void loadBookStatus(long isbn) {
         try {
-            ReadingStatus status = dataAccessFacade.get_statut(isbn);
+            ReadingStatus status = dataAccessFacade.get_status(isbn);
             final String statusMessage = convertingEnum(status);
             statut.setText("Statut : " + statusMessage);
         } catch (Exception e) {
@@ -380,7 +380,7 @@ public class BookDetailPresenter {
         non.setStyle(buttonStyle);
 
         oui.setOnAction(e -> {
-            boolean isSaved = dataAccessFacade.saveBook(new UserBook(book.isbn(), UserManager.getUserId()));
+            boolean isSaved = dataAccessFacade.saveUserBook(new UserBook(book.isbn(), UserManager.getUserId()));
             Button ok = new Button("OK");
             ok.setStyle(buttonStyle);
             if (isSaved) {
@@ -539,7 +539,7 @@ public class BookDetailPresenter {
             ReadingStatus selectedStatus = statusComboBox.getValue();
 
             if (selectedStatus != null) {
-                boolean updated = dataAccessFacade.updateStatut(isbn, selectedStatus);
+                boolean updated = dataAccessFacade.updateStatus(isbn, selectedStatus);
                 if (updated) {
                     errorLabel.setVisible(false);
                     detailView.updateStatutInfo(convertingEnum(selectedStatus));
@@ -583,7 +583,7 @@ public class BookDetailPresenter {
                 "-fx-border-radius: 3px;"
         );
         statusComboBox.getItems().addAll(ReadingStatus.values());
-        statusComboBox.setValue(dataAccessFacade.get_statut(isbn));
+        statusComboBox.setValue(dataAccessFacade.get_status(isbn));
         statusComboBox.setPrefWidth(250);
     }
 
