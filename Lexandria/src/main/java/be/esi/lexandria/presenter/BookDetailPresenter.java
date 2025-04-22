@@ -1,6 +1,6 @@
 package be.esi.lexandria.presenter;
 
-import be.esi.lexandria.model.DataAccessFacade;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.Comment;
 import be.esi.lexandria.model.dto.UserBook;

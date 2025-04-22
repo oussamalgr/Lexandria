@@ -20,6 +20,7 @@ public class UserBookRepository {
     private final Map<Long, Book> favoriteCache;
     private String current_user;
 
+    // todo
     public UserBookRepository() {
         if(!UserManager.isAuthenticated()){
             throw new SecurityException("You are not connected");
@@ -68,6 +69,7 @@ public class UserBookRepository {
 
     }
 
+    // todo
     public boolean save(UserBook userBook) {
         boolean saved = userBookDao.save(userBook);
         if (saved) {
@@ -76,17 +78,18 @@ public class UserBookRepository {
         return saved;
     }
 
-
+    // todo
     // Peut être utiliser pour récuperer la date, current_page etc...
     public Optional<UserBook> findUserBookByID(long ISBN) {
         return userBookDao.findUserBookByID(ISBN, current_user);
     }
 
-
+    // todo
     public Optional<Book> findByID(long ISBN) {
         return Optional.ofNullable(bookCache.get(ISBN)).or(() -> userBookDao.findByID(ISBN, current_user));
     }
 
+    // todo
     public boolean updateStatus(ReadingStatus status, long isbn) {
         ReadingStatus oldStatus = userBookDao.getStatus(isbn, current_user);
         boolean isUpdated = userBookDao.updateStatus(status, isbn, current_user);
@@ -109,6 +112,7 @@ public class UserBookRepository {
 
     }
 
+    // todo
     public boolean updateFavorite(int isFavorite, long isbn) {
         boolean isUpdated = userBookDao.updateFavorite(isFavorite, isbn, current_user);
         if (isUpdated) {
@@ -117,16 +121,16 @@ public class UserBookRepository {
         return isUpdated;
     }
 
-    public boolean updateCurrentPage(long isbn, int currentPage) {
+    boolean updateCurrentPage(long isbn, int currentPage) {
 
         return userBookDao.updateCurrentPage(isbn, current_user, currentPage);
     }
 
-    public boolean updateRating(long isbn, int romance, int fun, int fantasy, int thriller, int educational, int originality) {
+    boolean updateRating(long isbn, int romance, int fun, int fantasy, int thriller, int educational, int originality) {
         return userBookDao.updateRating(isbn, current_user, romance, fun, fantasy, thriller, educational, originality);
     }
 
-
+    // todo
     public List<Book> findAll() {
         return new ArrayList<>(bookCache.values());
     }
@@ -138,33 +142,34 @@ public class UserBookRepository {
         return userBookDao.findByTitle(title, num_user);
     }
      */
-    public List<Book> findByTitle(String title) {
+    List<Book> findByTitle(String title) {
         return bookCache.values().stream()
                 .filter(book -> book.getTitle().toLowerCase().contains(title.toLowerCase()))
                 .collect(Collectors.toList());
     }
 
 
-    public List<Book> findByAuthor(String author) {
+    List<Book> findByAuthor(String author) {
         return bookCache.values().stream()
                 .filter(book -> book.getAuthor().toLowerCase().contains(author.toLowerCase()))
                 .collect(Collectors.toList());
     }
 
-    public List<Book> findToReadBooks() {
+    List<Book> findToReadBooks() {
         return new ArrayList<>(toReadBookCache.values());
-
-
     }
 
+    // todo
     public List<Book> findFinishedBooks() {
         return new ArrayList<>(finishedBookCache.values());
     }
 
+    // todo
     public List<Book> findAbandonedBooks() {
         return new ArrayList<>(abandonnedBookCache.values());
     }
 
+    // todo
     public List<Book> findInProgressBooks() {
         return new ArrayList<>(inProgressCache.values());
     }
@@ -178,20 +183,22 @@ public class UserBookRepository {
     }
 
  */
+
+    // todo
     public List<Book> findFavoriteBooks() {
         return new ArrayList<>(favoriteCache.values());
     }
 
-    public boolean update_date_started(long ISBN, LocalDate date_started) {
+    boolean update_date_started(long ISBN, LocalDate date_started) {
         return userBookDao.update_date_started(ISBN, current_user, date_started);
     }
 
-    public boolean update_date_finished(long ISBN, LocalDate date_finished) {
+    boolean update_date_finished(long ISBN, LocalDate date_finished) {
         return userBookDao.update_date_finished(ISBN, current_user, date_finished);
     }
 
 
-    public boolean delete(long ISBN) {
+    boolean delete(long ISBN) {
         boolean isDeleted = userBookDao.delete(ISBN, current_user);
         if (isDeleted) {
             deleteBooksFromCache(ISBN);
@@ -211,10 +218,10 @@ public class UserBookRepository {
 
 
     public void close() {
-
         ConnectionManager.close();
     }
 
+    // todo
     public ReadingStatus get_status(long isbn) {
         return userBookDao.getStatus(isbn, current_user);
     }

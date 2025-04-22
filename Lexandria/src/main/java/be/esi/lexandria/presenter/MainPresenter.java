@@ -1,6 +1,6 @@
 package be.esi.lexandria.presenter;
 
-import be.esi.lexandria.model.DataAccessFacade;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.importer.CsvImportPresenter;
@@ -19,7 +19,6 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;

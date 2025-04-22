@@ -1,6 +1,6 @@
 package be.esi.lexandria.presenter;
 
-import be.esi.lexandria.model.DataAccessFacade;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.view.LoginView;
 import be.esi.lexandria.view.MainView;
 import javafx.event.ActionEvent;

@@ -1,4 +1,4 @@
-package be.esi.lexandria.model;
+package be.esi.lexandria.model.repository;
 
 
 import be.esi.lexandria.model.dto.Book;
