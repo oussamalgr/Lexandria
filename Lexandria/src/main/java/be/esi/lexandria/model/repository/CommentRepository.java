@@ -62,9 +62,7 @@ public class CommentRepository {
     }
 
     public List<Comment>findAllbyISBN(long isbn){
-      return   commentCache.values().stream()
-                .filter(comment -> comment.getBook_isbn() == isbn)
-                .collect(Collectors.toList());
+      return  commentDAO.findAllCommentOfISBN(isbn);
     }
 
     private void close() {

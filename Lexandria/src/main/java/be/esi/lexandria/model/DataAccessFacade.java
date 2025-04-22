@@ -3,6 +3,7 @@ package be.esi.lexandria.model;
 
 import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.Comment;
+import be.esi.lexandria.model.dto.Rating;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.*;
@@ -83,6 +84,11 @@ public class DataAccessFacade {
 
     public boolean saveComment(Comment comment){
         return commentRepository.save(comment);
+    }
+
+    public boolean saveRate(Rating rating){
+        return ratingRepository.save(rating);
+
     }
 }
 

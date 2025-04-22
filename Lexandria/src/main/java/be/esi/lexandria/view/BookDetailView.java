@@ -1,14 +1,15 @@
 package be.esi.lexandria.view;
 
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.apache.commons.io.monitor.FileAlterationListener;
 
 public class BookDetailView {
 
@@ -34,17 +35,17 @@ public class BookDetailView {
 
     private Label statut;
 
-
+    private TextArea commentField;
 
     public BookDetailView(Stage stage){
-        this.stage = stage;
 
+        this.stage = stage;
     }
 
 
 
 
-    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut,VBox comments){
+    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut,VBox comments,TextArea commentField){
         this.title = title;
         this.couverture = couverture;
         this.summary = summary;
@@ -55,6 +56,8 @@ public class BookDetailView {
         this.suggestions = suggestions;
         this.statut = statut;
         this.commentView = comments;
+        this.commentField = commentField;
+
 
 
     }
@@ -63,6 +66,12 @@ public class BookDetailView {
         stage.setTitle(title.getText());
         stage.setScene(scene);
         stage.show();
+    }
+
+    public String getCommentFieldText(){
+        String comment = commentField.getText();
+        commentField.clear();
+        return comment;
     }
 
 

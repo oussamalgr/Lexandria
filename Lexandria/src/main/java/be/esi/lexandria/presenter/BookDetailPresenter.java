@@ -7,9 +7,8 @@ import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.ReadingStatus;
 import be.esi.lexandria.view.BookDetailView;
+import be.esi.lexandria.view.RatingView;
 import javafx.application.Platform;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -21,6 +20,7 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -31,6 +31,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -68,6 +69,7 @@ public class BookDetailPresenter {
 
     @FXML
     private Label suggestions;
+    
 
     @FXML
     private Label statut;
@@ -83,9 +85,9 @@ public class BookDetailPresenter {
 
     private long isbn;
 
+
     private BookDetailView detailView;
 
-    private List<Comment> commentList;
 
     private List<Book> authorBooks;
     private Book bookdetail;
@@ -119,7 +121,7 @@ public class BookDetailPresenter {
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 700);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, commentView);
+            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, commentView, commentField);
             detailView.show(scene);
             executor = Executors.newSingleThreadExecutor();
             imageLoadExecutor = Executors.newFixedThreadPool(3);
@@ -137,6 +139,8 @@ public class BookDetailPresenter {
      * Initializes and populates the UI components with book details retrieved from the data access layer.
      */
     private void loadDataAsync() {
+
+        //garantir une valeur constante  pour les lambda
         final long bookIsbn = this.isbn;
 
         // Charger le livre et déclencher les autres opérations
@@ -153,18 +157,17 @@ public class BookDetailPresenter {
                 .thenAccept(book -> {
                     // Stocker et afficher les détails du livre
                     bookdetail = book;
-                    Platform.runLater(() -> updateBookDetails(book));
+                    Platform.runLater(() -> {
+                        updateBookDetails(book);
 
-                    CompletableFuture.runAsync(() -> {
                         loadBookStatus(bookIsbn);
                         loadAuthorBooks(book.author());
                         loadComments();
 
-                    }, executor);
 
+                    });
 
                 });
-
     }
 
 
@@ -184,6 +187,7 @@ public class BookDetailPresenter {
             total_pages.setText(book.nbPages() == 0 ?
                     "Nombre de pages : ?" :
                     "Nombre de pages : " + book.nbPages());
+            suggestions.setText("L'auteur de " + bookdetail.title() + " a aussi écrit");
 
             String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
             loadImageAsync(couverture, imageUrl);
@@ -196,7 +200,7 @@ public class BookDetailPresenter {
         try {
             ReadingStatus status = dataAccessFacade.get_statut(isbn);
             final String statusMessage = convertingEnum(status);
-            Platform.runLater(() -> statut.setText("Statut : " + statusMessage));
+            statut.setText("Statut : " + statusMessage);
         } catch (Exception e) {
             System.err.println(": " + e.getMessage());
             detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargement du statut");
@@ -209,14 +213,7 @@ public class BookDetailPresenter {
             List<Book> books = dataAccessFacade.findBookByAuthor(authorName);
             authorBooks = new ArrayList<>(books);
             authorBooks.removeIf(b -> b.isbn() == isbn);
-
-            // Précharger les images
-            preloadImages(authorBooks);
-
-            Platform.runLater(() -> {
-                suggestions.setText("L'auteur de " + bookdetail.title() + " a aussi écrit");
-                initSuggestedBooks();
-            });
+            initSuggestedBooks();
         } catch (Exception e) {
             System.err.println("Erreur lors du chargement des livres de l'auteur: " + e.getMessage());
             detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargements des livres de l'auteur");
@@ -294,11 +291,10 @@ public class BookDetailPresenter {
     }
 
     private void updateUIWithNewBooks(List<Book> shuffledBooks, List<VBox> newBookBoxes, VBox refreshButton) {
-        // Mettre à jour la liste d'origine
+
         authorBooks.clear();
         authorBooks.addAll(shuffledBooks);
 
-        // Mettre à jour l'UI avec les éléments déjà créés
         booksContainer.getChildren().clear();
 
         // Ajouter les boîtes de livres
@@ -319,7 +315,6 @@ public class BookDetailPresenter {
         bookBox.setPrefWidth(120.0);
         bookBox.setStyle("-fx-background-color: #364155; -fx-background-radius: 8; -fx-padding: 5 5 5 5;");
         bookBox.setPadding(new Insets(10, 10, 10, 10));
-
 
         ImageView coverImage = new ImageView();
         coverImage.setFitHeight(100.0);
@@ -477,9 +472,7 @@ public class BookDetailPresenter {
             try {
                 final Image image;
                 String url = (imageUrl != null) ? imageUrl : DEFAULT_COVER;
-
                 image = ImageUtils.getImage(url);
-
                 Platform.runLater(() -> imageView.setImage(image));
             } catch (Exception e) {
                 detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "impossible du chargement de certaine image");
@@ -574,24 +567,6 @@ public class BookDetailPresenter {
     }
 
 
-    private void preloadImages(List<Book> books) {
-        executor.submit(() -> {
-            for (Book book : books) {
-                String url = (book.image() != null && !book.image().isEmpty()) ?
-                        book.image() : DEFAULT_COVER;
-
-                if (url != null && !url.isEmpty() && !ImageUtils.contains(url)) {
-                    try {
-                        Image image = new Image(url, true);
-                        ImageUtils.addToCache(url, image);
-                    } catch (Exception e) {
-                        System.err.println("Erreur de préchargement: " + e.getMessage());
-                    }
-                }
-            }
-        });
-    }
-
     private void stylingLayout(VBox layout) {
         layout.setPadding(new Insets(20));
         layout.setStyle("-fx-background-color:  #1E2A3A; ");
@@ -658,11 +633,11 @@ public class BookDetailPresenter {
         modalStage.showAndWait();
     }
 
+    //il reste a donn
     private void backToMain() {
         detailStage.close();
 
         Stage mainStage = new Stage();
-
 
     }
 
@@ -687,7 +662,7 @@ public class BookDetailPresenter {
 
         buttonBox.getChildren().addAll(refreshIcon, refreshLabel);
 
-        DropShadow boxShadow = stylingDropShadow(10.0,4.5,10.0,Color.color(0, 0, 0, 0.3));
+        DropShadow boxShadow = stylingDropShadow(10.0, 4.5, 10.0, Color.color(0, 0, 0, 0.3));
         buttonBox.setEffect(boxShadow);
 
         buttonBox.setOnMouseClicked(event -> randomRefreshBooks());
@@ -711,39 +686,48 @@ public class BookDetailPresenter {
 
     @FXML
     private void addComment() {
-        String comment_text = commentField.getText();
+        String comment_text = detailView.getCommentFieldText();
         if (comment_text.isEmpty() || comment_text.isBlank()) {
             detailView.showAlert(Alert.AlertType.WARNING, "Attention", "Le champ de commentaire ne peut pas être vide.");
         }
+
         LocalDate date_comment = LocalDate.parse(LocalDate.now().toString());
         Comment comment = new Comment(0, comment_text, date_comment, bookdetail.isbn(), UserManager.getUserId());
         if (dataAccessFacade.saveComment(comment)) {
             commentView.getChildren().clear();
             loadComments();
-        }else{
-            detailView.showAlert(Alert.AlertType.ERROR,"Commentaire non envoyé","Erreur lors de l'envoie du commentaire");
-        }
 
+        } else {
+            detailView.showAlert(Alert.AlertType.ERROR, "Commentaire non envoyé", "Erreur lors de l'envoie du commentaire");
+        }
 
     }
 
 
     private void loadComments() {
         List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(isbn);
-        Platform.runLater(() -> {
+        if (allComments.isEmpty()) {
+            VBox emptyCommentBox = createEmptyCommentState();
+            detailView.addCommentsToContainer(emptyCommentBox);
+            return;
+        }
 
-            if (allComments.isEmpty()) {
-                VBox emptyCommentBox = createEmptyCommentState();
-                detailView.addCommentsToContainer(emptyCommentBox);
+        allComments.sort((comment1, comment2) -> {
+            int dateCompare = comment2.getComment_date().compareTo(comment1.getComment_date());
 
-                return;
+            if (dateCompare == 0) {
+                return Integer.compare(comment2.getId(), comment1.getId());
             }
 
-            for (Comment comment : allComments) {
-                VBox commentBox = createCommentBox(comment);
-                detailView.addCommentsToContainer(commentBox);
-            }
+            return dateCompare;
         });
+
+
+        for (Comment comment : allComments) {
+            VBox commentBox = createCommentBox(comment);
+            detailView.addCommentsToContainer(commentBox);
+        }
+
     }
 
 
@@ -778,11 +762,8 @@ public class BookDetailPresenter {
 
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
-
         VBox userInfo = new VBox();
-
-        String username = UserManager.getUsername();
-
+        String username = comment.getPseudo();
         Label usernameLabel = new Label(username);
         usernameLabel.setFont(Font.font("Segoe UI Bold", 15.0));
         usernameLabel.setTextFill(Color.WHITE);
@@ -795,7 +776,7 @@ public class BookDetailPresenter {
         userInfo.getChildren().addAll(usernameLabel, dateLabel);
 
         Region spacer = new Region();
-        HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
         header.getChildren().addAll(userInfo, spacer);
         VBox.setMargin(header, new Insets(0, 0, 10, 0));
@@ -814,8 +795,7 @@ public class BookDetailPresenter {
         commentBox.getChildren().addAll(header, separator, contentLabel);
 
         // Effet d'ombre
-        DropShadow boxShadow = stylingDropShadow(10.0,4.5,10.0,Color.color(0, 0, 0, 0.15));
-
+        DropShadow boxShadow = stylingDropShadow(10.0, 4.5, 10.0, Color.color(0, 0, 0, 0.15));
         commentBox.setEffect(boxShadow);
 
         VBox.setMargin(commentBox, new Insets(0, 0, 15, 0));
@@ -828,7 +808,7 @@ public class BookDetailPresenter {
      */
     private String formatCommentDate(LocalDate commentDate) {
         LocalDate now = LocalDate.now();
-        long daysBetween = java.time.temporal.ChronoUnit.DAYS.between(commentDate, now);
+        long daysBetween = ChronoUnit.DAYS.between(commentDate, now);
 
         if (daysBetween == 0) {
             return "Aujourd'hui";
@@ -846,6 +826,18 @@ public class BookDetailPresenter {
             long years = daysBetween / 365;
             return "Il y a " + years + (years > 1 ? " ans" : " an");
         }
+    }
+
+    @FXML
+    private void rateBook(){
+        Stage modalStage = new Stage();
+        modalStage.setTitle(" noter le livre ");
+        modalStage.initOwner(detailStage);
+        modalStage.initModality(WINDOW_MODAL);
+
+        RatingView ratingView = new RatingView(modalStage);
+        RatingPresenter ratingPresenter = new RatingPresenter(isbn,dataAccessFacade,modalStage,ratingView);
+
     }
 
 }
