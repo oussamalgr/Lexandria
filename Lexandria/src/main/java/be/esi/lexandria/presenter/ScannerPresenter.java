@@ -91,9 +91,9 @@ public class ScannerPresenter implements PropertyChangeListener {
         this.scannerService.addPropertyChangeListener(this);
 
         // Ajouter des callbacks pour initialiser les autres vues lorsqu'elles sont affichées
-        view.setOnOcrViewShown(() -> initOcrEvents());
-        view.setOnManualEntryViewShown(() -> initManualEntryViewEvents());
-        view.setOnChoiceViewShown(() -> initMainViewEvents());
+        view.setOnOcrViewShown(this::initOcrEvents);
+        view.setOnManualEntryViewShown(this::initManualEntryViewEvents);
+        view.setOnChoiceViewShown(this::initMainViewEvents);
 
         // Charger la vue principale
         loadChoiceView();
@@ -108,13 +108,10 @@ public class ScannerPresenter implements PropertyChangeListener {
             currentLoader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/scanner_choice.fxml"));
             currentLoader.setController(this);
             currentRoot = currentLoader.load();
-
             // Configurer la scène
             currentScene = new Scene(currentRoot, 400, 300);
-
             // Passer les références des contrôles UI à la vue
             view.setMainViewUIControls(scanOcrButton, manualEntryButton, cancelButton);
-
             // Afficher ou mettre à jour la scène selon l'état
             Stage stage = view.getStage();
             if (!initialViewLoaded) {
@@ -127,45 +124,11 @@ public class ScannerPresenter implements PropertyChangeListener {
                 stage.setScene(currentScene);
                 stage.setTitle("Lexandria - Scanner un livre");
             }
-
             // Notifier la vue que la vue principale est affichée
             view.choiceViewShown();
-
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Erreur lors du chargement de la vue du scanner: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Charge la vue OCR
-     */
-    private void loadOcrView() {
-        try {
-            // Charger le FXML pour la vue OCR
-            currentLoader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/scanner_ocr.fxml"));
-            currentLoader.setController(this);
-            currentRoot = currentLoader.load();
-
-            // Configurer la scène
-            currentScene = new Scene(currentRoot, 500, 600);
-
-            // Passer les références des contrôles UI à la vue
-            view.setOcrViewUIControls(chooseImageButton, cancelScanButton, progressBar,
-                    statusLabel, resultBox, isbnLabel, titleLabel,
-                    authorLabel, yearLabel, pagesLabel);
-
-            // Mettre à jour la vue - sans réinitialiser la modalité
-            Stage stage = view.getStage();
-            stage.setTitle("Lexandria - Scanner avec OCR");
-            stage.setScene(currentScene);
-
-            // Notifier la vue que la vue OCR est affichée
-            view.ocrViewShown();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.err.println("Erreur lors du chargement de la vue OCR: " + e.getMessage());
         }
     }
 
@@ -178,23 +141,18 @@ public class ScannerPresenter implements PropertyChangeListener {
             currentLoader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/manual_entry.fxml"));
             currentLoader.setController(this);
             currentRoot = currentLoader.load();
-
             // Configurer la scène
             currentScene = new Scene(currentRoot, 500, 400);
-
             // Passer les références des contrôles UI à la vue
             view.setManualEntryUIControls(isbnField, titleField, authorField, pagesField,
                     publishDatePicker, autoFillButton, saveButton,
                     cancelEntryButton, progressIndicator, statusLabel2);
-
             // Mettre à jour la vue - sans réinitialiser la modalité
             Stage stage = view.getStage();
             stage.setTitle("Lexandria - Ajouter un livre manuellement");
             stage.setScene(currentScene);
-
             // Notifier la vue que la vue d'entrée manuelle est affichée
             view.manualEntryViewShown();
-
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Erreur lors du chargement de la vue d'entrée manuelle: " + e.getMessage());
@@ -245,9 +203,7 @@ public class ScannerPresenter implements PropertyChangeListener {
         fileChooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg")
         );
-
         File selectedFile = fileChooser.showOpenDialog(view.getStage());
-
         if (selectedFile != null) {
             // Fermer la fenêtre de choix
             view.close();
@@ -262,7 +218,6 @@ public class ScannerPresenter implements PropertyChangeListener {
      */
     private void startScan() {
         File selectedFile = view.showImageFileChooser();
-
         if (selectedFile != null) {
             // Réinitialiser l'interface
             view.setResultBoxVisible(false);
@@ -281,18 +236,15 @@ public class ScannerPresenter implements PropertyChangeListener {
      */
     private void autoFillBookInfo() {
         String isbn = view.getIsbnFieldText().trim();
-
         if (isbn.isEmpty()) {
             view.showAlert(Alert.AlertType.WARNING, "ISBN manquant",
                     "Veuillez entrer un ISBN pour utiliser la complétion automatique.");
             return;
         }
-
         // Afficher l'indicateur de progression
         view.setProgressIndicatorVisible(true);
         view.setAutoFillButtonDisabled(true);
         view.setManualStatusLabel("Recherche en cours...");
-
         // Rechercher les informations du livre dans un thread séparé
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -306,13 +258,11 @@ public class ScannerPresenter implements PropertyChangeListener {
             Platform.runLater(() -> {
                 view.setProgressIndicatorVisible(false);
                 view.setAutoFillButtonDisabled(false);
-
                 if (result.isSuccess()) {
                     view.setTitleFieldText(result.getTitle());
                     view.setAuthorFieldText(result.getAuthor());
                     view.setPagesFieldText(String.valueOf(result.getPages()));
                     view.setPublishDate(LocalDate.of(result.getYear(), 1, 1));
-
                     view.setManualStatusLabel("Informations récupérées avec succès");
                 } else {
                     view.setManualStatusLabel("Aucune information trouvée");
@@ -328,80 +278,82 @@ public class ScannerPresenter implements PropertyChangeListener {
      * Sauvegarde le livre ajouté manuellement
      */
     private void saveManualBook() {
-        // Valider les entrées
-        if (view.getTitleFieldText().trim().isEmpty() || view.getAuthorFieldText().trim().isEmpty()) {
-            view.showAlert(Alert.AlertType.WARNING, "Champs obligatoires",
-                    "Le titre et l'auteur sont des champs obligatoires.");
-            return;
-        }
-
         try {
-            long isbn;
-            try {
-                isbn = Long.parseLong(view.getIsbnFieldText().trim());
-            } catch (NumberFormatException e) {
-                view.showAlert(Alert.AlertType.WARNING, "ISBN invalide",
-                        "L'ISBN doit être un nombre valide.");
-                return;
-            }
+            if (!validateRequiredFields()) return;
 
-            int pages;
-            try {
-                pages = Integer.parseInt(view.getPagesFieldText().trim());
-            } catch (NumberFormatException e) {
-                pages = 0;
-            }
+            long isbn = parseIsbn();
+            if (isbn == -1) return; // Indique une erreur de parsing
 
-            LocalDate publishDate = view.getPublishDate();
-            LocalDate addedDate = LocalDate.now();
-            System.out.println("Date ajout : " + addedDate);
+            int pages = parsePages();
+            Book book = createBookFromInput(isbn, pages);
 
-            // Créer le livre
-            Book book = new Book(
-                    isbn,
-                    view.getAuthorFieldText().trim(),
-                    view.getTitleFieldText().trim(),
-                    "",
-                    "",
-                    pages,
-                    "",
-                    publishDate,
-                    addedDate
-            );
+            if (!processBookSaving(book, isbn)) return;
 
-            // Enregistrer dans la base de données générale
-            boolean bookSaved = dataAccessFacade.saveBook(book);
-
-            if (!bookSaved) {
-                // Le livre existe peut-être déjà dans la base générale
-                // Vérifier s'il existe déjà dans la bibliothèque de l'utilisateur
-                if (dataAccessFacade.findUserBookByID(isbn).isPresent()) {
-                    view.showAlert(Alert.AlertType.WARNING, "Livre déjà présent",
-                            "Ce livre est déjà présent dans votre bibliothèque.");
-                    return;
-                }
-            }
-
-            // Ajouter à la bibliothèque de l'utilisateur
-            UserBook userBook = new UserBook(isbn, UserManager.getUserId());
-            boolean userBookSaved = dataAccessFacade.saveUserBook(userBook);
-
-            if (userBookSaved) {
-                view.showAlert(Alert.AlertType.INFORMATION, "Succès",
-                        "Le livre a été ajouté avec succès à votre bibliothèque.");
-                view.close();
-            } else {
-                view.showAlert(Alert.AlertType.ERROR, "Erreur",
-                        "Erreur lors de l'ajout du livre à votre bibliothèque.");
-            }
-
+            handleUserBookSaving(isbn);
         } catch (Exception e) {
-            e.printStackTrace();
-            view.showAlert(Alert.AlertType.ERROR, "Erreur",
-                    "Une erreur est survenue: " + e.getMessage());
+            handleError(e);
         }
     }
 
+    private boolean validateRequiredFields() {
+        if (view.getTitleFieldText().trim().isEmpty() || view.getAuthorFieldText().trim().isEmpty()) {
+            view.showAlert(Alert.AlertType.WARNING, "Champs obligatoires",
+                    "Le titre et l'auteur sont des champs obligatoires.");
+            return false;
+        }
+        return true;
+    }
+
+    private long parseIsbn() {
+        try {
+            return Long.parseLong(view.getIsbnFieldText().trim());
+        } catch (NumberFormatException e) {
+            view.showAlert(Alert.AlertType.WARNING, "ISBN invalide", "L'ISBN doit être un nombre valide.");
+            return -1;
+        }
+    }
+
+    private int parsePages() {
+        try {
+            return Integer.parseInt(view.getPagesFieldText().trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private Book createBookFromInput(long isbn, int pages) {
+        return new Book(isbn, view.getAuthorFieldText().trim(), view.getTitleFieldText().trim(),
+                "", "", pages, "", view.getPublishDate(), LocalDate.now());
+    }
+
+    private boolean processBookSaving(Book book, long isbn) {
+        boolean bookSaved = dataAccessFacade.saveBook(book);
+        if (!bookSaved && dataAccessFacade.findUserBookByID(isbn).isPresent()) {
+            view.showAlert(Alert.AlertType.WARNING, "Livre déjà présent",
+                    "Ce livre est déjà présent dans votre bibliothèque.");
+            return false;
+        }
+        return true;
+    }
+
+    private void handleUserBookSaving(long isbn) {
+        UserBook userBook = new UserBook(isbn, UserManager.getUserId());
+        boolean userBookSaved = dataAccessFacade.saveUserBook(userBook);
+
+        if (userBookSaved) {
+            view.showAlert(Alert.AlertType.INFORMATION, "Succès",
+                    "Le livre a été ajouté avec succès à votre bibliothèque.");
+            view.close();
+        } else {
+            view.showAlert(Alert.AlertType.ERROR, "Erreur",
+                    "Erreur lors de l'ajout du livre à votre bibliothèque.");
+        }
+    }
+
+    private void handleError(Exception e) {
+        e.printStackTrace();
+        view.showAlert(Alert.AlertType.ERROR, "Erreur", "Une erreur est survenue: " + e.getMessage());
+    }
     /**
      * Gère les événements du ScannerService
      */
@@ -412,15 +364,11 @@ public class ScannerPresenter implements PropertyChangeListener {
 
         switch (propertyName) {
             case ScannerService.SCAN_STARTED:
-                Platform.runLater(() -> {
-                    view.setStatusLabel("Scan démarré...");
-                });
+                Platform.runLater(() -> view.setStatusLabel("Scan démarré..."));
                 break;
 
             case ScannerService.SCAN_STATUS:
-                Platform.runLater(() -> {
-                    view.setStatusLabel((String) newValue);
-                });
+                Platform.runLater(() -> view.setStatusLabel((String) newValue));
                 break;
 
             case ScannerService.SCAN_COMPLETED:
@@ -456,63 +404,79 @@ public class ScannerPresenter implements PropertyChangeListener {
      */
     private void processScanResult(ScanResult result) {
         if (result.isSuccess()) {
-            // Afficher les résultats
-            view.updateScanResult(
-                    result.getIsbn(),
-                    result.getTitle(),
-                    result.getAuthor(),
-                    String.valueOf(result.getYear()),
-                    String.valueOf(result.getPages())
-            );
-            view.setResultBoxVisible(true);
-
-            // Ajouter le livre à la base de données
             try {
+                displayScanResults(result);
                 long isbn = Long.parseLong(result.getIsbn());
+                Book book = createBookFromScanResult(result, isbn);
 
-                Book book = new Book(
-                        isbn,
-                        result.getAuthor(),
-                        result.getTitle(),
-                        "",
-                        result.getCoverUrl(),
-                        result.getPages(),
-                        "",
-                        LocalDate.of(result.getYear(), 1, 1),
-                        LocalDate.now()
-                );
-
-                System.out.println("Date ajout scan : " + book.getAddedDate());
-
-                // Sauvegarder le livre dans la base de données générale
-                dataAccessFacade.saveBook(book);
-
-                // Ajouter le livre à la bibliothèque de l'utilisateur
-                UserBook userBook = new UserBook(isbn, UserManager.getUserId());
-                dataAccessFacade.saveUserBook(userBook);
-
-                view.showAlert(Alert.AlertType.INFORMATION, "Succès",
-                        "Livre ajouté avec succès !");
-
-                // Fermer la fenêtre après un court délai
-                CompletableFuture.runAsync(() -> {
-                    try {
-                        Thread.sleep(1500);
-                        Platform.runLater(() -> view.close());
-                    } catch (InterruptedException ex) {
-                        Thread.currentThread().interrupt();
-                    }
-                });
-
+                if (saveBookToLibrary(book, isbn)) {
+                    showSuccessAndCloseAfterDelay();
+                }
             } catch (Exception e) {
-                e.printStackTrace();
-                view.showAlert(Alert.AlertType.ERROR, "Erreur",
-                        "Erreur lors de l'ajout du livre: " + e.getMessage());
-                resetOcrUI();
+                handleScanError(e);
             }
         } else {
-            view.showAlert(Alert.AlertType.ERROR, "Échec du scan", result.getErrorMessage());
-            resetOcrUI();
+            handleFailedScan(result);
         }
+    }
+
+    private void displayScanResults(ScanResult result) {
+        view.updateScanResult(
+                result.getIsbn(),
+                result.getTitle(),
+                result.getAuthor(),
+                String.valueOf(result.getYear()),
+                String.valueOf(result.getPages())
+        );
+        view.setResultBoxVisible(true);
+    }
+
+    private Book createBookFromScanResult(ScanResult result, long isbn) {
+        return new Book(
+                isbn,
+                result.getAuthor(),
+                result.getTitle(),
+                "",
+                result.getCoverUrl(),
+                result.getPages(),
+                "",
+                LocalDate.of(result.getYear(), 1, 1),
+                LocalDate.now()
+        );
+    }
+
+    private boolean saveBookToLibrary(Book book, long isbn) {
+        // Sauvegarder le livre dans la base de données générale
+        dataAccessFacade.saveBook(book);
+
+        // Ajouter le livre à la bibliothèque de l'utilisateur
+        UserBook userBook = new UserBook(isbn, UserManager.getUserId());
+        return dataAccessFacade.saveUserBook(userBook);
+    }
+
+    private void showSuccessAndCloseAfterDelay() {
+        view.showAlert(Alert.AlertType.INFORMATION, "Succès", "Livre ajouté avec succès !");
+
+        // Fermer la fenêtre après un court délai
+        CompletableFuture.runAsync(() -> {
+            try {
+                Thread.sleep(1500);
+                Platform.runLater(() -> view.close());
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    private void handleScanError(Exception e) {
+        e.printStackTrace();
+        view.showAlert(Alert.AlertType.ERROR, "Erreur",
+                "Erreur lors de l'ajout du livre: " + e.getMessage());
+        resetOcrUI();
+    }
+
+    private void handleFailedScan(ScanResult result) {
+        view.showAlert(Alert.AlertType.ERROR, "Échec du scan", result.getErrorMessage());
+        resetOcrUI();
     }
 }
