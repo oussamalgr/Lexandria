@@ -16,13 +16,21 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        DataAccessFacade dataAccessFacade = new DataAccessFacade();
+        /*DataAccessFacade dataAccessFacade = new DataAccessFacade();
 
         BookDetailView bookDetailView = new BookDetailView(primaryStage);
         dataAccessFacade.login("jashan","jadoredevops");
         Book book = dataAccessFacade.findUserBookbyISBN(9780751584066L);
-        BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,primaryStage,book);
+        BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,primaryStage,book);*/
 
+        // Créer la façade d'accès aux données
+        DataAccessFacade dataAccessFacade = new DataAccessFacade();
+
+        // Créer la vue de connexion
+        LoginView loginView = new LoginView(primaryStage);
+
+        // Créer le presenter qui va charger le FXML et initialiser la vue
+        LoginPresenter loginPresenter = new LoginPresenter(loginView, dataAccessFacade, primaryStage);
     }
 
     public static void main(String[] args) {

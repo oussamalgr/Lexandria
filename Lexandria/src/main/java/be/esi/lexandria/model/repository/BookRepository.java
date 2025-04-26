@@ -11,8 +11,7 @@ public class BookRepository {
     private final BookDao bookDao;
     private final Map<Long, Book> bookCache;
 
-    // todo
-    public BookRepository() {
+    BookRepository() {
         Connection connection = ConnectionManager.getConnection();
         this.bookDao = new BookDao(connection);
         this.bookCache = new ConcurrentHashMap<>();
@@ -29,8 +28,7 @@ public class BookRepository {
         bookDao.findAll().forEach(book -> bookCache.put(book.isbn(), book));
     }
 
-    // todo
-    public boolean save(Book book) {
+    boolean save(Book book) {
         if (bookDao.save(book)) {
             bookCache.put(book.isbn(), book);
             return true;
@@ -38,8 +36,7 @@ public class BookRepository {
         return false;
     }
 
-    // todo
-    public List<Book> findAll() {
+    List<Book> findAll() {
         return new ArrayList<>(bookCache.values());
     }
 
@@ -51,8 +48,7 @@ public class BookRepository {
         return bookDao.findByTitle(title);
     }
 
-    // todo
-    public Optional<Book> findByID(long ISBN) {
+    Optional<Book> findByID(long ISBN) {
         return Optional.ofNullable(bookCache.get(ISBN)).or(() -> bookDao.findByID(ISBN));
     }
 
@@ -64,7 +60,7 @@ public class BookRepository {
         return false;
     }
 
-    public List<Book> findByAuthorAndTitle(String author, String title) {
+    List<Book> findByAuthorAndTitle(String author, String title) {
         return bookDao.findByAuthorAndTitle(author, title);
     }
 

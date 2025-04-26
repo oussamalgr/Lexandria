@@ -91,8 +91,6 @@ public class MainPresenter {
 
     private final MainView view;
     private final DataAccessFacade dataAccessFacade;
-    private final BookRepository bookRepository;
-    private final UserBookRepository userBookRepository;
 
     // Visualisation des résultats du scan
     private ScanProgressView scanProgressView;
@@ -114,8 +112,6 @@ public class MainPresenter {
     public MainPresenter(MainView view, DataAccessFacade dataAccessFacade) {
         this.view = view;
         this.dataAccessFacade = dataAccessFacade;
-        this.bookRepository = new BookRepository();
-        this.userBookRepository = new UserBookRepository();
         this.userBooks = FXCollections.observableArrayList();
         this.filteredBooks = new FilteredList<>(userBooks);
         this.recommendedBooks = new ArrayList<>();
@@ -234,7 +230,7 @@ public class MainPresenter {
      */
     private void loadBooks() {
         // Charger les livres depuis la base de données
-        List<Book> books = userBookRepository.findAll();
+        List<Book> books = dataAccessFacade.findAllUserBooks();
         userBooks.clear();
         userBooks.addAll(books);
     }
@@ -320,9 +316,9 @@ public class MainPresenter {
                 ReadingStatus.FINISHED, ReadingStatus.ABANDONED);
 
         // Récupérer le statut actuel du livre
-        UserBook userBook = userBookRepository.findUserBookByID(book.getIsbn()).orElse(null);
+        UserBook userBook = dataAccessFacade.findUserBookByID(book.getIsbn()).orElse(null);
         ReadingStatus currentStatus = userBook != null ?
-                userBookRepository.get_status(book.getIsbn()) : ReadingStatus.TO_READ;
+                dataAccessFacade.get_status(book.getIsbn()) : ReadingStatus.TO_READ;
         statusComboBox.setValue(currentStatus);
 
         // Checkbox favoris
@@ -402,8 +398,8 @@ public class MainPresenter {
             filteredBooks.setPredicate(book -> true);
         } else {
             filteredBooks.setPredicate(book -> {
-                UserBook userBook = userBookRepository.findUserBookByID(book.getIsbn()).orElse(null);
-                return userBook != null && userBookRepository.get_status(book.getIsbn()) == status;
+                UserBook userBook = dataAccessFacade.findUserBookByID(book.getIsbn()).orElse(null);
+                return userBook != null && dataAccessFacade.get_status(book.getIsbn()) == status;
             });
         }
     }
@@ -413,7 +409,7 @@ public class MainPresenter {
      */
     private void applyFavoriteFilter() {
         filteredBooks.setPredicate(book -> {
-            UserBook userBook = userBookRepository.findUserBookByID(book.getIsbn()).orElse(null);
+            UserBook userBook = dataAccessFacade.findUserBookByID(book.getIsbn()).orElse(null);
             return userBook != null && userBook.isFavorite();
         });
     }
@@ -451,7 +447,7 @@ public class MainPresenter {
      * Met à jour le statut d'un livre
      */
     private void updateBookStatus(Book book, ReadingStatus newStatus) {
-        if (userBookRepository.updateStatus(newStatus, book.getIsbn())) {
+        if (dataAccessFacade.updateStatus(book.getIsbn(), newStatus)) {
             // Rafraîchir les données
             loadBooks();
 
@@ -474,7 +470,7 @@ public class MainPresenter {
      * Met à jour le statut favori d'un livre
      */
     private void updateBookFavorite(Book book, boolean isFavorite) {
-        if (userBookRepository.updateFavorite(isFavorite ? 1 : 0, book.getIsbn())) {
+        if (dataAccessFacade.updateFavorite(isFavorite ? 1 : 0, book.getIsbn())) {
             // Rafraîchir les données
             loadBooks();
 
@@ -501,7 +497,7 @@ public class MainPresenter {
         CompletableFuture.runAsync(() -> {
             try {
                 // Récupérer tous les livres de la bibliothèque
-                List<Book> allBooks = bookRepository.findAll();
+                List<Book> allBooks = dataAccessFacade.findAllBooks();
 
                 System.out.println("-".repeat(100));
                 for (Book b : allBooks) {
@@ -509,7 +505,7 @@ public class MainPresenter {
                 }
                 System.out.println("-".repeat(100));
 
-                List<Book> userBookIds = userBookRepository.findAll();
+                List<Book> userBookIds = dataAccessFacade.findAllUserBooks();
 
                 // Filtrer pour n'avoir que les livres qui ne sont pas déjà dans la bibliothèque de l'utilisateur
                 List<Book> availableBooks = new ArrayList<>();
@@ -635,7 +631,7 @@ public class MainPresenter {
             UserBook userBook = new UserBook(book.getIsbn(), UserManager.getUserId());
 
             // Ajouter le livre à la bibliothèque de l'utilisateur
-            boolean success = userBookRepository.save(userBook);
+            boolean success = dataAccessFacade.saveUserBook(userBook);
 
             if (success) {
                 view.showAlert(Alert.AlertType.INFORMATION, "Succès",
@@ -675,7 +671,7 @@ public class MainPresenter {
         Stage scannerStage = new Stage();
         ScannerView scannerView = new ScannerView(scannerStage);
         // Passage de la référence this (MainPresenter) au ScannerPresenter
-        ScannerPresenter scannerPresenter = new ScannerPresenter(scannerView, bookRepository, userBookRepository, this);
+        ScannerPresenter scannerPresenter = new ScannerPresenter(scannerView, dataAccessFacade, this);
 
         // Lorsque la vue du scanner se ferme, actualiser les livres
         scannerStage.setOnHidden(e -> {
@@ -769,11 +765,11 @@ public class MainPresenter {
                 );
 
                 // Sauvegarder le livre dans la base de données générale
-                bookRepository.save(book);
+                dataAccessFacade.saveBook(book);
 
                 // Ajouter le livre à la bibliothèque de l'utilisateur
                 UserBook userBook = new UserBook(isbn, UserManager.getUserId());
-                userBookRepository.save(userBook);
+                dataAccessFacade.saveUserBook(userBook);
 
                 // Mettre à jour l'affichage des livres
                 loadBooks();
@@ -815,7 +811,7 @@ public class MainPresenter {
             int userId = UserManager.getUserId();
 
             // Initialiser le presenter avec les dépendances nécessaires
-            presenter.initialize(importStage, bookRepository, userBookRepository, userId);
+            presenter.initialize(importStage, dataAccessFacade, userId);
 
             // Configurer la fermeture de la fenêtre pour libérer les ressources
             importStage.setOnCloseRequest(event -> presenter.shutdown());
@@ -841,8 +837,9 @@ public class MainPresenter {
      */
     private void generateStatistics() {
         try {
+            StatisticsUtil statisticsUtil = new StatisticsUtil();
             // Générer les statistiques (utilisation de la classe StatisticsUtil sans paramètre)
-            StatisticsUtil.generateStatistics();
+            statisticsUtil.generateStatistics(dataAccessFacade);
 
         } catch (Exception e) {
             e.printStackTrace();

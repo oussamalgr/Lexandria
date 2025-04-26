@@ -1,6 +1,7 @@
 package be.esi.lexandria.model.stats;
 
 import be.esi.lexandria.model.dto.ReadingStatistics;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.repository.UserBookRepository;
 
 import java.io.File;
@@ -14,6 +15,12 @@ import java.time.format.DateTimeFormatter;
  * Classe qui génère des statistiques de lecture et les exporte au format CSV.
  */
 public class ReadingStatisticsGenerator {
+    private final DataAccessFacade dataAccessFacade;
+
+    public ReadingStatisticsGenerator(DataAccessFacade dataAccessFacade) {
+        this.dataAccessFacade = dataAccessFacade;
+    }
+
     /**
      * Génère les statistiques de lecture et les exporte vers un fichier CSV sur le bureau.
      *
@@ -31,13 +38,11 @@ public class ReadingStatisticsGenerator {
      * @return Un objet ReadingStatistics contenant les données de lecture de l'utilisateur
      */
     private ReadingStatistics collectStatistics() {
-        UserBookRepository userBookRepository = new UserBookRepository();
-
-        int totalBooks = userBookRepository.findAll().size();
-        int booksInProgress = userBookRepository.findInProgressBooks().size();
-        int booksFinished = userBookRepository.findFinishedBooks().size();
-        int favoriteBooks = userBookRepository.findFavoriteBooks().size();
-        int booksAbandoned = userBookRepository.findAbandonedBooks().size();
+        int totalBooks = dataAccessFacade.findAllUserBooks().size();
+        int booksInProgress = dataAccessFacade.findInProgressBooks().size();
+        int booksFinished = dataAccessFacade.findFinishedBooks().size();
+        int favoriteBooks = dataAccessFacade.findFavoriteBooks().size();
+        int booksAbandoned = dataAccessFacade.findAbandonedBooks().size();
 
         return new ReadingStatistics(
                 totalBooks,
@@ -89,8 +94,7 @@ public class ReadingStatisticsGenerator {
      * @return Le chemin vers le fichier CSV généré
      * @throws IOException Si une erreur survient lors de l'écriture du fichier
      */
-    static String generateStatisticsForUser() throws IOException {
-        ReadingStatisticsGenerator generator = new ReadingStatisticsGenerator();
-        return generator.generateAndExportStatistics();
+    String generateStatisticsForUser() throws IOException {
+        return generateAndExportStatistics();
     }
 }

@@ -4,6 +4,7 @@ import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.BookRepository;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.repository.UserBookRepository;
 import be.esi.lexandria.model.scanner.BookInfoFetcher;
 import be.esi.lexandria.model.scanner.ScanResult;
@@ -62,8 +63,7 @@ public class ScannerPresenter implements PropertyChangeListener {
     @FXML private Label statusLabel2;
 
     private final ScannerView view;
-    private final BookRepository bookRepository;
-    private final UserBookRepository userBookRepository;
+    private final DataAccessFacade dataAccessFacade;
     private final ScannerService scannerService;
     private final BookInfoFetcher bookInfoFetcher;
     private final MainPresenter mainPresenter; // Référence au MainPresenter
@@ -77,16 +77,12 @@ public class ScannerPresenter implements PropertyChangeListener {
     /**
      * Constructeur du presenter du scanner
      * @param view Vue à contrôler
-     * @param bookRepository Repository des livres
-     * @param userBookRepository Repository des livres de l'utilisateur
      * @param mainPresenter Référence au MainPresenter pour le scan non-bloquant
      */
-    public ScannerPresenter(ScannerView view, BookRepository bookRepository,
-                            UserBookRepository userBookRepository,
+    public ScannerPresenter(ScannerView view, DataAccessFacade dataAccessFacade,
                             MainPresenter mainPresenter) {
         this.view = view;
-        this.bookRepository = bookRepository;
-        this.userBookRepository = userBookRepository;
+        this.dataAccessFacade = dataAccessFacade;
         this.mainPresenter = mainPresenter;
         this.scannerService = new ScannerService();
         this.bookInfoFetcher = new BookInfoFetcher();
@@ -374,12 +370,12 @@ public class ScannerPresenter implements PropertyChangeListener {
             );
 
             // Enregistrer dans la base de données générale
-            boolean bookSaved = bookRepository.save(book);
+            boolean bookSaved = dataAccessFacade.saveBook(book);
 
             if (!bookSaved) {
                 // Le livre existe peut-être déjà dans la base générale
                 // Vérifier s'il existe déjà dans la bibliothèque de l'utilisateur
-                if (userBookRepository.findByID(isbn).isPresent()) {
+                if (dataAccessFacade.findUserBookByID(isbn).isPresent()) {
                     view.showAlert(Alert.AlertType.WARNING, "Livre déjà présent",
                             "Ce livre est déjà présent dans votre bibliothèque.");
                     return;
@@ -388,7 +384,7 @@ public class ScannerPresenter implements PropertyChangeListener {
 
             // Ajouter à la bibliothèque de l'utilisateur
             UserBook userBook = new UserBook(isbn, UserManager.getUserId());
-            boolean userBookSaved = userBookRepository.save(userBook);
+            boolean userBookSaved = dataAccessFacade.saveUserBook(userBook);
 
             if (userBookSaved) {
                 view.showAlert(Alert.AlertType.INFORMATION, "Succès",
@@ -489,11 +485,11 @@ public class ScannerPresenter implements PropertyChangeListener {
                 System.out.println("Date ajout scan : " + book.getAddedDate());
 
                 // Sauvegarder le livre dans la base de données générale
-                bookRepository.save(book);
+                dataAccessFacade.saveBook(book);
 
                 // Ajouter le livre à la bibliothèque de l'utilisateur
                 UserBook userBook = new UserBook(isbn, UserManager.getUserId());
-                userBookRepository.save(userBook);
+                dataAccessFacade.saveUserBook(userBook);
 
                 view.showAlert(Alert.AlertType.INFORMATION, "Succès",
                         "Livre ajouté avec succès !");
