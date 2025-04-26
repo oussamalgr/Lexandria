@@ -42,7 +42,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Presenter pour la vue principale
@@ -129,10 +131,8 @@ public class MainPresenter {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/main.fxml"));
             loader.setController(this);
             Parent root = loader.load();
-
             // Configurer la scène
             Scene scene = new Scene(root, 1200, 700);
-
             // Passer les références des contrôles UI à la vue
             view.setUIControls(mainPane, leftPane, rightPane, centerPane, topPane,
                     allBooksButton, toReadButton, inProgressButton, finishedButton,
@@ -140,19 +140,15 @@ public class MainPresenter {
                     searchButton, scanButton, importButton, statsButton, logoutButton,
                     booksScrollPane, booksListView, previousButton, nextButton,
                     pageInfoLabel, refreshButton, recommendationsScrollPane, recommendationsBox);
-
             // Afficher la scène
             view.show(scene);
-
             // Initialiser les événements et les données après le chargement FXML
             // Initialiser le scan progress view dans topPane
             this.scanProgressView = new ScanProgressView(topPane);
-
             initView();
             loadBooks();
             displayBooksInCenter();
             updateRecommendations();
-
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Erreur lors du chargement de la vue principale: " + e.getMessage());
@@ -243,9 +239,7 @@ public class MainPresenter {
         int totalBooks = filteredBooks.size();
         int startIndex = currentPage * BOOKS_PER_PAGE;
         int endIndex = Math.min(startIndex + BOOKS_PER_PAGE, totalBooks);
-
         List<HBox> bookPanes = new ArrayList<>();
-
         if (totalBooks == 0) {
             // Aucun livre à afficher
             Label noBookLabel = new Label("Aucun livre trouvé");
@@ -260,7 +254,6 @@ public class MainPresenter {
                 bookPanes.add(bookPane);
             }
         }
-
         // Mettre à jour la vue
         view.updateBooksList(bookPanes);
         updatePaginationControls();
@@ -492,66 +485,71 @@ public class MainPresenter {
     /**
      * Met à jour les recommandations de livres
      */
+
     private void updateRecommendations() {
-        // Créer un thread pour récupérer les recommandations
-        CompletableFuture.runAsync(() -> {
-            try {
-                // Récupérer tous les livres de la bibliothèque
-                List<Book> allBooks = dataAccessFacade.findAllBooks();
+        CompletableFuture.runAsync(this::fetchRecommendationsAsync)
+                .exceptionally(this::handleRecommendationError);
+    }
 
-                System.out.println("-".repeat(100));
-                for (Book b : allBooks) {
-                    System.out.println(b.getIsbn() + " : " + b.getTitle());
-                }
-                System.out.println("-".repeat(100));
+    private Void fetchRecommendationsAsync() {
+        try {
+            List<Book> allBooks = dataAccessFacade.findAllBooks();
+            logBooks(allBooks);
 
-                List<Book> userBookIds = dataAccessFacade.findAllUserBooks();
+            List<Book> userBooks = dataAccessFacade.findAllUserBooks();
+            List<Book> availableBooks = filterAvailableBooks(allBooks, userBooks);
 
-                // Filtrer pour n'avoir que les livres qui ne sont pas déjà dans la bibliothèque de l'utilisateur
-                List<Book> availableBooks = new ArrayList<>();
-                for (Book book : allBooks) {
-                    boolean alreadyOwned = false;
-                    for (Book userBook : userBookIds) {
-                        if (book.getIsbn() == userBook.getIsbn()) {
-                            alreadyOwned = true;
-                            break;
-                        }
-                    }
-                    if (!alreadyOwned) {
-                        availableBooks.add(book);
-                    }
-                }
+            recommendedBooks = selectRandomBooks(availableBooks, 3);
 
-                // Sélectionner 3 livres aléatoirement
-                recommendedBooks = new ArrayList<>();
-                Random random = new Random();
+            Platform.runLater(this::displayRecommendations);
+        } catch (Exception e) {
+            throw new CompletionException(e);
+        }
+        return null;
+    }
 
-                if (availableBooks.size() <= 3) {
-                    recommendedBooks.addAll(availableBooks);
-                } else {
-                    while (recommendedBooks.size() < 3) {
-                        if (availableBooks.isEmpty()) break;
+    private void logBooks(List<Book> books) {
+        System.out.println("-".repeat(100));
+        books.forEach(b -> System.out.println(b.getIsbn() + " : " + b.getTitle()));
+        System.out.println("-".repeat(100));
+    }
 
-                        int index = random.nextInt(availableBooks.size());
-                        Book book = availableBooks.get(index);
-                        if (!recommendedBooks.contains(book)) {
-                            recommendedBooks.add(book);
-                            availableBooks.remove(index);
-                        }
-                    }
-                }
+    private List<Book> filterAvailableBooks(List<Book> allBooks, List<Book> userBooks) {
+        return allBooks.stream()
+                .filter(book -> !isBookOwnedByUser(book, userBooks))
+                .collect(Collectors.toList());
+    }
 
-                // Mettre à jour l'UI dans le thread JavaFX
-                Platform.runLater(() -> displayRecommendations());
+    private boolean isBookOwnedByUser(Book book, List<Book> userBooks) {
+        return userBooks.stream()
+                .anyMatch(userBook -> userBook.getIsbn() == book.getIsbn());
+    }
 
-            } catch (Exception e) {
-                e.printStackTrace();
-                Platform.runLater(() ->
-                        view.showAlert(Alert.AlertType.ERROR, "Erreur",
-                                "Erreur lors de la récupération des recommandations: " + e.getMessage())
-                );
-            }
-        });
+    private List<Book> selectRandomBooks(List<Book> availableBooks, int count) {
+        List<Book> selected = new ArrayList<>();
+
+        if (availableBooks.size() <= count) {
+            return new ArrayList<>(availableBooks);
+        }
+
+        Random random = new Random();
+        List<Book> availableCopy = new ArrayList<>(availableBooks);
+
+        while (selected.size() < count && !availableCopy.isEmpty()) {
+            int index = random.nextInt(availableCopy.size());
+            selected.add(availableCopy.remove(index));
+        }
+
+        return selected;
+    }
+
+    private Void handleRecommendationError(Throwable e) {
+        e.printStackTrace();
+        Platform.runLater(() ->
+                view.showAlert(Alert.AlertType.ERROR, "Erreur",
+                        "Erreur lors de la récupération des recommandations: " + e.getMessage())
+        );
+        return null;
     }
 
     /**
@@ -687,59 +685,75 @@ public class MainPresenter {
      * @param selectedFile Fichier image à scanner
      */
     public void handleScanInMainView(File selectedFile) {
-        // Créer un nouveau service de scan
-        ScannerService scannerService = new ScannerService();
+        ScannerService scannerService = initScanService();
+        setupProgressView(scannerService);
+        configureEventListeners(scannerService);
+        startScan(scannerService, selectedFile);
+    }
 
-        // Afficher la vue de progression
+    private ScannerService initScanService() {
+        return new ScannerService();
+    }
+
+    private void setupProgressView(ScannerService scannerService) {
         scanProgressView.setCancelAction(() -> {
             scannerService.cancelScan();
             scanProgressView.hideProgress();
         });
         scanProgressView.showProgress();
+    }
 
-        // S'abonner aux événements du service de scan
+    private void configureEventListeners(ScannerService scannerService) {
         scannerService.addPropertyChangeListener(evt -> {
             String propertyName = evt.getPropertyName();
             Object newValue = evt.getNewValue();
 
             switch (propertyName) {
                 case ScannerService.SCAN_STARTED:
-                    Platform.runLater(() -> scanProgressView.updateStatus("Scan démarré..."));
+                    handleScanStarted();
                     break;
-
                 case ScannerService.SCAN_STATUS:
-                    Platform.runLater(() -> scanProgressView.updateStatus((String) newValue));
+                    handleScanStatus((String) newValue);
                     break;
-
                 case ScannerService.SCAN_COMPLETED:
-                    Platform.runLater(() -> {
-                        ScanResult result = (ScanResult) newValue;
-                        scanProgressView.updateStatus("Livre trouvé : " + result.getTitle());
-                        processScanResultInMainView(result);
-
-                        // Cacher la vue de progression après un court délai
-                        CompletableFuture.runAsync(() -> {
-                            try {
-                                Thread.sleep(3000); // Attendre 3 secondes avant de masquer
-                                Platform.runLater(() -> scanProgressView.hideProgress());
-                            } catch (InterruptedException ex) {
-                                Thread.currentThread().interrupt();
-                            }
-                        });
-                    });
+                    handleScanCompleted((ScanResult) newValue);
                     break;
-
                 case ScannerService.SCAN_ERROR:
-                    Platform.runLater(() -> {
-                        scanProgressView.updateStatus("Erreur : " + newValue);
-                        view.showAlert(Alert.AlertType.ERROR, "Erreur de scan", (String) newValue);
-                        scanProgressView.hideProgress();
-                    });
+                    handleScanError((String) newValue);
                     break;
             }
         });
+    }
 
-        // Lancer le scan en arrière-plan
+    private void handleScanStarted() {
+        Platform.runLater(() -> scanProgressView.updateStatus("Scan démarré..."));
+    }
+
+    private void handleScanStatus(String status) {
+        Platform.runLater(() -> scanProgressView.updateStatus(status));
+    }
+
+    private void handleScanCompleted(ScanResult result) {
+        Platform.runLater(() -> {
+            scanProgressView.updateStatus("Livre trouvé : " + result.getTitle());
+            processScanResultInMainView(result);
+            scheduleProgressHiding();
+        });
+    }
+
+    private void scheduleProgressHiding() {
+        CompletableFuture.runAsync(() -> Platform.runLater(() -> scanProgressView.hideProgress()));
+    }
+
+    private void handleScanError(String errorMessage) {
+        Platform.runLater(() -> {
+            scanProgressView.updateStatus("Erreur : " + errorMessage);
+            view.showAlert(Alert.AlertType.ERROR, "Erreur de scan", errorMessage);
+            scanProgressView.hideProgress();
+        });
+    }
+
+    private void startScan(ScannerService scannerService, File selectedFile) {
         scannerService.scan(selectedFile);
     }
 
@@ -752,15 +766,8 @@ public class MainPresenter {
             if (result.isSuccess()) {
                 long isbn = Long.parseLong(result.getIsbn());
 
-                Book book = new Book(
-                        isbn,
-                        result.getAuthor(),
-                        result.getTitle(),
-                        "",
-                        result.getCoverUrl(),
-                        result.getPages(),
-                        "",
-                        LocalDate.of(result.getYear(), 1, 1),
+                Book book = new Book(isbn, result.getAuthor(), result.getTitle(), "", result.getCoverUrl(),
+                        result.getPages(), "", LocalDate.of(result.getYear(), 1, 1),
                         LocalDate.now()
                 );
 
@@ -795,10 +802,8 @@ public class MainPresenter {
             // Charger le FXML de la vue d'importation CSV
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/csv_import_view.fxml"));
             Parent root = loader.load();
-
             // Obtenir le contrôleur FXML (presenter)
             CsvImportPresenter presenter = loader.getController();
-
             // Créer un nouveau Stage pour la fenêtre modale
             Stage importStage = new Stage();
             importStage.setTitle("Importation de livres CSV");
@@ -806,25 +811,19 @@ public class MainPresenter {
             importStage.initModality(Modality.WINDOW_MODAL);
             importStage.initOwner(view.getStage());
             importStage.setResizable(false);
-
             // Obtenir l'ID utilisateur (utiliser 1 par défaut)
             int userId = UserManager.getUserId();
-
             // Initialiser le presenter avec les dépendances nécessaires
             presenter.initialize(importStage, dataAccessFacade, userId);
-
             // Configurer la fermeture de la fenêtre pour libérer les ressources
             importStage.setOnCloseRequest(event -> presenter.shutdown());
-
             // Ajouter un event handler pour actualiser les livres lorsque la fenêtre se ferme
             importStage.setOnHidden(e -> {
                 loadBooks();
                 displayBooksInCenter();
             });
-
             // Afficher la fenêtre d'importation
             importStage.show();
-
         } catch (Exception e) {
             e.printStackTrace();
             view.showAlert(Alert.AlertType.ERROR, "Erreur",
