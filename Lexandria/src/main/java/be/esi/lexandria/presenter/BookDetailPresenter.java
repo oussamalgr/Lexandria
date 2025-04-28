@@ -531,6 +531,7 @@ public class BookDetailPresenter {
                 if (updated) {
                     errorLabel.setVisible(false);
                     detailView.updateStatutInfo(convertingEnum(selectedStatus));
+                    updateBookDetails(bookdetail);
                     modalStage.close();
                 } else {
                     errorLabel.setText("Erreur lors de la mise à jour du statut");
@@ -885,8 +886,8 @@ public class BookDetailPresenter {
             try {
                 int current_page = Integer.parseInt(currentPageInput.getText());
                 if (dataAccessFacade.updateCurrentPage(bookdetail.isbn(), current_page)) {
-                    currentPage.setText("Progression de lecture : " + current_page);
-                    loadDataAsync();
+                    loadBookStatus(bookdetail.isbn());
+                    updateBookDetails(bookdetail);
                     //todo : Revoir la db => quand livre terminé impossible de changer le current_page
                     modalStage.close();
                 } else {
