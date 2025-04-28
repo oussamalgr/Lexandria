@@ -38,10 +38,6 @@ public class ScannerService {
     }
 
     /**
-     * Gère les abonnements aux événements PropertyChange
-     */
-
-    /**
      * Ajoute un écouteur pour tous les événements
      */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -225,6 +221,7 @@ public class ScannerService {
             currentScanFuture.completeExceptionally(
                     new InterruptedException("Scan annulé par l'utilisateur")
             );
+            pcs.firePropertyChange(SCAN_ERROR, null, "Scan annulé par l'utilisateur");
         }
     }
 

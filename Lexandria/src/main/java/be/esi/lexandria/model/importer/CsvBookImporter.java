@@ -3,6 +3,7 @@ package be.esi.lexandria.model.importer;
 import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.repository.BookRepository;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.repository.UserBookRepository;
 
 import java.io.BufferedReader;
@@ -34,9 +35,7 @@ import java.util.stream.Stream;
  */
 public class CsvBookImporter {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
-    private final BookRepository bookRepository;
-    private final UserBookRepository userBookRepository;
+    private final DataAccessFacade dataAccessFacade;
     private final int userId;
 
     // Compteurs pour les statistiques
@@ -51,9 +50,8 @@ public class CsvBookImporter {
     /**
      * Constructeur avec un nombre de threads adapté au système
      */
-    public CsvBookImporter(BookRepository bookRepository, UserBookRepository userBookRepository, int userId) {
-        this.bookRepository = bookRepository;
-        this.userBookRepository = userBookRepository;
+    public CsvBookImporter(DataAccessFacade dataAccessFacade, int userId) {
+        this.dataAccessFacade = dataAccessFacade;
         this.userId = userId;
         // Utilisation explicite d'un WorkStealingPool
         this.threadPool = Executors.newWorkStealingPool();
@@ -74,17 +72,14 @@ public class CsvBookImporter {
      */
     public ImportStatus importBooks(File file, Consumer<ImportStatus> progressCallback) {
         resetCounters();
-        System.out.println("start importbooks");
 
         try {
             List<Book> books = parseCSV(file);
             totalBooks.set(books.size());
 
-            System.out.println("processbookslists");
             // Traiter les livres en parallèle
             processBooksList(books, progressCallback);
 
-            System.out.println("waitforcompletionandgetresult");
             // Attendre la fin de toutes les tâches
             return waitForCompletionAndGetResult();
 
@@ -223,15 +218,15 @@ public class CsvBookImporter {
      */
     private void processBook(Book book) {
         // Vérifier si le livre existe déjà dans la base générale
-        Optional<Book> existingBook = bookRepository.findByID(book.getIsbn());
+        Optional<Book> existingBook = dataAccessFacade.findBookById(book.getIsbn());
 
         // Si le livre n'existe pas dans la base, l'ajouter
         if (existingBook.isEmpty()) {
-            bookRepository.save(book);
+            dataAccessFacade.saveBook(book);
         }
 
         // Vérifier si l'utilisateur a déjà ce livre
-        Optional<Book> userHasBook = userBookRepository.findByID(book.getIsbn());
+        Optional<UserBook> userHasBook = dataAccessFacade.findUserBookByID(book.getIsbn());
 
         // Si l'utilisateur n'a pas le livre, l'ajouter à sa bibliothèque
         if (userHasBook.isEmpty()) {
@@ -248,7 +243,7 @@ public class CsvBookImporter {
         // Utiliser le constructeur existant de UserBook avec seulement isbn et userId
         UserBook userBook = new UserBook(book.getIsbn(), userId);
 
-        if (userBookRepository.save(userBook)) {
+        if (dataAccessFacade.saveUserBook(userBook)) {
             importedBooks.incrementAndGet();
         } else {
             errorCount.incrementAndGet();

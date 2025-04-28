@@ -20,8 +20,7 @@ public class UserBookRepository {
     private final Map<Long, Book> favoriteCache;
     private String current_user;
 
-    // todo
-    public UserBookRepository() {
+    UserBookRepository() {
         if(!UserManager.isAuthenticated()){
             throw new SecurityException("You are not connected");
         }
@@ -69,8 +68,7 @@ public class UserBookRepository {
 
     }
 
-    // todo
-    public boolean save(UserBook userBook) {
+    boolean save(UserBook userBook) {
         boolean saved = userBookDao.save(userBook);
         if (saved) {
             findByID(userBook.getIsbn()).ifPresent(book -> bookCache.put(book.isbn(), book));
@@ -78,19 +76,16 @@ public class UserBookRepository {
         return saved;
     }
 
-    // todo
     // Peut être utiliser pour récuperer la date, current_page etc...
-    public Optional<UserBook> findUserBookByID(long ISBN) {
+    Optional<UserBook> findUserBookByID(long ISBN) {
         return userBookDao.findUserBookByID(ISBN, current_user);
     }
 
-    // todo
-    public Optional<Book> findByID(long ISBN) {
+    Optional<Book> findByID(long ISBN) {
         return Optional.ofNullable(bookCache.get(ISBN)).or(() -> userBookDao.findByID(ISBN, current_user));
     }
 
-    // todo
-    public boolean updateStatus(ReadingStatus status, long isbn) {
+    boolean updateStatus(ReadingStatus status, long isbn) {
         ReadingStatus oldStatus = userBookDao.getStatus(isbn, current_user);
         boolean isUpdated = userBookDao.updateStatus(status, isbn, current_user);
         if (isUpdated) {
@@ -112,8 +107,7 @@ public class UserBookRepository {
 
     }
 
-    // todo
-    public boolean updateFavorite(int isFavorite, long isbn) {
+    boolean updateFavorite(int isFavorite, long isbn) {
         boolean isUpdated = userBookDao.updateFavorite(isFavorite, isbn, current_user);
         if (isUpdated) {
             findByID(isbn).ifPresent(book -> favoriteCache.put(book.isbn(), book));
@@ -130,8 +124,7 @@ public class UserBookRepository {
         return userBookDao.updateRating(isbn, current_user, romance, fun, fantasy, thriller, educational, originality);
     }
 
-    // todo
-    public List<Book> findAll() {
+    List<Book> findAll() {
         return new ArrayList<>(bookCache.values());
     }
 
@@ -159,18 +152,15 @@ public class UserBookRepository {
         return new ArrayList<>(toReadBookCache.values());
     }
 
-    // todo
-    public List<Book> findFinishedBooks() {
+    List<Book> findFinishedBooks() {
         return new ArrayList<>(finishedBookCache.values());
     }
 
-    // todo
-    public List<Book> findAbandonedBooks() {
+    List<Book> findAbandonedBooks() {
         return new ArrayList<>(abandonnedBookCache.values());
     }
 
-    // todo
-    public List<Book> findInProgressBooks() {
+    List<Book> findInProgressBooks() {
         return new ArrayList<>(inProgressCache.values());
     }
 
@@ -184,8 +174,7 @@ public class UserBookRepository {
 
  */
 
-    // todo
-    public List<Book> findFavoriteBooks() {
+    List<Book> findFavoriteBooks() {
         return new ArrayList<>(favoriteCache.values());
     }
 
@@ -221,8 +210,7 @@ public class UserBookRepository {
         ConnectionManager.close();
     }
 
-    // todo
-    public ReadingStatus get_status(long isbn) {
+    ReadingStatus get_status(long isbn) {
         return userBookDao.getStatus(isbn, current_user);
     }
 

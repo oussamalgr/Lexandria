@@ -25,7 +25,6 @@ public class DataAccessFacade {
         this.userManager = new UserManager();
         this.commentRepository = new CommentRepository();
         this.ratingRepository = new RatingRepository();
-
     }
 
     public boolean login(String username, String password) {
@@ -44,11 +43,11 @@ public class DataAccessFacade {
         return userManager.register(username, password);
     }
 
-    public Optional<Book> findByID(long isbn){
-        return userBookRepository.findByID(isbn);
+    public Optional<UserBook> findUserBookByID(long isbn){
+        return userBookRepository.findUserBookByID(isbn);
     }
 
-    public List<Book> findAll() {
+    public List<Book> findAllUserBooks() {
         return userBookRepository.findAll();
     }
 

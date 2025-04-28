@@ -1,6 +1,7 @@
 package be.esi.lexandria.model.importer;
 
 import be.esi.lexandria.model.repository.BookRepository;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.repository.UserBookRepository;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -25,8 +26,7 @@ public class CsvImportPresenter {
     @FXML private Label errorLabel;
 
     private CsvImportView view;
-    private BookRepository bookRepository;
-    private UserBookRepository userBookRepository;
+    DataAccessFacade dataAccessFacade;
     private int userId;
 
     // Création d'un WorkStealingPool pour le traitement asynchrone
@@ -43,10 +43,8 @@ public class CsvImportPresenter {
      * Initialise le presenter avec les dépendances nécessaires
      * Cette méthode est appelée après la création du presenter par le FXMLLoader
      */
-    public void initialize(Stage stage, BookRepository bookRepository,
-                           UserBookRepository userBookRepository, int userId) {
-        this.bookRepository = bookRepository;
-        this.userBookRepository = userBookRepository;
+    public void initialize(Stage stage, DataAccessFacade dataAccessFacade, int userId) {
+        this.dataAccessFacade = dataAccessFacade;
         this.userId = userId;
 
         // Créer la vue avec ses composants UI
@@ -107,7 +105,7 @@ public class CsvImportPresenter {
      * Crée un importateur CSV avec les dépendances nécessaires
      */
     private CsvBookImporter createImporter() {
-        return new CsvBookImporter(bookRepository, userBookRepository, userId);
+        return new CsvBookImporter(dataAccessFacade, userId);
     }
 
     /**
