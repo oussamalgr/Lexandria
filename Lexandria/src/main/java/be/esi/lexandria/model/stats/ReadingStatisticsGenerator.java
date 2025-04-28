@@ -18,6 +18,9 @@ public class ReadingStatisticsGenerator {
     private final DataAccessFacade dataAccessFacade;
 
     public ReadingStatisticsGenerator(DataAccessFacade dataAccessFacade) {
+        if (dataAccessFacade == null) {
+            throw new NullPointerException("No null facade is valid");
+        }
         this.dataAccessFacade = dataAccessFacade;
     }
 
