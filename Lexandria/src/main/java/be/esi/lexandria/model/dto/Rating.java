@@ -8,8 +8,9 @@ public class Rating {
     private int fun_rating;
     private int educational_rating;
     private int originality_rating;
+    private int idUser;
 
-    public Rating(long book_isbn, int romance_rating, int thriller_rating, int fantasy_rating, int fun_rating, int educational_rating, int original_rating) {
+    public Rating(long book_isbn, int romance_rating, int thriller_rating, int fantasy_rating, int fun_rating, int educational_rating, int original_rating,int idUser) {
         this.book_isbn = book_isbn;
         this.romance_rating = romance_rating;
         this.thriller_rating = thriller_rating;
@@ -17,6 +18,12 @@ public class Rating {
         this.fun_rating = fun_rating;
         this.educational_rating = educational_rating;
         this.originality_rating = original_rating;
+        this.idUser = idUser;
+    }
+
+
+    public int getIdUser() {
+        return idUser;
     }
 
     public long getBook_isbn() {

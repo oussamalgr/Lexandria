@@ -84,12 +84,20 @@
                   <Font name="Segoe UI" size="13.0" />
                </font>
                <VBox.margin>
-                  <Insets bottom="20.0" />
+                  <Insets />
+               </VBox.margin>
+            </Label>
+            <Label fx:id="currentPage" onMouseClicked="#updateCurrentPage" onMouseEntered="#HandleMouseEnterCurrentPage" onMouseExited="#HandleMouseExitCurrentPage" textFill="#e6e6e6">
+               <font>
+                  <Font name="Segoe UI Bold" size="13.0" />
+               </font>
+               <VBox.margin>
+                  <Insets />
                </VBox.margin>
             </Label>
             <Button maxWidth="150.0" minHeight="36.0" mnemonicParsing="false" onAction="#showUpdateStatusModal" style="-fx-background-color: #3673B6; -fx-background-radius: 8; -fx-cursor: hand;" text="Modifier le statut" textFill="WHITE">
                <VBox.margin>
-                  <Insets bottom="15.0" />
+                  <Insets bottom="15.0" top="15.0" />
                </VBox.margin>
                <font>
                   <Font name="Segoe UI Semibold" size="13.0" />
@@ -187,7 +195,7 @@
                                  </HBox.margin>
                               </Label>
                               <Region HBox.hgrow="ALWAYS" />
-                              <Button maxWidth="150.0" minHeight="36.0" mnemonicParsing="false" onAction="#rateBook" style="-fx-background-color: #FFA726; -fx-background-radius: 8; -fx-cursor: hand;" text="Noter le livre" textFill="WHITE">
+                              <Button fx:id="rateBTN" maxWidth="150.0" minHeight="36.0" mnemonicParsing="false" onAction="#rateBook" style="-fx-background-color: #FFA726; -fx-background-radius: 8; -fx-cursor: hand;" text="Noter le livre" textFill="WHITE">
                                  <font>
                                     <Font name="Segoe UI Semibold" size="13.0" />
                                  </font>
