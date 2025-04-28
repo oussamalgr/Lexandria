@@ -221,6 +221,7 @@ public class ScannerService {
             currentScanFuture.completeExceptionally(
                     new InterruptedException("Scan annulé par l'utilisateur")
             );
+            pcs.firePropertyChange(SCAN_ERROR, null, "Scan annulé par l'utilisateur");
         }
     }
 
