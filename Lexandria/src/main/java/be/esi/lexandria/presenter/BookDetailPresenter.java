@@ -312,7 +312,7 @@ public class BookDetailPresenter {
         coverImage.setStyle("-fx-cursor: hand;");
         loadImageAsync(coverImage, book.image());
         coverImage.setOnMouseClicked(e -> {
-            if (dataAccessFacade.findByID(book.isbn()).isPresent()) {
+            if (dataAccessFacade.findUserBookByID(book.isbn()).isPresent()) {
                 showModalToRedirectToOtherBookDetail(book);
 
             } else {

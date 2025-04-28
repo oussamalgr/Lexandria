@@ -1,14 +1,13 @@
 package be.esi.lexandria;
 
 import be.esi.lexandria.model.repository.DataAccessFacade;
-import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.presenter.BookDetailPresenter;
 import be.esi.lexandria.presenter.LoginPresenter;
-import be.esi.lexandria.view.BookDetailView;
 import be.esi.lexandria.view.LoginView;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
+<<<<<<< HEAD
 import java.time.LocalDate;
 
 
@@ -37,10 +36,27 @@ public class Main extends Application {
                 LocalDate.parse("2025-04-19")
         );
         BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,primaryStage,book);
+=======
+public class Main extends Application {
 
-    }
+        @Override
+        public void start(Stage primaryStage) {
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+                BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView, dataAccessFacade,
+                                primaryStage, book);
+>>>>>>> b1bb0924124273ad52fd135e651170a18c79d802
+
+                // Créer la façade d'accès aux données
+                DataAccessFacade dataAccessFacade = new DataAccessFacade();
+
+                // Créer la vue de connexion
+                LoginView loginView = new LoginView(primaryStage);
+
+                // Créer le presenter qui va charger le FXML et initialiser la vue
+                LoginPresenter loginPresenter = new LoginPresenter(loginView, dataAccessFacade, primaryStage);
+        }
+
+        public static void main(String[] args) {
+                launch(args);
+        }
 }

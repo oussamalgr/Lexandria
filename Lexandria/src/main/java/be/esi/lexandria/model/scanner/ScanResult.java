@@ -32,12 +32,35 @@ public class ScanResult {
     }
 
     // Getters et setters
-    public String getIsbn() { return isbn; }
-    public String getTitle() { return title; }
-    public String getAuthor() { return author; }
-    public int getYear() { return year; }
-    public String getCoverUrl() { return coverUrl; }
-    public int getPages() { return pages; }
-    public boolean isSuccess() { return success; }
-    public String getErrorMessage() { return errorMessage; }
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public int getYear() {
+        return year;
+    }
+
+    public String getCoverUrl() {
+        return coverUrl;
+    }
+
+    public int getPages() {
+        return pages;
+    }
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
 }
