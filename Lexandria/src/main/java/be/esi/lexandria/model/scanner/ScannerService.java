@@ -38,10 +38,6 @@ public class ScannerService {
     }
 
     /**
-     * Gère les abonnements aux événements PropertyChange
-     */
-
-    /**
      * Ajoute un écouteur pour tous les événements
      */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
