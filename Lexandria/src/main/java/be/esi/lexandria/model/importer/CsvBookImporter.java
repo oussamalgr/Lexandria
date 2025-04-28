@@ -72,17 +72,14 @@ public class CsvBookImporter {
      */
     public ImportStatus importBooks(File file, Consumer<ImportStatus> progressCallback) {
         resetCounters();
-        System.out.println("start importbooks");
 
         try {
             List<Book> books = parseCSV(file);
             totalBooks.set(books.size());
 
-            System.out.println("processbookslists");
             // Traiter les livres en parallèle
             processBooksList(books, progressCallback);
 
-            System.out.println("waitforcompletionandgetresult");
             // Attendre la fin de toutes les tâches
             return waitForCompletionAndGetResult();
 
