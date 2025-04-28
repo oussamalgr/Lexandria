@@ -6,6 +6,10 @@ import be.esi.lexandria.model.dto.Comment;
 import be.esi.lexandria.model.dto.UserBook;
 import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.ReadingStatus;
+import be.esi.lexandria.model.util.AmazonBookSearcher;
+import be.esi.lexandria.model.util.ClubBookSearcher;
+import be.esi.lexandria.model.util.FnacBookSearcher;
+import be.esi.lexandria.model.util.WebSearcher;
 import be.esi.lexandria.view.BookDetailView;
 import be.esi.lexandria.view.MainView;
 import be.esi.lexandria.view.RatingView;
@@ -86,6 +90,7 @@ public class BookDetailPresenter {
 
 
 
+    private WebSearcher webSearcher;
 
     private BookDetailView detailView;
 
@@ -607,7 +612,6 @@ public class BookDetailPresenter {
 
         });
 
-
         non.setOnAction(e -> {
             modalStage.close();
 
@@ -832,5 +836,33 @@ public class BookDetailPresenter {
         RatingPresenter ratingPresenter = new RatingPresenter(bookdetail.isbn(), dataAccessFacade,modalStage,ratingView);
 
     }
+
+
+    @FXML
+    private void redirectFnac(){
+        webSearcher = new FnacBookSearcher();
+        String bookIsbn = String.valueOf(bookdetail.isbn());
+        webSearcher.getBookResults(bookIsbn);
+
+    }
+
+    @FXML
+    private void redirectClub(){
+        webSearcher = new ClubBookSearcher();
+        String bookIsbn = String.valueOf(bookdetail.isbn());
+        webSearcher.getBookResults(bookIsbn);
+    }
+
+    @FXML
+    private void redirectAmazon(){
+        webSearcher = new AmazonBookSearcher();
+        String bookIsbn = String.valueOf(bookdetail.isbn());
+        webSearcher.getBookResults(bookIsbn);
+    }
+
+
+
+
+
 
 }

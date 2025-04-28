@@ -234,9 +234,11 @@ public class MainPresenter {
      */
     private void loadBooks() {
         // Charger les livres depuis la base de données
+
         List<Book> books = userBookRepository.findAll();
         userBooks.clear();
         userBooks.addAll(books);
+
     }
 
     /**

@@ -6,6 +6,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.effect.DropShadow?>
+<?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
@@ -101,7 +102,7 @@
                   </DropShadow>
                </effect>
             </Button>
-            <Button maxWidth="150.0" minHeight="36.0" mnemonicParsing="false" onAction="#showUpDeleteBookModal" style="-fx-background-color: #BF3636; -fx-background-radius: 8; -fx-cursor: hand;" text="Supprimer de ma&#10;bibliothèque" textAlignment="CENTER" textFill="WHITE">
+            <Button maxWidth="150.0" minHeight="45.0" mnemonicParsing="false" onAction="#showUpDeleteBookModal" prefHeight="45.0" prefWidth="150.0" style="-fx-background-color: #BF3636; -fx-background-radius: 8; -fx-cursor: hand;" text="Supprimer de ma&#10;bibliothèque" textAlignment="CENTER" textFill="WHITE">
                <font>
                   <Font name="Segoe UI Semibold" size="13.0" />
                </font>
@@ -112,7 +113,46 @@
                      </color>
                   </DropShadow>
                </effect>
+               <VBox.margin>
+                  <Insets />
+               </VBox.margin>
             </Button>
+            <Label text="Envie d'acheter le livre ?" textAlignment="CENTER" textFill="WHITE">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="10.0" />
+               </VBox.margin>
+            </Label>
+            <HBox alignment="CENTER" fillHeight="false" prefHeight="100.0" prefWidth="200.0" VBox.vgrow="NEVER">
+               <children>
+                  <ImageView fitHeight="50.0" fitWidth="50.0" onMouseClicked="#redirectAmazon" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                     <image>
+                        <Image url="@default_image/amazon.png" />
+                     </image>
+                     <HBox.margin>
+                        <Insets bottom="5.0" left="5.0" right="10.0" top="5.0" />
+                     </HBox.margin>
+                  </ImageView>
+                  <ImageView fitHeight="50.0" fitWidth="50.0" onMouseClicked="#redirectClub" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                     <image>
+                        <Image url="@default_image/club.png" />
+                     </image>
+                     <HBox.margin>
+                        <Insets bottom="5.0" left="10.0" right="10.0" top="5.0" />
+                     </HBox.margin>
+                  </ImageView>
+                  <ImageView fitHeight="50.0" fitWidth="50.0" onMouseClicked="#redirectFnac" pickOnBounds="true" preserveRatio="true" style="-fx-cursor: hand;">
+                     <image>
+                        <Image url="@default_image/fnac.png" />
+                     </image>
+                     <HBox.margin>
+                        <Insets left="10.0" />
+                     </HBox.margin>
+                  </ImageView>
+               </children>
+            </HBox>
          </children>
          <padding>
             <Insets bottom="30.0" left="15.0" right="15.0" />
