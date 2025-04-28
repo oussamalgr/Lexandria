@@ -873,7 +873,6 @@ public class BookDetailPresenter {
 
         TextField currentPageInput = new TextField();
 
-        configTextField(currentPageInput);
         Label errorLabel = new Label();
         errorLabel.setStyle("-fx-text-fill: white;");
 
@@ -912,10 +911,6 @@ public class BookDetailPresenter {
 
     }
 
-
-    private void configTextField(TextField currentPageInput) {
-
-    }
 
 
     @FXML
