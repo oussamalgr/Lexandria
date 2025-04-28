@@ -1,6 +1,5 @@
 package be.esi.lexandria.model.stats;
 
-import be.esi.lexandria.model.stats.ReadingStatisticsGenerator;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
@@ -17,10 +16,8 @@ public class StatisticsUtil {
     /**
      * Génère les statistiques de lecture pour un utilisateur et affiche une alerte
      * informant l'utilisateur du résultat.
-     *
-     * @param userId L'identifiant de l'utilisateur pour lequel générer les statistiques
      */
-    public static void generateStatistics(int userId) {
+    public static void generateStatistics() {
         try {
             String filePath = ReadingStatisticsGenerator.generateStatisticsForUser();
             showSuccessAlert(filePath);

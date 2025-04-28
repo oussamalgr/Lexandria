@@ -11,8 +11,8 @@ module be.esi.lexandria.lexandria {
     opens be.esi.lexandria to javafx.fxml;
     opens be.esi.lexandria.view to javafx.fxml;
     opens be.esi.lexandria.presenter to javafx.fxml;
-    opens be.esi.lexandria.model to javafx.fxml;
     opens be.esi.lexandria.model.importer to javafx.fxml;
 
     exports be.esi.lexandria;
+    opens be.esi.lexandria.model.repository to javafx.fxml;
 }

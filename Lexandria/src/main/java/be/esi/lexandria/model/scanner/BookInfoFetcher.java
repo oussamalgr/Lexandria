@@ -25,54 +25,61 @@ public class BookInfoFetcher {
      */
     public ScanResult fetchBookInfo(String isbn) {
         try {
-            // Construire l'URL de l'API
-            String apiUrl = "https://openlibrary.org/api/books?bibkeys=ISBN:" + isbn + "&jscmd=details&format=json";
-
-            // Récupérer les données JSON
+            String apiUrl = buildApiUrl(isbn);
             String jsonResponse = fetchJsonFromApi(apiUrl);
-
-            if (jsonResponse == null || jsonResponse.isEmpty()) {
+            if (isResponseEmpty(jsonResponse)) {
                 return new ScanResult("Échec de la récupération des informations du livre.");
             }
-
-            // Parser la réponse JSON
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode rootNode = mapper.readTree(jsonResponse);
-
-            // Obtenir le nœud ISBN
-            String isbnKey = "ISBN:" + isbn;
-            JsonNode bookNode = rootNode.get(isbnKey);
-
+            JsonNode rootNode = parseJsonResponse(jsonResponse);
+            JsonNode bookNode = getBookNode(rootNode, isbn);
             if (bookNode == null) {
                 return new ScanResult("Aucune information trouvée pour l'ISBN: " + isbn);
             }
-
-            // Obtenir le nœud details
             JsonNode detailsNode = bookNode.get("details");
-
             if (detailsNode == null) {
                 return new ScanResult("Détails du livre non disponibles.");
             }
-
-            // Extraire les informations du livre
-            String title = detailsNode.has("title") ? detailsNode.get("title").asText() : "Titre inconnu";
-            String coverUrl = bookNode.has("thumbnail_url") ?
-                    bookNode.get("thumbnail_url").asText().replace("-S.jpg", "-M.jpg") :
-                    "https://covers.openlibrary.org/b/id/12039210-M.jpg";
-            int pages = detailsNode.has("number_of_pages") ?
-                    detailsNode.get("number_of_pages").asInt() : 100;
-
-            // Extractions supplémentaires
-            int year = extractPublicationYear(detailsNode);
-            String author = extractAuthor(detailsNode);
-
-            // Créer et retourner le résultat
-            return new ScanResult(isbn, title, author, year, coverUrl, pages);
-
+            return buildScanResult(isbn, bookNode, detailsNode);
         } catch (Exception e) {
             return new ScanResult("Erreur lors de l'analyse des données du livre: " + e.getMessage());
         }
     }
+
+    private String buildApiUrl(String isbn) {
+        return "https://openlibrary.org/api/books?bibkeys=ISBN:" + isbn + "&jscmd=details&format=json";
+    }
+
+    private boolean isResponseEmpty(String jsonResponse) {
+        return jsonResponse == null || jsonResponse.isEmpty();
+    }
+
+    private JsonNode parseJsonResponse(String jsonResponse) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        return mapper.readTree(jsonResponse);
+    }
+
+    private JsonNode getBookNode(JsonNode rootNode, String isbn) {
+        String isbnKey = "ISBN:" + isbn;
+        return rootNode.get(isbnKey);
+    }
+
+    private ScanResult buildScanResult(String isbn, JsonNode bookNode, JsonNode detailsNode) {
+        String title = detailsNode.has("title") ? detailsNode.get("title").asText() : "Titre inconnu";
+        String coverUrl = extractCoverUrl(bookNode);
+        int pages = detailsNode.has("number_of_pages") ? detailsNode.get("number_of_pages").asInt() : 100;
+
+        int year = extractPublicationYear(detailsNode);
+        String author = extractAuthor(detailsNode);
+
+        return new ScanResult(isbn, title, author, year, coverUrl, pages);
+    }
+
+    private String extractCoverUrl(JsonNode bookNode) {
+        return bookNode.has("thumbnail_url") ?
+                bookNode.get("thumbnail_url").asText().replace("-S.jpg", "-M.jpg") :
+                "https://covers.openlibrary.org/b/id/12039210-M.jpg";
+    }
+
 
     /**
      * Récupère les données JSON à partir d'une URL d'API
@@ -81,37 +88,45 @@ public class BookInfoFetcher {
      * @return La réponse JSON sous forme de chaîne
      */
     private String fetchJsonFromApi(String apiUrl) {
-        StringBuilder response = new StringBuilder();
         try {
-            URL url = new URL(apiUrl);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-
+            HttpURLConnection connection = initializeConnection(apiUrl);
             int responseCode = connection.getResponseCode();
+
             if (responseCode == HttpURLConnection.HTTP_OK) {
-                BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(connection.getInputStream()));
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    response.append(line);
-                }
-                reader.close();
-                return response.toString();
+                return readResponse(connection);
             } else {
-                System.err.println("API request failed with response code: " + responseCode);
+                handleErrorResponse(responseCode);
                 return null;
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Erreur fetch json from api : " + e.getMessage());
             return null;
         }
     }
 
-    /**
-     * Extrait l'année de publication à partir des détails du livre
-     * @param detailsNode Le nœud JSON contenant les détails du livre
-     * @return L'année de publication
-     */
+    private HttpURLConnection initializeConnection(String apiUrl) throws IOException {
+        URL url = new URL(apiUrl);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        connection.setRequestMethod("GET");
+        return connection;
+    }
+
+    private String readResponse(HttpURLConnection connection) throws IOException {
+        StringBuilder response = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(connection.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+        }
+        return response.toString();
+    }
+
+    private void handleErrorResponse(int responseCode) {
+        System.err.println("API request failed with response code: " + responseCode);
+    }
+
     /**
      * Extrait l'année de publication à partir des détails du livre
      *
@@ -120,43 +135,45 @@ public class BookInfoFetcher {
      */
     private int extractPublicationYear(JsonNode detailsNode) {
         int year = 2000;  // Année par défaut
-
         if (detailsNode.has("publish_date")) {
             String publishDate = detailsNode.get("publish_date").asText();
-
-            // Essayer de trouver un motif d'année dans la chaîne
-            Pattern pattern = Pattern.compile("(\\d{4})");
-            Matcher matcher = pattern.matcher(publishDate);
-
-            if (matcher.find()) {
-                try {
-                    year = Integer.parseInt(matcher.group(1));
-                } catch (NumberFormatException e) {
-                    // Garder l'année par défaut
-                }
-            } else {
-                // Essayer d'extraire l'année du format comme "2004-09"
-                String[] parts = publishDate.split("[-\\s]");  // Diviser par tiret ou espace
-                if (parts.length > 0) {
-                    try {
-                        // Essayer d'analyser la première partie comme une année
-                        year = Integer.parseInt(parts[0]);
-                    } catch (NumberFormatException e) {
-                        // Si cela échoue et c'est un format comme "September 2004"
-                        if (parts.length > 1) {
-                            try {
-                                year = Integer.parseInt(parts[parts.length - 1]);
-                            } catch (NumberFormatException ex) {
-                                // Utiliser la valeur par défaut si toutes les analyses échouent
-                            }
-                        }
-                    }
-                }
-            }
+            year = extractYearFromString(publishDate, year);
         }
-
         return year;
     }
+
+    private int extractYearFromString(String publishDate, int defaultYear) {
+        int year;
+        Pattern pattern = Pattern.compile("(\\d{4})");
+        Matcher matcher = pattern.matcher(publishDate);
+        if (matcher.find()) {
+            year = parseYear(matcher.group(1), defaultYear);
+        } else {
+            year = tryExtractYearFromFormat(publishDate, defaultYear);
+        }
+        return year;
+    }
+
+    private int parseYear(String yearString, int defaultYear) {
+        try {
+            return Integer.parseInt(yearString);
+        } catch (NumberFormatException e) {
+            return defaultYear;  // En cas d'erreur, garder la valeur par défaut
+        }
+    }
+
+    private int tryExtractYearFromFormat(String publishDate, int defaultYear) {
+        int year = defaultYear;
+        String[] parts = publishDate.split("[-\\s]");
+        if (parts.length > 0) {
+            year = parseYear(parts[0], defaultYear);
+            if (year == defaultYear && parts.length > 1) {
+                year = parseYear(parts[parts.length - 1], defaultYear);
+            }
+        }
+        return year;
+    }
+
 
     /**
      * Extrait les informations d'auteur à partir des détails du livre

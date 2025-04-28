@@ -36,7 +36,7 @@ public class CsvImportView {
 
         // Initialiser l'état des composants UI
         progressBar.setProgress(0);
-        statusLabel.setText("Prêt à importer");
+        statusLabel.setText("Prêt à importer, le format doit être : isbn, title, date de publication, author...");
         importedLabel.setText("0");
         duplicateLabel.setText("0");
         errorLabel.setText("0");

@@ -47,9 +47,10 @@ public class BookDao {
                 LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
                 String date_added = result.getString("added_date");
+                date_added = date_added.substring(0, 10);
                 LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                Book book = new Book(isbn, title, author, description, cover, total_pages,
+                Book book = new Book(isbn, author, title, description, cover, total_pages,
                         publishers, publish_date, added_date);
                 return Optional.of(book);
             }
@@ -67,8 +68,8 @@ public class BookDao {
 
         String SQLQuery = """
                 INSERT INTO books
-                    (isbn,title,author,description,total_pages,cover_images,publishers,publish_date)
-                    VALUES(?,?,?,?,?,?,?,?)
+                    (isbn,title,author,description,total_pages,cover_images,publishers,publish_date, added_date)
+                    VALUES(?,?,?,?,?,?,?,?, ?)
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
             pstmt.setLong(1, book.isbn());
@@ -80,6 +81,8 @@ public class BookDao {
             pstmt.setString(7, book.publishers());
             String publish_date = formatter.format(book.publishDate());
             pstmt.setString(8, publish_date);
+            String date_added = book.getAddedDate().toString().substring(0, 10);
+            pstmt.setString(9, date_added);
             int rows_saved = pstmt.executeUpdate();
             return rows_saved > 0;
         } catch (SQLException ex) {
@@ -148,8 +151,9 @@ public class BookDao {
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
              ResultSet result = pstmt.executeQuery()) {
             while (result.next()) {
-                long isbn = result.getInt("isbn");
+                long isbn = result.getLong("isbn");
                 String title = result.getString("title");
+                System.out.println("BookDao findall isbn : " + isbn + " : titre : " + title);
                 String author = result.getString("author");
                 String description = result.getString("description");
                 int total_pages = result.getInt("total_pages");
@@ -196,7 +200,7 @@ public class BookDao {
                     String date_added = result.getString("added_date");
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -238,7 +242,7 @@ public class BookDao {
                     String date_added = result.getString("added_date");
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }

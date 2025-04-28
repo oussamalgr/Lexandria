@@ -7,8 +7,6 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -16,9 +14,6 @@ import java.time.format.DateTimeFormatter;
  * Classe qui génère des statistiques de lecture et les exporte au format CSV.
  */
 public class ReadingStatisticsGenerator {
-
-
-
     /**
      * Génère les statistiques de lecture et les exporte vers un fichier CSV sur le bureau.
      *

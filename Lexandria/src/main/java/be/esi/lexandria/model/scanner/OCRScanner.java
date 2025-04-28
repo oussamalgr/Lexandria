@@ -210,7 +210,8 @@ public class OCRScanner {
 
         // Définir le chemin des données
         String userDir = System.getProperty("user.dir");
-        String tessdataPath = userDir + "/src/main/resources/data";
+        String tessdataPath = userDir + "\\src\\main\\resources\\data\\";
+        System.setProperty("TESSDATA_PREFIX", tessdataPath);
         tesseract.setDatapath(tessdataPath);
 
         // Définir les langues

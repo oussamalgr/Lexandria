@@ -40,42 +40,103 @@ public class ScanProgressView {
      * Affiche l'indicateur de progression
      */
     public void showProgress() {
-        Platform.runLater(() -> {
-            try {
-                // Si nous avons déjà un indicateur, le supprimer d'abord
-                if (progressBox != null) {
-                    parentPane.getChildren().remove(progressBox);
-                }
+        Platform.runLater(this::createAndDisplayProgressBox);
+    }
 
-                // Créer un nouvel indicateur
-                progressBox = new HBox(10);
-                progressBox.setAlignment(Pos.CENTER);
-                progressBox.setPadding(new Insets(5, 10, 5, 10));
-                progressBox.setStyle("-fx-background-color: #336699; -fx-background-radius: 5;");
+    /**
+     * Crée et affiche la boîte de progression
+     */
+    private void createAndDisplayProgressBox() {
+        try {
+            removeExistingProgressBox();
+            createProgressBox();
+            addComponentsToProgressBox();
+            addProgressBoxToParent();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
-                ProgressIndicator indicator = new ProgressIndicator();
-                indicator.setPrefSize(20, 20);
-                indicator.setStyle("-fx-progress-color: white;");
+    /**
+     * Supprime une boîte de progression existante si présente
+     */
+    private void removeExistingProgressBox() {
+        if (progressBox != null) {
+            parentPane.getChildren().remove(progressBox);
+        }
+    }
 
-                statusLabel = new Label("Scan en cours...");
-                statusLabel.setStyle("-fx-text-fill: white;");
+    /**
+     * Crée une nouvelle boîte de progression
+     */
+    private void createProgressBox() {
+        progressBox = new HBox(10);
+        configureProgressBoxStyle();
+    }
 
-                Button cancelButton = new Button("×");
-                cancelButton.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-weight: bold;");
-                cancelButton.setOnAction(e -> {
-                    if (cancelAction != null) {
-                        cancelAction.run();
-                    }
-                });
+    /**
+     * Configure le style de la boîte de progression
+     */
+    private void configureProgressBoxStyle() {
+        progressBox.setAlignment(Pos.CENTER);
+        progressBox.setPadding(new Insets(5, 10, 5, 10));
+        progressBox.setStyle("-fx-background-color: #336699; -fx-background-radius: 5;");
+    }
 
-                progressBox.getChildren().addAll(indicator, statusLabel, cancelButton);
+    /**
+     * Ajoute les composants à la boîte de progression
+     */
+    private void addComponentsToProgressBox() {
+        ProgressIndicator indicator = createProgressIndicator();
+        statusLabel = createStatusLabel();
+        Button cancelButton = createCancelButton();
 
-                // Ajouter l'indicateur dans le parent
-                parentPane.getChildren().add(progressBox);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
+        progressBox.getChildren().addAll(indicator, statusLabel, cancelButton);
+    }
+
+    /**
+     * Crée un indicateur de progression
+     */
+    private ProgressIndicator createProgressIndicator() {
+        ProgressIndicator indicator = new ProgressIndicator();
+        indicator.setPrefSize(20, 20);
+        indicator.setStyle("-fx-progress-color: white;");
+        return indicator;
+    }
+
+    /**
+     * Crée une étiquette de statut
+     */
+    private Label createStatusLabel() {
+        Label label = new Label("Scan en cours...");
+        label.setStyle("-fx-text-fill: white;");
+        return label;
+    }
+
+    /**
+     * Crée un bouton d'annulation
+     */
+    private Button createCancelButton() {
+        Button cancelButton = new Button("×");
+        cancelButton.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-weight: bold;");
+        cancelButton.setOnAction(e -> executeCancelAction());
+        return cancelButton;
+    }
+
+    /**
+     * Exécute l'action d'annulation si elle existe
+     */
+    private void executeCancelAction() {
+        if (cancelAction != null) {
+            cancelAction.run();
+        }
+    }
+
+    /**
+     * Ajoute la boîte de progression au conteneur parent
+     */
+    private void addProgressBoxToParent() {
+        parentPane.getChildren().add(progressBox);
     }
 
     /**
@@ -83,22 +144,33 @@ public class ScanProgressView {
      * @param message Le nouveau message
      */
     public void updateStatus(String message) {
-        Platform.runLater(() -> {
-            if (statusLabel != null) {
-                statusLabel.setText(message);
-            }
-        });
+        Platform.runLater(() -> updateStatusLabelText(message));
+    }
+
+    /**
+     * Met à jour le texte de l'étiquette de statut
+     * @param message Le nouveau message
+     */
+    private void updateStatusLabelText(String message) {
+        if (statusLabel != null) {
+            statusLabel.setText(message);
+        }
     }
 
     /**
      * Cache l'indicateur de progression
      */
     public void hideProgress() {
-        Platform.runLater(() -> {
-            if (progressBox != null && parentPane.getChildren().contains(progressBox)) {
-                parentPane.getChildren().remove(progressBox);
-                progressBox = null;
-            }
-        });
+        Platform.runLater(this::removeProgressBox);
+    }
+
+    /**
+     * Supprime la boîte de progression du conteneur parent
+     */
+    private void removeProgressBox() {
+        if (progressBox != null && parentPane.getChildren().contains(progressBox)) {
+            parentPane.getChildren().remove(progressBox);
+            progressBox = null;
+        }
     }
 }

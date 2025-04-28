@@ -1,6 +1,6 @@
 package be.esi.lexandria.presenter;
 
-import be.esi.lexandria.model.DataAccessFacade;
+import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.dto.Rating;
 import be.esi.lexandria.view.RatingView;
 import javafx.fxml.FXML;
@@ -9,11 +9,9 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
-import javafx.scene.control.SpinnerValueFactory;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.concurrent.Executors;
 
 public class RatingPresenter {
 

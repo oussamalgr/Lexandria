@@ -11,7 +11,7 @@ public class RatingRepository {
     private final Map<Long, Rating> ratingCache;
     private final RatingDAO ratingDAO;
 
-    public RatingRepository() {
+    RatingRepository() {
         Connection connection = ConnectionManager.getConnection();
         this.ratingDAO = new RatingDAO(connection);
         this.ratingCache = new ConcurrentHashMap<>();
@@ -24,7 +24,7 @@ public class RatingRepository {
         loadCache();
     }
 
-    public boolean save(Rating rating) {
+    boolean save(Rating rating) {
         long isbn = ratingDAO.save(rating);
         boolean result = false;
         if (isbn != 0) {
@@ -38,7 +38,7 @@ public class RatingRepository {
         return result;
     }
 
-    public Optional<Rating> findById(long isbn) {
+    Optional<Rating> findById(long isbn) {
         return Optional.ofNullable(ratingCache.get(isbn))
                 .or(() -> ratingDAO.findById(isbn));
     }
@@ -47,7 +47,7 @@ public class RatingRepository {
         return new ArrayList<>(ratingCache.values());
     }
 
-    public boolean delete(long isbn) {
+    boolean delete(long isbn) {
         boolean result = ratingDAO.delete(isbn);
         if (result) {
             ratingCache.remove(isbn);

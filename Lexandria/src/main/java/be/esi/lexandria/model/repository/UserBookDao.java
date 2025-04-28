@@ -39,6 +39,7 @@ public class UserBookDao {
             int rows_inserted = pstmt.executeUpdate();
             return rows_inserted > 0;
         } catch (SQLException e) {
+            System.out.println("UserBooKDao : save : " + e.getMessage());
             return false;
         }
     }
@@ -198,7 +199,7 @@ public class UserBookDao {
                     String date_added = result.getString("added_date");
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -237,7 +238,7 @@ public class UserBookDao {
                     String date_added = result.getString("added_date").substring(0, 10);
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -277,7 +278,7 @@ public class UserBookDao {
                     ;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -317,7 +318,7 @@ public class UserBookDao {
                     ;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -357,7 +358,7 @@ public class UserBookDao {
                     ;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -397,7 +398,7 @@ public class UserBookDao {
                     ;
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
+                    Book book = new Book(isbn, author, title, description, cover, total_pages,
                             publishers, publish_date, added_date);
                     books.add(book);
                 }
@@ -710,12 +711,13 @@ public class UserBookDao {
                 long isbn = result.getLong("isbn");
                 int status_id = result.getInt("status_id");
                 int current_page = result.getInt("current_page");
-
+;
                 String date_start = result.getString("date_started");
-                LocalDate started_date = LocalDate.parse(date_start, formatter);
+                LocalDate started_date = date_start == null ? null : LocalDate.parse(date_start, formatter);
+                String date_end= result.getString("date_started");
+                LocalDate finished_date = date_end == null ? null : LocalDate.parse(date_end, formatter);
 
-                String date_end = result.getString("date_started");
-                LocalDate finished_date = LocalDate.parse(date_end, formatter);
+
                 boolean favorite = result.getBoolean("favorite");
                 int romance_rating = result.getInt("romance_rating");
                 int fantasy_rating = result.getInt("fantasy_rating");

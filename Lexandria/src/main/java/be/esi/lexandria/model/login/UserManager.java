@@ -12,7 +12,7 @@ public class UserManager {
     private UserRepository userRepository;
     private static boolean Authenticated = false;
     private static String USERNAME = null;
-    private static int ID;
+    private static int ID = -1;
     public UserManager() {
         this.userRepository = new UserRepository();
     }
@@ -47,6 +47,7 @@ public class UserManager {
     public void logout(){
         Authenticated = false;
         USERNAME  = null;
+        ID = -1;
     }
 
 

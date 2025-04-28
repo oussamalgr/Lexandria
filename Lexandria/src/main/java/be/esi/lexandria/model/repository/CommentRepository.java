@@ -11,7 +11,7 @@ public class CommentRepository {
     private final Map<Integer, Comment> commentCache;
     private final CommentDAO commentDAO;
 
-    public CommentRepository() {
+    CommentRepository() {
         Connection connection = ConnectionManager.getConnection();
         this.commentDAO = new CommentDAO(connection);
         this.commentCache = new ConcurrentHashMap<>();
@@ -24,7 +24,7 @@ public class CommentRepository {
         loadCache();
     }
 
-    public boolean save(Comment comment) {
+    boolean save(Comment comment) {
         int savedId = commentDAO.save(comment);
         if (savedId > 0) {
             Comment savedComment = new Comment(
@@ -40,16 +40,16 @@ public class CommentRepository {
         return false;
     }
 
-    public List<Comment> findAll() {
+    List<Comment> findAll() {
         return new ArrayList<>(commentCache.values());
     }
 
-    public Optional<Comment> findById(int id) {
+    Optional<Comment> findById(int id) {
         return Optional.ofNullable(commentCache.get(id))
                 .or(() -> commentDAO.findById(id));
     }
 
-    public boolean delete(int id) {
+    boolean delete(int id) {
         boolean result = commentDAO.delete(id);
         if (result) {
             commentCache.remove(id);

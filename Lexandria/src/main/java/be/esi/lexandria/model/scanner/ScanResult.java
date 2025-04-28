@@ -1,6 +1,5 @@
 package be.esi.lexandria.model.scanner;
 
-
 /**
  * Classe contenant le résultat d'un scan
  * Contient toutes les informations extraites d'un livre

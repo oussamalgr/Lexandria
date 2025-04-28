@@ -18,6 +18,7 @@ public class ScannerService {
     public static final String SCAN_STATUS = "scanStatus";
     public static final String SCAN_COMPLETED = "scanCompleted";
     public static final String SCAN_ERROR = "scanError";
+
     private final ISBNExtractor isbnExtractor;
     private final BookInfoFetcher bookInfoFetcher;
 
@@ -35,6 +36,10 @@ public class ScannerService {
         this.bookInfoFetcher = new BookInfoFetcher();
         this.pcs = new PropertyChangeSupport(this);
     }
+
+    /**
+     * Gère les abonnements aux événements PropertyChange
+     */
 
     /**
      * Ajoute un écouteur pour tous les événements
@@ -66,96 +71,167 @@ public class ScannerService {
 
     /**
      * Scanne une image et en extrait le texte
+     *
      * @param file Fichier image à scanner
      * @return Le texte extrait de l'image
      * @throws Exception Si l'OCR échoue
      */
     public String scanImage(File file) throws Exception {
-
         try {
-            // Ici, nous appellerions Tesseract via BetterAccuracyTwo
-            // Cette implémentation dépend de la classe existante dans votre code
-            OCRScanner scanner = new OCRScanner();
-            String result = scanner.scan(file);
-
-            if (result == null || result.trim().isEmpty()) {
-                throw new Exception("Aucun texte détecté dans l'image.");
-            }
-
-            return result;
+            return performOcrScan(file);
         } catch (Exception e) {
             throw new Exception("Échec de l'OCR: " + e.getMessage(), e);
         }
     }
 
     /**
+     * Exécute le scan OCR sur le fichier image
+     */
+    private String performOcrScan(File file) throws Exception {
+        OCRScanner scanner = new OCRScanner();
+        String result = scanner.scan(file);
+
+        if (result == null || result.trim().isEmpty()) {
+            throw new Exception("Aucun texte détecté dans l'image.");
+        }
+
+        return result;
+    }
+
+    /**
      * Lance le processus de scan d'une image de livre
      */
     public CompletableFuture<ScanResult> scan(File file) {
-        // Notifier le début du scan
-        pcs.firePropertyChange(SCAN_STARTED, null, file);
+        notifyScanStarted(file);
+        createExecutor();
 
-        // Créer l'ExecutorService
-        executor = createExecutorService();
-
-        // Scanner l'image et extraire l'ISBN dans un thread séparé
-        currentScanFuture = CompletableFuture.supplyAsync(() -> {
-                    try {
-                        updateStatus("Analyse de l'image...");
-                        String scanResult = this.scanImage(file);
-
-                        updateStatus("Extraction de l'ISBN...");
-                        String isbn = isbnExtractor.extractISBN(scanResult);
-                        System.out.println("ISBN extrait: " + isbn);
-
-                        if (isbn.isEmpty()) {
-                            throw new CompletionException(new Exception("Aucun ISBN valide détecté dans l'image."));
-                        }
-
-                        return isbn;
-                    } catch (Exception e) {
-                        throw new CompletionException(e);
-                    }
-                }, executor)
-                .thenApplyAsync(isbn -> {
-                    updateStatus("Recherche du livre...");
-                    return bookInfoFetcher.fetchBookInfo(isbn);
-                }, executor)
-                .whenComplete((result, throwable) -> {
-                    // Fermer l'ExecutorService
-                    if (executor != null) {
-                        executor.shutdown();
-                        executor = null;
-                    }
-
-                    if (throwable != null) {
-                        // Gérer l'erreur
-                        Throwable cause = throwable.getCause() != null ? throwable.getCause() : throwable;
-                        String errorMessage = cause.getMessage();
-
-                        // Notifier l'erreur
-                        pcs.firePropertyChange(SCAN_ERROR, null, errorMessage);
-                    } else {
-                        // En cas de succès
-                        updateStatus("Livre trouvé: " + result.getTitle());
-
-                        // Notifier le succès
-                        pcs.firePropertyChange(SCAN_COMPLETED, null, result);
-                    }
-                });
+        currentScanFuture = executeImageScanningAsync(file)
+                .thenApplyAsync(this::fetchBookInfoAsync, executor)
+                .whenComplete(this::handleScanCompletion);
 
         return currentScanFuture;
+    }
+
+    /**
+     * Notifie les écouteurs que le scan a commencé
+     */
+    private void notifyScanStarted(File file) {
+        pcs.firePropertyChange(SCAN_STARTED, null, file);
+    }
+
+    /**
+     * Crée l'ExecutorService (utilise WorkStealingPool)
+     */
+    private void createExecutor() {
+        executor = createWorkStealingExecutorService();
+    }
+
+    /**
+     * Analyse l'image de manière asynchrone et extrait l'ISBN
+     */
+    private CompletableFuture<String> executeImageScanningAsync(File file) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return extractIsbnFromImage(file);
+            } catch (Exception e) {
+                throw new CompletionException(e);
+            }
+        }, executor);
+    }
+
+    /**
+     * Extrait l'ISBN d'une image
+     */
+    private String extractIsbnFromImage(File file) throws Exception {
+        updateStatus("Analyse de l'image...");
+        String scanResult = scanImage(file);
+
+        updateStatus("Extraction de l'ISBN...");
+        String isbn = isbnExtractor.extractISBN(scanResult);
+        System.out.println("ISBN extrait: " + isbn);
+
+        if (isbn.isEmpty()) {
+            throw new CompletionException(new Exception("Aucun ISBN valide détecté dans l'image."));
+        }
+
+        return isbn;
+    }
+
+    /**
+     * Récupère les informations du livre à partir de l'ISBN
+     */
+    private ScanResult fetchBookInfoAsync(String isbn) {
+        updateStatus("Recherche du livre...");
+        return bookInfoFetcher.fetchBookInfo(isbn);
+    }
+
+    /**
+     * Gère la fin du scan (succès ou erreur)
+     */
+    private void handleScanCompletion(ScanResult result, Throwable throwable) {
+        shutdownExecutor();
+
+        if (throwable != null) {
+            handleScanError(throwable);
+        } else {
+            handleScanSuccess(result);
+        }
+    }
+
+    /**
+     * Arrête l'executor
+     */
+    private void shutdownExecutor() {
+        if (executor != null) {
+            executor.shutdown();
+            executor = null;
+        }
+    }
+
+    /**
+     * Gère l'erreur de scan
+     */
+    private void handleScanError(Throwable throwable) {
+        Throwable cause = throwable.getCause() != null ? throwable.getCause() : throwable;
+        String errorMessage = cause.getMessage();
+
+        // Notifier l'erreur
+        pcs.firePropertyChange(SCAN_ERROR, null, errorMessage);
+    }
+
+    /**
+     * Gère le succès du scan
+     */
+    private void handleScanSuccess(ScanResult result) {
+        updateStatus("Livre trouvé: " + result.getTitle());
+
+        // Notifier le succès
+        pcs.firePropertyChange(SCAN_COMPLETED, null, result);
     }
 
     /**
      * Annule le scan en cours s'il existe
      */
     public void cancelScan() {
-        if (currentScanFuture != null && !currentScanFuture.isDone()) {
-            currentScanFuture.completeExceptionally(new InterruptedException("Scan annulé par l'utilisateur"));
-        }
+        cancelCurrentScanIfRunning();
+        stopExecutor();
+    }
 
-        // Arrêter l'executor
+    /**
+     * Annule le scan en cours s'il est en cours d'exécution
+     */
+    private void cancelCurrentScanIfRunning() {
+        if (currentScanFuture != null && !currentScanFuture.isDone()) {
+            currentScanFuture.completeExceptionally(
+                    new InterruptedException("Scan annulé par l'utilisateur")
+            );
+        }
+    }
+
+    /**
+     * Arrête l'executor de manière forcée
+     */
+    private void stopExecutor() {
         if (executor != null) {
             executor.shutdownNow();
             executor = null;
@@ -170,16 +246,12 @@ public class ScannerService {
     }
 
     /**
-     * Crée un ExecutorService configuré pour le scan
+     * Crée un WorkStealingPool configuré pour le scan
+     * Remplace le FixedThreadPool par un WorkStealingPool plus efficace
      */
-    private ExecutorService createExecutorService() {
-        return Executors.newFixedThreadPool(
-                Math.min(4, Runtime.getRuntime().availableProcessors()),
-                r -> {
-                    Thread t = Executors.defaultThreadFactory().newThread(r);
-                    t.setDaemon(true);
-                    return t;
-                }
-        );
+    private ExecutorService createWorkStealingExecutorService() {
+        // Utilise workStealingPool au lieu de fixedThreadPool
+        // Le workStealingPool distribue dynamiquement les tâches pour maximiser l'utilisation des ressources
+        return Executors.newWorkStealingPool();
     }
 }
