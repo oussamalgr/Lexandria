@@ -21,9 +21,10 @@ public class RatingDAO {
 
     long save(Rating rating) {
         long result = 0;
-        String sql = "SELECT COUNT(*) FROM rating WHERE book_isbn = ?";
+        String sql = "SELECT COUNT(*) FROM rating WHERE book_isbn = ? and num_user = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setLong(1, rating.getBook_isbn());
+            stmt.setInt(2,rating.getIdUser());
             ResultSet rs = stmt.executeQuery();
             boolean found = rs.next() && rs.getInt(1)>0;
             if (found) {
@@ -48,9 +49,9 @@ public class RatingDAO {
         String sql = """
                 INSERT INTO\s
                     rating (book_isbn, romance_rating, thriller_rating, fantasy_rating, fun_rating,
-                    educational_rating, originality_rating)\s
+                    educational_rating, originality_rating,num_user)\s
                 VALUES\s
-                    (?, ?, ?, ?, ?, ?, ?)
+                    (?, ?, ?, ?, ?, ?, ?,?)
                 """;
         boolean inserted = false;
         try (PreparedStatement stmt = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
@@ -61,6 +62,7 @@ public class RatingDAO {
             stmt.setInt(5, rating.getFun_rating());
             stmt.setInt(6, rating.getEducational_rating());
             stmt.setInt(7, rating.getOriginal_rating());
+            stmt.setInt(8,rating.getIdUser());
             stmt.executeUpdate();
             inserted = true;
         } catch (SQLException e) {
@@ -77,6 +79,8 @@ public class RatingDAO {
                 SET
                     romance_rating = ?, thriller_rating = ?, fantasy_rating = ?, fun_rating = ?,
                     educational_rating = ?, originality_rating = ?
+                WHERE book_isbn = ? and num_user = ?
+            
                 """;
         int updatedRows = 0;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -86,6 +90,8 @@ public class RatingDAO {
             stmt.setInt(4, rating.getFun_rating());
             stmt.setInt(5, rating.getEducational_rating());
             stmt.setInt(6, rating.getOriginal_rating());
+            stmt.setLong(7,rating.getBook_isbn());
+            stmt.setInt(8,rating.getIdUser());
             updatedRows = stmt.executeUpdate();
 
         } catch (SQLException e) {
@@ -116,8 +122,8 @@ public class RatingDAO {
                     int fun = rs.getInt("fun_rating");
                     int educational = rs.getInt("educational_rating");
                     int originality = rs.getInt("originality_rating");
-
-                    rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality);
+                    int id_user = rs.getInt("num_user");
+                    rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality,id_user);
                     return Optional.of(rating);
                 }
             }
@@ -142,8 +148,8 @@ public class RatingDAO {
                 int fun = rs.getInt("fun_rating");
                 int educational = rs.getInt("educational_rating");
                 int originality = rs.getInt("originality_rating");
-
-                Rating rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality);
+                int id_user = rs.getInt("num_user");
+                Rating rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality,id_user);
                 ratings.add(rating);
             }
         } catch (SQLException e) {
@@ -168,6 +174,22 @@ public class RatingDAO {
         }
         return result;
     }
+
+    boolean findByISBNandID(long isbn,int id_user){
+        String SQLQuery = "SELECT * FROM rating WHERE isbn = ? and num_user= ?";
+        try(PreparedStatement stmt = connection.prepareStatement(SQLQuery)){
+            stmt.setLong(1,isbn);
+            stmt.setInt(2,id_user);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        }catch (SQLException e){
+            return false;
+        }
+
+
+    }
+
+
 
     List<Book> ratingRecommandations() {
         return new ArrayList<>();

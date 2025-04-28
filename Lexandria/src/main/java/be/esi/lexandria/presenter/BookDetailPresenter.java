@@ -74,7 +74,7 @@ public class BookDetailPresenter {
 
     @FXML
     private Label suggestions;
-    
+
 
     @FXML
     private Label statut;
@@ -88,6 +88,8 @@ public class BookDetailPresenter {
     @FXML
     private VBox commentView;
 
+    @FXML
+    private Label currentPage;
 
 
     private WebSearcher webSearcher;
@@ -108,7 +110,6 @@ public class BookDetailPresenter {
     private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
     private final int BOOKS_PER_PAGE = 6;
 
-    //todo : peut être recevoir le livre directement pour travailler dessus
     public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage, Book book) {
         this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
@@ -129,6 +130,7 @@ public class BookDetailPresenter {
             detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, commentView, commentField);
             detailView.show(scene);
             executor = Executors.newSingleThreadExecutor();
+            // créée 3 threads => utile pour charger les images
             imageLoadExecutor = Executors.newFixedThreadPool(3);
             loadDataAsync();
             detailStage.setOnCloseRequest(event -> cleanup());
@@ -144,9 +146,6 @@ public class BookDetailPresenter {
      * Initializes and populates the UI components with book details retrieved from the data access layer.
      */
     private void loadDataAsync() {
-
-
-
         CompletableFuture.runAsync(() -> {
             Book book = bookdetail;
             Platform.runLater(() -> {
@@ -161,23 +160,23 @@ public class BookDetailPresenter {
 
     private void updateBookDetails(Book book) {
         try {
-            title.setText(bookdetail.title());
-            secondTitle.setText("Titre : " + bookdetail.title());
-            summary.setText(book.summary() == null ?
+            title.setText(book.title());
+            secondTitle.setText("Titre : " + book.title());
+            summary.setText((book.summary() == null || book.summary().isEmpty()) ?
                     "Cet ouvrage n'a pas de résumé disponible pour le moment." :
                     book.summary());
-            author.setText(bookdetail.author() == null ?
+            author.setText(book.author() == null ?
                     "Auteur inconnu" :
-                    "Auteur : " + bookdetail.author());
-            publisher.setText(bookdetail.publishers() == null ?
+                    "Auteur : " + book.author());
+            publisher.setText((book.publishers() == null || book.publishers().isEmpty()) ?
                     "Maison d'édition : ?" :
-                    "Maison d'édition : " + bookdetail.publishers());
-            total_pages.setText(bookdetail.nbPages() == 0 ?
+                    "Maison d'édition : " + book.publishers());
+            total_pages.setText(book.nbPages() == 0 ?
                     "Nombre de pages : ?" :
                     "Nombre de pages : " + book.nbPages());
-            suggestions.setText("L'auteur de " + bookdetail.title() + " a aussi écrit");
-
-            String imageUrl = bookdetail.image() == null ? DEFAULT_COVER : bookdetail.image();
+            suggestions.setText("L'auteur de " + book.title() + " a aussi écrit");
+            currentPage.setText("Progression de lecture : " + dataAccessFacade.getCurrentPage(book.isbn()));
+            String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
             loadImageAsync(couverture, imageUrl);
         } catch (Exception e) {
             System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
@@ -604,7 +603,7 @@ public class BookDetailPresenter {
         oui.setOnAction(e -> {
             boolean isDeleted = dataAccessFacade.delete_book_from_user_library(bookdetail.isbn());
             //todo : Une fonction permettant de retourner à la page précédente (ou) menu principale
-            if(isDeleted){
+            if (isDeleted) {
                 modalStage.close();
                 backToMain();
 
@@ -632,9 +631,10 @@ public class BookDetailPresenter {
 
     @FXML
     private void backToMain() {
+        cleanup();
         Stage mainStage = new Stage();
         MainView mainView = new MainView(detailStage);
-        MainPresenter mainPresenter = new MainPresenter(mainView,dataAccessFacade);
+        MainPresenter mainPresenter = new MainPresenter(mainView, dataAccessFacade);
 
     }
 
@@ -826,20 +826,19 @@ public class BookDetailPresenter {
     }
 
     @FXML
-    private void rateBook(){
+    private void rateBook() {
         Stage modalStage = new Stage();
         modalStage.setTitle(" noter le livre ");
         modalStage.initOwner(detailStage);
         modalStage.initModality(WINDOW_MODAL);
-
         RatingView ratingView = new RatingView(modalStage);
-        RatingPresenter ratingPresenter = new RatingPresenter(bookdetail.isbn(), dataAccessFacade,modalStage,ratingView);
+        RatingPresenter ratingPresenter = new RatingPresenter(bookdetail.isbn(), dataAccessFacade, modalStage, ratingView);
 
     }
 
 
     @FXML
-    private void redirectFnac(){
+    private void redirectFnac() {
         webSearcher = new FnacBookSearcher();
         String bookIsbn = String.valueOf(bookdetail.isbn());
         webSearcher.getBookResults(bookIsbn);
@@ -847,22 +846,94 @@ public class BookDetailPresenter {
     }
 
     @FXML
-    private void redirectClub(){
+    private void redirectClub() {
         webSearcher = new ClubBookSearcher();
         String bookIsbn = String.valueOf(bookdetail.isbn());
         webSearcher.getBookResults(bookIsbn);
     }
 
     @FXML
-    private void redirectAmazon(){
+    private void redirectAmazon() {
         webSearcher = new AmazonBookSearcher();
         String bookIsbn = String.valueOf(bookdetail.isbn());
         webSearcher.getBookResults(bookIsbn);
     }
 
 
+    @FXML
+    private void updateCurrentPage() {
+        Stage modalStage = new Stage();
+        modalStage.setTitle("Page");
+        modalStage.initOwner(detailStage);
+        modalStage.initModality(WINDOW_MODAL);
+
+        Label header = new Label("Complétez votre progression de lecture :)");
+        header.setFont(Font.font("Segoe UI Bold", 16));
+        header.setTextFill(Color.web("white"));
+
+        TextField currentPageInput = new TextField();
+
+        configTextField(currentPageInput);
+        Label errorLabel = new Label();
+        errorLabel.setStyle("-fx-text-fill: white;");
+
+        Button validate = new Button("Valider");
+        VBox layout = new VBox(15);
+        validate.setStyle("-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;");
+
+        validate.setOnAction(e -> {
+
+            try {
+                int current_page = Integer.parseInt(currentPageInput.getText());
+                if (dataAccessFacade.updateCurrentPage(bookdetail.isbn(), current_page)) {
+                    currentPage.setText("Progression de lecture : " + current_page);
+                    loadDataAsync();
+                    //todo : Revoir la db => quand livre terminé impossible de changer le current_page
+                    modalStage.close();
+                } else {
+                    detailView.showAlert(Alert.AlertType.WARNING, "Attention", "Vous avez dépassé le nombre de page total !");
+
+                }
+            } catch (NumberFormatException ex) {
+                detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Caractères invalide : " + currentPageInput.getText());
+            }
 
 
+        });
 
+        stylingLayout(layout);
+        layout.getChildren().addAll(header, currentPageInput, validate);
+
+
+        Scene modalScene = new Scene(layout, 590, 200);
+        modalStage.setScene(modalScene);
+        modalStage.showAndWait();
+
+
+    }
+
+
+    private void configTextField(TextField currentPageInput) {
+
+    }
+
+
+    @FXML
+    private void HandleMouseEnterCurrentPage() {
+        currentPage.setStyle(
+                "-fx-text-fill: #4A90E2;" +
+                "-fx-underline: true;" +
+                "-fx-cursor: hand;" +
+                "-fx-font-weight: bold;"
+        );
+    }
+
+
+    @FXML
+    private void HandleMouseExitCurrentPage() {
+        currentPage.setStyle("-fx-text-fill: white;\n" +
+                             " -fx-underline: false;" +
+                             "-fx-font-weight: bold;");
+    }
 
 }

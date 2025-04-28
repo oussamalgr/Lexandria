@@ -12,6 +12,7 @@ import be.esi.lexandria.model.scanner.ScanProgressView;
 import be.esi.lexandria.model.scanner.ScanResult;
 import be.esi.lexandria.model.scanner.ScannerService;
 import be.esi.lexandria.model.stats.StatisticsUtil;
+import be.esi.lexandria.view.BookDetailView;
 import be.esi.lexandria.view.LoginView;
 import be.esi.lexandria.view.MainView;
 import be.esi.lexandria.view.ScannerView;
@@ -23,6 +24,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -105,6 +107,11 @@ public class MainPresenter {
     // État de pagination
     private int currentPage = 0;
     private final int BOOKS_PER_PAGE = 4;
+
+    //Image par défaut pour les images sans couverture
+    private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
+
+
 
     /**
      * Constructeur du presenter principal
@@ -244,6 +251,7 @@ public class MainPresenter {
         if (totalBooks == 0) {
             // Aucun livre à afficher
             Label noBookLabel = new Label("Aucun livre trouvé");
+            noBookLabel.setStyle("-fx-text-fill: #FFFFFF;");
             HBox emptyPane = new HBox(noBookLabel);
             emptyPane.setAlignment(Pos.CENTER);
             bookPanes.add(emptyPane);
@@ -268,7 +276,7 @@ public class MainPresenter {
         HBox bookPane = new HBox(15);
         bookPane.setPadding(new Insets(10));
         bookPane.setAlignment(Pos.CENTER_LEFT);
-        bookPane.setStyle("-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-background-color: #f5f5f5;");
+        bookPane.setStyle("-fx-border-color: #2E3A4A;-fx-border-radius: 5; -fx-background-color: #1E293A;");
 
         // Image de couverture
         ImageView coverView = new ImageView();
@@ -277,6 +285,8 @@ public class MainPresenter {
             coverView.setImage(coverImage);
         } catch (Exception e) {
             // Image par défaut si erreur
+            Image defaultPicture = new Image(DEFAULT_COVER,true);
+            coverView.setImage(defaultPicture);
         }
         coverView.setFitWidth(80);
         coverView.setFitHeight(120);
@@ -284,22 +294,25 @@ public class MainPresenter {
 
         // Informations du livre
         VBox infoBox = new VBox(5);
+
         infoBox.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(infoBox, Priority.ALWAYS);
 
         Label titleLabel = new Label(book.getTitle());
-        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14;");
+        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14; -fx-text-fill: #FFFFFF");
         titleLabel.setWrapText(true);
 
         Label authorLabel = new Label("par " + book.getAuthor());
-        authorLabel.setStyle("-fx-font-size: 12;");
+        authorLabel.setStyle("-fx-font-size: 12; -fx-text-fill: #FFFFFF");
 
         Label detailsLabel = new Label(book.getNbPages() + " pages • " +
                 (book.getPublishDate() != null ? book.getPublishDate().getYear() : "Date inconnue"));
-        detailsLabel.setStyle("-fx-font-size: 11; -fx-text-fill: #666666;");
+        detailsLabel.setStyle("-fx-font-size: 11; -fx-text-fill: #FFFFFF;");
 
         infoBox.getChildren().addAll(titleLabel, authorLabel, detailsLabel);
 
+        infoBox.setOnMousePressed(e -> openBookDetail(book));
+        infoBox.setCursor(Cursor.HAND);
         // Contrôles (status et favoris)
         VBox controlsBox = new VBox(10);
         controlsBox.setAlignment(Pos.TOP_RIGHT);
@@ -561,6 +574,7 @@ public class MainPresenter {
 
         if (recommendedBooks.isEmpty()) {
             Label noRecommendationsLabel = new Label("Aucune recommandation disponible.");
+            noRecommendationsLabel.setStyle("-fx-text-fill:#FFFFFF");
             HBox emptyPane = new HBox(noRecommendationsLabel);
             emptyPane.setAlignment(Pos.CENTER);
             recommendationPanes.add(emptyPane);
@@ -583,7 +597,7 @@ public class MainPresenter {
         HBox bookPane = new HBox(10);
         bookPane.setPadding(new Insets(8));
         bookPane.setAlignment(Pos.CENTER_LEFT);
-        bookPane.setStyle("-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-background-color: #f5f5f5;");
+        bookPane.setStyle("-fx-border-color: #2E3A4A;-fx-border-radius: 5; -fx-background-color: #1E293A;");
 
         // Image de couverture
         ImageView coverView = new ImageView();
@@ -847,4 +861,11 @@ public class MainPresenter {
                     "Erreur lors de la génération des statistiques: " + e.getMessage());
         }
     }
+
+    private void openBookDetail(Book book){
+        BookDetailView bookDetailView = new BookDetailView(view.getStage());
+        BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,view.getStage(),book);
+    }
+
+
 }

@@ -1,65 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="mainPane" prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane fx:id="mainPane" prefHeight="700.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
     <!-- Left Pane -->
     <left>
-        <VBox fx:id="leftPane" prefWidth="200.0" spacing="10.0" style="-fx-background-color: #f0f0f0;">
+        <VBox fx:id="leftPane" prefWidth="200.0" spacing="10.0" style="-fx-background-color: #1E2A3A;">
             <padding>
                 <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
             </padding>
 
-            <Label text="Filtres" style="-fx-font-weight: bold; -fx-font-size: 16;" />
-            <Button fx:id="allBooksButton" text="Tous les livres" maxWidth="Infinity" />
-            <Button fx:id="toReadButton" text="À lire" maxWidth="Infinity" />
-            <Button fx:id="inProgressButton" text="En cours" maxWidth="Infinity" />
-            <Button fx:id="finishedButton" text="Terminé" maxWidth="Infinity" />
-            <Button fx:id="abandonedButton" text="Abandonné" maxWidth="Infinity" />
-            <Button fx:id="favoriteButton" text="Favoris" maxWidth="Infinity" />
+            <Label style="-fx-font-weight: bold; -fx-font-size: 16;" text="Filtres" textFill="WHITE" />
+            <Button fx:id="allBooksButton" maxWidth="Infinity" style="-fx-background-color: #2D3748; -fx-background-radius: 6px; -fx-border-color: #4A5568; -fx-cursor: hand;" text="Tous les livres" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="toReadButton" maxWidth="Infinity" style="-fx-background-color: #2D3748; -fx-background-radius: 6px; -fx-border-color: #4A5568; -fx-cursor: hand;" text="À lire" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="inProgressButton" maxWidth="Infinity" style="-fx-background-color: #2D3748; -fx-background-radius: 6px; -fx-border-color: #4A5568; -fx-cursor: hand;" text="En cours" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="finishedButton" maxWidth="Infinity" style="-fx-background-color: #2D3748; -fx-background-radius: 6px; -fx-border-color: #4A5568; -fx-cursor: hand;" text="Terminé" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="abandonedButton" maxWidth="Infinity" style="-fx-background-color: #2D3748; -fx-background-radius: 6px; -fx-border-color: #4A5568; -fx-cursor: hand;" text="Abandonné" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="favoriteButton" maxWidth="Infinity" style="-fx-background-color: #2D3748; -fx-background-radius: 6px; -fx-border-color: #4A5568; -fx-cursor: hand;" text="Favoris" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
 
             <Region VBox.vgrow="ALWAYS" />
 
-            <Label text="Actions" style="-fx-font-weight: bold; -fx-font-size: 14;" />
-            <Button fx:id="scanButton" text="Scanner un livre" maxWidth="Infinity" />
-            <Button fx:id="importButton" text="Importer des livres" maxWidth="Infinity" />
-            <Button fx:id="statsButton" text="Générer statistiques" maxWidth="Infinity" />
-            <Button fx:id="logoutButton" text="Déconnexion" maxWidth="Infinity" />
+            <Label style="-fx-font-weight: bold; -fx-font-size: 14;" text="Actions" textFill="WHITE" />
+            <Button fx:id="scanButton" maxWidth="Infinity" style="-fx-cursor: hand; -fx-background-color: #6366F1;" text="Scanner un livre" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="importButton" maxWidth="Infinity" style="-fx-cursor: hand; -fx-background-color: #6366F1;" text="Importer des livres" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="statsButton" maxWidth="Infinity" style="-fx-cursor: hand; -fx-background-color: #6366F1;" text="Générer statistiques" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
+            <Button fx:id="logoutButton" maxWidth="Infinity" style="-fx-cursor: hand; -fx-background-color: #EF4444;" text="Déconnexion" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
         </VBox>
     </left>
 
     <!-- Top Pane -->
     <top>
-        <HBox fx:id="topPane" alignment="CENTER" spacing="10.0" style="-fx-background-color: #e0e0e0;">
+        <HBox fx:id="topPane" alignment="CENTER" spacing="10.0" style="-fx-background-color: #152238;">
             <padding>
                 <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
             </padding>
 
-            <Label text="Rechercher par:" />
+            <Label text="Rechercher par:" textFill="WHITE" />
             <ComboBox fx:id="filterComboBox" prefWidth="120.0" />
-            <TextField fx:id="searchField" promptText="Rechercher..." prefWidth="300.0" HBox.hgrow="ALWAYS" />
-            <Button fx:id="searchButton" text="Go" />
+            <TextField fx:id="searchField" prefWidth="300.0" promptText="Rechercher..." HBox.hgrow="ALWAYS" />
+            <Button fx:id="searchButton" style="-fx-background-color: #6366F1; -fx-cursor: hand;" text="Go" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
         </HBox>
     </top>
 
     <!-- Center Pane -->
     <center>
-        <BorderPane fx:id="centerPane">
+        <BorderPane fx:id="centerPane" style="-fx-background-color: #1E2A3A;">
             <top>
-                <Label text="Votre bibliothèque" style="-fx-font-weight: bold; -fx-font-size: 18;" alignment="CENTER" BorderPane.alignment="CENTER">
+                <Label alignment="CENTER" style="-fx-font-weight: bold; -fx-font-size: 18;" text="Votre bibliothèque" textFill="WHITE" BorderPane.alignment="CENTER">
                     <padding>
-                        <Insets top="10.0" bottom="10.0" />
+                        <Insets bottom="10.0" top="10.0" />
                     </padding>
                 </Label>
             </top>
 
             <center>
-                <ScrollPane fx:id="booksScrollPane" fitToWidth="true" fitToHeight="true">
-                    <VBox fx:id="booksListView" spacing="15.0" alignment="CENTER">
+                <ScrollPane fx:id="booksScrollPane" fitToHeight="true" fitToWidth="true">
+                    <VBox fx:id="booksListView" alignment="CENTER" spacing="15.0" style="-fx-background-color: #152238;">
                         <padding>
-                            <Insets top="10.0" right="10.0" bottom="10.0" left="10.0" />
+                            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                         </padding>
                     </VBox>
                 </ScrollPane>
@@ -68,12 +109,18 @@
             <bottom>
                 <HBox alignment="CENTER" spacing="20.0">
                     <padding>
-                        <Insets top="10.0" right="10.0" bottom="10.0" left="10.0" />
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                     </padding>
 
-                    <Button fx:id="previousButton" text="Précédent" />
-                    <Label fx:id="pageInfoLabel" text="Affichage 0-0 sur 0 livres" />
-                    <Button fx:id="nextButton" text="Suivant" />
+                    <Button fx:id="previousButton" style="-fx-background-color: #6366F1; -fx-cursor: hand;" text="Précédent" textFill="WHITE">
+                  <font>
+                     <Font name="System Bold" size="12.0" />
+                  </font></Button>
+                    <Label fx:id="pageInfoLabel" text="Affichage 0-0 sur 0 livres" textFill="WHITE" />
+                    <Button fx:id="nextButton" style="-fx-background-color: #6366F1; -fx-cursor: hand;" text="Suivant" textFill="WHITE">
+                  <font>
+                     <Font name="System Bold" size="12.0" />
+                  </font></Button>
                 </HBox>
             </bottom>
         </BorderPane>
@@ -81,18 +128,21 @@
 
     <!-- Right Pane -->
     <right>
-        <VBox fx:id="rightPane" prefWidth="300.0" spacing="10.0" style="-fx-background-color: #f0f0f0;">
+        <VBox fx:id="rightPane" prefWidth="300.0" spacing="10.0" style="-fx-background-color: #1E2A3A;">
             <padding>
                 <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
             </padding>
 
-            <Label text="Découvertes du jour" style="-fx-font-weight: bold; -fx-font-size: 16;" />
-            <Button fx:id="refreshButton" text="Rafraîchir" />
+            <Label style="-fx-font-weight: bold; -fx-font-size: 16;" text="Découvertes du jour" textFill="WHITE" />
+            <Button fx:id="refreshButton" style="-fx-background-color: #10B981; -fx-cursor: hand;" text="Rafraîchir" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="12.0" />
+            </font></Button>
 
-            <ScrollPane fx:id="recommendationsScrollPane" fitToWidth="true" VBox.vgrow="ALWAYS">
-                <VBox fx:id="recommendationsBox" spacing="15.0">
+                                    <ScrollPane fx:id="recommendationsScrollPane" fitToWidth="true" style="-fx-background-color: #1E2A3A; -fx-background: #1E2A3A;" VBox.vgrow="ALWAYS">
+                <VBox fx:id="recommendationsBox" spacing="15.0" style="-fx-background-color: #1E2A3A;">
                     <padding>
-                        <Insets top="10.0" right="10.0" bottom="10.0" left="10.0" />
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                     </padding>
                 </VBox>
             </ScrollPane>

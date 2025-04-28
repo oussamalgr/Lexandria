@@ -47,6 +47,12 @@ public class DataAccessFacade {
         return userBookRepository.findUserBookByID(isbn);
     }
 
+    public int getCurrentPage(long isbn) {
+        Optional<UserBook> optionalUserBook = userBookRepository.findUserBookByID(isbn);
+
+        return optionalUserBook.map(UserBook::getCurrent_page).orElse(0);
+    }
+
     public List<Book> findAllUserBooks() {
         return userBookRepository.findAll();
     }
@@ -173,5 +179,10 @@ public class DataAccessFacade {
 
     public boolean deleteRating(long isbn) {
         return ratingRepository.delete(isbn);
+    }
+
+
+    public Optional<Rating> findByISBNandID(long isbn){
+        return ratingRepository.findRatingByIsbnandID(isbn);
     }
 }

@@ -1,5 +1,6 @@
 package be.esi.lexandria.presenter;
 
+import be.esi.lexandria.model.login.UserManager;
 import be.esi.lexandria.model.repository.DataAccessFacade;
 import be.esi.lexandria.model.dto.Rating;
 import be.esi.lexandria.view.RatingView;
@@ -72,6 +73,8 @@ public class RatingPresenter {
     @FXML
     private void initialize() {
         error.setVisible(false);
+        dataAccessFacade.findByISBNandID(ISBN);
+
     }
 
 
@@ -84,7 +87,7 @@ public class RatingPresenter {
         int thriller_rating = ratingView.getThriller_rating();
         int fantasy_rating = ratingView.getFantasy_rating();
         int romance_rating = ratingView.getRomance_rating();
-        Rating rating = new Rating(ISBN,romance_rating,thriller_rating,fantasy_rating,fun_rating,educational_rating,originality_rating);
+        Rating rating = new Rating(ISBN,romance_rating,thriller_rating,fantasy_rating,fun_rating,educational_rating,originality_rating, UserManager.getUserId());
         if(dataAccessFacade.saveRate(rating)){
             ratingView.closeStage();
         }else{

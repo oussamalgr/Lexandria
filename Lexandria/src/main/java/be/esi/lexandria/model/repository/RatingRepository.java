@@ -2,10 +2,12 @@ package be.esi.lexandria.model.repository;
 
 import be.esi.lexandria.model.dto.Book;
 import be.esi.lexandria.model.dto.Rating;
+import be.esi.lexandria.model.login.UserManager;
 
 import java.sql.Connection;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class RatingRepository {
     private final Map<Long, Rating> ratingCache;
@@ -31,13 +33,13 @@ public class RatingRepository {
             ratingCache.put(
                     isbn, new Rating(isbn, rating.getRomance_rating(), rating.getThriller_rating(),
                             rating.getFantasy_rating(), rating.getFun_rating(), rating.getEducational_rating(),
-                            rating.getOriginal_rating()
+                            rating.getOriginal_rating(), UserManager.getUserId()
             ));
             result = true;
         }
         return result;
     }
-
+    //Modifier cette méthode pour qu'elle retourne ue list de rating puisque il peut y avoir plusieurs fois le même isbn dans la table
     Optional<Rating> findById(long isbn) {
         return Optional.ofNullable(ratingCache.get(isbn))
                 .or(() -> ratingDAO.findById(isbn));
@@ -60,6 +62,17 @@ public class RatingRepository {
                 rating -> ratingCache.put(rating.getBook_isbn(), rating)
         );
     }
+
+
+
+    Optional<Rating> findRatingByIsbnandID(long isbn){
+        return ratingCache.values().stream()
+                .filter(rating -> rating.getBook_isbn() == isbn && rating.getIdUser() == UserManager.getUserId())
+                .findFirst();
+    }
+
+
+
 
     private void close() {
         ConnectionManager.close();
