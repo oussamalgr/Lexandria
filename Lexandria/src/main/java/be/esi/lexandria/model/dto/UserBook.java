@@ -1,6 +1,7 @@
 package be.esi.lexandria.model.dto;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class UserBook {
     private long isbn;
@@ -146,5 +147,38 @@ public class UserBook {
 
     public void setOriginality_rating(int originality_rating) {
         this.originality_rating = originality_rating;
+    }
+
+    @Override
+    public String toString() {
+        return "UserBook{" +
+               "isbn=" + isbn +
+               ", status_id=" + status_id +
+               ", current_page=" + current_page +
+               ", date_started=" + date_started +
+               ", date_finished=" + date_finished +
+               ", favorite=" + favorite +
+               ", num_user=" + num_user +
+               ", romance_rating=" + romance_rating +
+               ", fantasy_rating=" + fantasy_rating +
+               ", thriller_rating=" + thriller_rating +
+               ", fun_rating=" + fun_rating +
+               ", educational_rating=" + educational_rating +
+               ", originality_rating=" + originality_rating +
+               '}';
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        UserBook userBook = (UserBook) o;
+        return isbn == userBook.isbn && status_id == userBook.status_id && current_page == userBook.current_page && favorite == userBook.favorite && num_user == userBook.num_user && romance_rating == userBook.romance_rating && fantasy_rating == userBook.fantasy_rating && thriller_rating == userBook.thriller_rating && fun_rating == userBook.fun_rating && educational_rating == userBook.educational_rating && originality_rating == userBook.originality_rating && Objects.equals(date_started, userBook.date_started) && Objects.equals(date_finished, userBook.date_finished);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(isbn, status_id, current_page, date_started, date_finished, favorite, num_user, romance_rating, fantasy_rating, thriller_rating, fun_rating, educational_rating, originality_rating);
     }
 }

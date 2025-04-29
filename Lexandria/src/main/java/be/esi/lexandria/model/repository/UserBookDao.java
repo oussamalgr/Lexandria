@@ -124,46 +124,6 @@ public class UserBookDao {
         return books;
     }
 
-    List<Book> findByTitle(String titleBook, String current_user) {
-        List<Book> books = new ArrayList<>();
-        String SQLQuery = """
-                SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
-                FROM books b
-                JOIN userbook u ON b.isbn = u.isbn
-                JOIN users s ON s.num_user = u.num_user
-                WHERE u.num_user = (select num_user from users  where pseudo = ?) AND b.title like ?
-                """;
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1, current_user);
-            pstmt.setString(2, "%" + titleBook + "%");
-            ResultSet result = pstmt.executeQuery();
-            {
-                while (result.next()) {
-                    long isbn = result.getLong("isbn");
-                    String title = result.getString("title");
-                    String author = result.getString("author");
-                    String description = result.getString("description");
-                    int total_pages = result.getInt("total_pages");
-                    String cover = result.getString("cover_images");
-                    String publishers = result.getString("publishers");
-
-                    String date_published = result.getString("publish_date");
-                    LocalDate publish_date = LocalDate.parse(date_published, formatter);
-
-                    String date_added = result.getString("added_date");
-                    LocalDate added_date = LocalDate.parse(date_added, formatter);
-
-                    Book book = new Book(isbn, author, title, description, cover, total_pages,
-                            publishers, publish_date, added_date);
-                    books.add(book);
-                }
-            }
-        } catch (SQLException E) {
-            return null;
-        }
-        return books;
-    }
 
     List<Book> findToReadBooks(String current_user) {
         List<Book> books = new ArrayList<>();
@@ -350,7 +310,7 @@ public class UserBookDao {
                     LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
                     String date_added = result.getString("added_date").substring(0, 10);
-                    ;
+
                     LocalDate added_date = LocalDate.parse(date_added, formatter);
 
                     Book book = new Book(isbn, author, title, description, cover, total_pages,
@@ -386,6 +346,9 @@ public class UserBookDao {
     }
 
     boolean updateFavorite(int isFavorite, long ISBN, String current_user) {
+        if(isFavorite > 1 || isFavorite < 0){
+            return false;
+        }
         String SQLQuery = """
                 UPDATE userbook
                 SET favorite = ?
@@ -532,50 +495,6 @@ public class UserBookDao {
         } catch (SQLException ex) {
             return false;
         }
-    }
-
-    List<UserBook> findAllLibrary(String current_user) {
-        List<UserBook> userbooks = new ArrayList<>();
-        String SQLQuery = """
-                SELECT *
-                FROM userbook
-                where num_user = (select num_user from users  where pseudo = ?)
-                """;
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1, current_user);
-            ResultSet result = pstmt.executeQuery();
-            {
-                while (result.next()) {
-                    long isbn = result.getLong("isbn");
-                    int status_id = result.getInt("status_id");
-                    int current_page = result.getInt("current_page");
-
-                    String date_start = result.getString("date_started");
-                    LocalDate started_date = date_start == null ? null : LocalDate.parse(date_start, formatter);
-
-                    String date_end = result.getString("date_started");
-                    LocalDate finished_date = date_end == null ? null : LocalDate.parse(date_end, formatter);
-
-                    boolean favorite = result.getBoolean("favorite");
-                    int romance_rating = result.getInt("romance_rating");
-                    int fantasy_rating = result.getInt("fantasy_rating");
-                    int thriller_rating = result.getInt("thriller_rating");
-                    int fun_rating = result.getInt("fun_rating");
-                    int educational_rating = result.getInt("educational_rating");
-                    int originality_rating = result.getInt("originality_rating");
-                    int num_user = result.getInt("num_user");
-
-                    UserBook userBook = new UserBook(isbn, status_id, current_page, started_date, finished_date
-                            , favorite, num_user, romance_rating, fantasy_rating, thriller_rating, fun_rating, educational_rating, originality_rating);
-
-                    userbooks.add(userBook);
-                }
-            }
-        } catch (SQLException E) {
-            return null;
-        }
-        return userbooks;
     }
 
     Optional<UserBook> findUserBookByID(long ISBN, String current_user) {

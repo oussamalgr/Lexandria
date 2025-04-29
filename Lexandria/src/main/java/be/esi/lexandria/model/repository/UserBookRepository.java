@@ -52,7 +52,7 @@ public class UserBookRepository {
         this.inProgressCache = new ConcurrentHashMap<>();
         this.abandonnedBookCache = new ConcurrentHashMap<>();
         this.favoriteCache = new ConcurrentHashMap<>();
-        this.current_user = "ousslgr";
+        this.current_user = "oussama";
 
         loadCache();
 
@@ -128,19 +128,16 @@ public class UserBookRepository {
         return new ArrayList<>(bookCache.values());
     }
 
+
     /*
 
 
-    public List<Book> findByTitle(String title) {
-        return userBookDao.findByTitle(title, num_user);
-    }
-     */
     List<Book> findByTitle(String title) {
         return bookCache.values().stream()
                 .filter(book -> book.getTitle().toLowerCase().contains(title.toLowerCase()))
                 .collect(Collectors.toList());
     }
-
+ */
 
     List<Book> findByAuthor(String author) {
         return bookCache.values().stream()

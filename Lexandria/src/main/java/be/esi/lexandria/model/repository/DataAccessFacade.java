@@ -57,13 +57,18 @@ public class DataAccessFacade {
         return userBookRepository.findAll();
     }
 
+
+
+    /*
+
     public List<Book> findUserBookByTitle(String title) {
         return userBookRepository.findByTitle(title);
     }
-
+ */
     public List<Book> findUserBookByAuhtor(String author) {
         return userBookRepository.findByAuthor(author);
     }
+
 
     public List<Book> findToReadBooks() {
         return userBookRepository.findToReadBooks();
