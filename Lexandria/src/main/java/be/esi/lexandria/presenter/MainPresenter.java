@@ -139,7 +139,7 @@ public class MainPresenter {
             loader.setController(this);
             Parent root = loader.load();
             // Configurer la scène
-            Scene scene = new Scene(root, 1200, 700);
+            Scene scene = new Scene(root, 1500, 800);
             // Passer les références des contrôles UI à la vue
             view.setUIControls(mainPane, leftPane, rightPane, centerPane, topPane,
                     allBooksButton, toReadButton, inProgressButton, finishedButton,

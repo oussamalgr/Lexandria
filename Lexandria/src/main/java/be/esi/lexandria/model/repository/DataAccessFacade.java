@@ -181,7 +181,15 @@ public class DataAccessFacade {
         return ratingRepository.delete(isbn);
     }
 
+    public LocalDate getStartedBookDate(long isbn){
+        Optional<UserBook> optionalUserBook = userBookRepository.findUserBookByID(isbn);
+        return optionalUserBook.map(UserBook::getDate_started).orElse(null);
+    }
 
+    public LocalDate getEndedBookDate(long isbn){
+        Optional<UserBook> optionalUserBook = userBookRepository.findUserBookByID(isbn);
+        return optionalUserBook.map(UserBook::getDate_finished).orElse(null);
+    }
     public Optional<Rating> findByISBNandID(long isbn){
         return ratingRepository.findRatingByIsbnandID(isbn);
     }

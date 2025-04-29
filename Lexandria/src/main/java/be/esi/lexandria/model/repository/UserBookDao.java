@@ -84,51 +84,6 @@ public class UserBookDao {
         }
     }
 
-      /*
-    List<Book> findByAuthor(String authorName, int num_user) {
-        List<Book> books = new ArrayList<>();
-        String SQLQuery = """
-                SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
-                FROM books b
-                JOIN userbook u ON b.isbn = u.isbn
-                WHERE b.author = ? AND u.num_user = ?
-                """;
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1, authorName);
-            pstmt.setInt(2, num_user);
-            ResultSet result = pstmt.executeQuery();
-
-            {
-                while (result.next()) {
-                    long isbn = result.getLong("isbn");
-                    String title = result.getString("title");
-                    String author = result.getString("author");
-                    String description = result.getString("description");
-                    int total_pages = result.getInt("total_pages");
-                    String cover = result.getString("cover_images");
-                    String publishers = result.getString("publishers");
-
-                    String date_published = result.getString("publish_date");
-                    LocalDate publish_date = LocalDate.parse(date_published, formatter);
-
-                    String date_added = result.getString("added_date");
-                    LocalDate added_date = LocalDate.parse(date_added, formatter);
-
-                    Book book = new Book(isbn, title, author, description, cover, total_pages,
-                            publishers, publish_date, added_date);
-                    books.add(book);
-                }
-
-            }
-
-        } catch (SQLException ex) {
-            return null;
-        }
-        return books;
-    }
-
-*/
 
     List<Book> findAll(String current_user) {
         List<Book> books = new ArrayList<>();
@@ -499,7 +454,6 @@ public class UserBookDao {
 
 
     boolean update_date_started(long ISBN, String current_user, LocalDate date_started) {
-
         String SQLQuery = """
                 UPDATE userbook
                 set date_started = ?
@@ -564,75 +518,6 @@ public class UserBookDao {
         }
     }
 
-/*
-    int get_current_page(long ISBN, int num_user) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return -1;
-        }
-
-        String SQLQuery = "SELECT current_page FROM userbook WHERE isbn = ? AND num_user = ?";
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setLong(1, ISBN);
-            pstmt.setInt(2, num_user);
-            ResultSet result = pstmt.executeQuery();
-            {
-                return result.getInt("current_page");
-            }
-
-        } catch (SQLException ex) {
-            return -1;
-
-        }
-    }
-
-
-
-
-    LocalDate get_date_started(long ISBN, int num_user) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return null;
-        }
-        String SQLQuery = "SELECT date_started from userbook WHERE isbn = ? AND num_user = ?";
-
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setLong(1, ISBN);
-            pstmt.setInt(2, num_user);
-            ResultSet result = pstmt.executeQuery();
-            {
-                String date_started = result.getString("date_started");
-
-                return date_started == null ? null : LocalDate.parse(date_started, formatter);
-            }
-        } catch (SQLException e) {
-            return null;
-        }
-
-    }
-
-    LocalDate get_date_finished(long ISBN, int num_user) {
-        if (findByID(ISBN, num_user).isEmpty()) {
-            return null;
-        }
-        String SQLQuery = "SELECT date_finished from userbook WHERE isbn = ? AND num_user = ?";
-
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setLong(1, ISBN);
-            pstmt.setInt(2, num_user);
-            ResultSet result = pstmt.executeQuery();
-            {
-                String date_finished = result.getString("date_finished");
-                return date_finished == null ? null :  LocalDate.parse(date_finished, formatter);
-
-            }
-        } catch (SQLException e) {
-            return null;
-        }
-
-    }
-*/
 
     boolean delete(long ISBN, String current_user) {
 
@@ -714,7 +599,7 @@ public class UserBookDao {
 ;
                 String date_start = result.getString("date_started");
                 LocalDate started_date = date_start == null ? null : LocalDate.parse(date_start, formatter);
-                String date_end= result.getString("date_started");
+                String date_end= result.getString("date_finished");
                 LocalDate finished_date = date_end == null ? null : LocalDate.parse(date_end, formatter);
 
 

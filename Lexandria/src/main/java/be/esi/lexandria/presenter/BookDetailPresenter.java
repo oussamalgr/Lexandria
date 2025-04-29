@@ -33,7 +33,6 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -41,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -77,6 +75,13 @@ public class BookDetailPresenter {
 
 
     @FXML
+    private Label startRead;
+
+    @FXML
+    private Label endRead;
+
+
+    @FXML
     private Label statut;
 
     @FXML
@@ -91,6 +96,9 @@ public class BookDetailPresenter {
     @FXML
     private Label currentPage;
 
+
+    @FXML
+    private Label settings;
 
     private WebSearcher webSearcher;
 
@@ -126,8 +134,10 @@ public class BookDetailPresenter {
 
             loader.setController(this);
             Parent root = loader.load();
-            Scene scene = new Scene(root, 1500, 700);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher, total_pages, suggestions, statut, commentView, commentField);
+            Scene scene = new Scene(root, 1500, 800);
+            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher,
+                    total_pages, suggestions, statut, commentView, commentField, currentPage,
+                    secondTitle, startRead, endRead, settings);
             detailView.show(scene);
             executor = Executors.newSingleThreadExecutor();
             // créée 3 threads => utile pour charger les images
@@ -160,22 +170,12 @@ public class BookDetailPresenter {
 
     private void updateBookDetails(Book book) {
         try {
-            title.setText(book.title());
-            secondTitle.setText("Titre : " + book.title());
-            summary.setText((book.summary() == null || book.summary().isEmpty()) ?
-                    "Cet ouvrage n'a pas de résumé disponible pour le moment." :
-                    book.summary());
-            author.setText(book.author() == null ?
-                    "Auteur inconnu" :
-                    "Auteur : " + book.author());
-            publisher.setText((book.publishers() == null || book.publishers().isEmpty()) ?
-                    "Maison d'édition : ?" :
-                    "Maison d'édition : " + book.publishers());
-            total_pages.setText(book.nbPages() == 0 ?
-                    "Nombre de pages : ?" :
-                    "Nombre de pages : " + book.nbPages());
-            suggestions.setText("L'auteur de " + book.title() + " a aussi écrit");
-            currentPage.setText("Progression de lecture : " + dataAccessFacade.getCurrentPage(book.isbn()));
+            int curr_page = dataAccessFacade.getCurrentPage(book.isbn());
+            LocalDate started_book_read = dataAccessFacade.getStartedBookDate(book.isbn());
+            LocalDate ended_book_read = dataAccessFacade.getEndedBookDate(book.isbn());
+            detailView.setBookInfo(book.title(), book.summary(), book.author(), book.publishers(), book.nbPages(),
+                    curr_page, started_book_read, ended_book_read);
+
             String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
             loadImageAsync(couverture, imageUrl);
         } catch (Exception e) {
@@ -278,17 +278,13 @@ public class BookDetailPresenter {
     }
 
     private void updateUIWithNewBooks(List<Book> shuffledBooks, List<VBox> newBookBoxes, VBox refreshButton) {
-
         authorBooks.clear();
         authorBooks.addAll(shuffledBooks);
-
         booksContainer.getChildren().clear();
-
         // Ajouter les boîtes de livres
         for (VBox box : newBookBoxes) {
             detailView.addBookToContainer(box);
         }
-
         // Ajouter le bouton si nécessaire
         if (refreshButton != null) {
             detailView.addBookToContainer(refreshButton);
@@ -358,20 +354,19 @@ public class BookDetailPresenter {
         header.setTextFill(Color.web("white"));
 
 
-        Button oui = new Button("Oui");
-        Button non = new Button("Non");
+        Button yes = new Button("Oui");
+        Button no = new Button("Non");
         VBox layout = new VBox(15);
         String buttonStyle = "-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;";
 
-        oui.setStyle(buttonStyle);
-        non.setStyle(buttonStyle);
+        yes.setStyle(buttonStyle);
+        no.setStyle(buttonStyle);
 
-        oui.setOnAction(e -> {
+        yes.setOnAction(e -> {
             boolean isSaved = dataAccessFacade.saveUserBook(new UserBook(book.isbn(), UserManager.getUserId()));
             Button ok = new Button("OK");
             ok.setStyle(buttonStyle);
             if (isSaved) {
-                layout.getChildren().clear();
                 Label success = new Label("Livre enregistré avec succès !");
                 success.setStyle("-fx-text-fill: white;");
                 layout.getChildren().addAll(success, ok);
@@ -382,7 +377,6 @@ public class BookDetailPresenter {
                 error.setStyle("-fx-text-fill: white;");
                 layout.getChildren().addAll(error, ok);
 
-
             }
             ok.setOnAction(event -> {
                 modalStage.close();
@@ -390,14 +384,13 @@ public class BookDetailPresenter {
             });
 
         });
-
-        non.setOnAction(e -> {
+        no.setOnAction(e -> {
             modalStage.close();
 
         });
 
         stylingLayout(layout);
-        layout.getChildren().addAll(header, oui, non);
+        layout.getChildren().addAll(header, yes, no);
 
 
         Scene modalScene = new Scene(layout, 590, 200);
@@ -417,32 +410,31 @@ public class BookDetailPresenter {
         header.setFont(Font.font("Segoe UI Bold", 16));
         header.setTextFill(Color.web("white"));
 
-
         Label errorLabel = new Label();
         errorLabel.setStyle("-fx-text-fill: white;");
 
-        Button oui = new Button("Oui");
-        Button non = new Button("Non");
+        Button yes = new Button("Oui");
+        Button no = new Button("Non");
         VBox layout = new VBox(15);
         String buttonStyle = "-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;";
 
-        oui.setStyle(buttonStyle);
-        non.setStyle(buttonStyle);
+        yes.setStyle(buttonStyle);
+        no.setStyle(buttonStyle);
 
-        oui.setOnAction(e -> {
+        yes.setOnAction(e -> {
             modalStage.close();
             openNewDetailView(book);
 
 
         });
 
-        non.setOnAction(e -> {
+        no.setOnAction(e -> {
             modalStage.close();
 
         });
 
         stylingLayout(layout);
-        layout.getChildren().addAll(header, oui, non);
+        layout.getChildren().addAll(header, yes, no);
 
 
         Scene modalScene = new Scene(layout, 590, 200);
@@ -518,25 +510,19 @@ public class BookDetailPresenter {
 
 
         Button confirmButton = new Button("Mettre à jour");
-        confirmButton.setStyle("-fx-background-color: #4A7AB8; -fx-text-fill: white;");
-        Label errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: white;");
+        confirmButton.setStyle("-fx-background-color: #4A7AB8; -fx-text-fill: white; -fx-cursor: hand;");
 
         confirmButton.setOnAction(e -> {
             ReadingStatus selectedStatus = statusComboBox.getValue();
 
             if (selectedStatus != null) {
                 boolean updated = dataAccessFacade.updateStatus(bookdetail.isbn(), selectedStatus);
-
                 if (updated) {
-                    errorLabel.setVisible(false);
                     detailView.updateStatutInfo(convertingEnum(selectedStatus));
                     updateBookDetails(bookdetail);
                     modalStage.close();
                 } else {
-                    errorLabel.setText("Erreur lors de la mise à jour du statut");
-                    errorLabel.setStyle("-fx-text-fill: white;");
-                    errorLabel.setVisible(true);
+                    detailView.showAlert(Alert.AlertType.WARNING,"Erreur","Erreir lors de la mise à jour du statut");
 
                     System.err.println("Échec de mise à jour du statut.");
                 }
@@ -546,7 +532,7 @@ public class BookDetailPresenter {
 
         VBox layout = new VBox(15);
         stylingLayout(layout);
-        layout.getChildren().addAll(errorLabel, header, statusComboBox, confirmButton);
+        layout.getChildren().addAll(header, statusComboBox, confirmButton);
 
 
         Scene modalScene = new Scene(layout, 320, 200);
@@ -593,31 +579,29 @@ public class BookDetailPresenter {
         HBox hbox = new HBox(15);
         hbox.setAlignment(Pos.CENTER);
 
-        Button oui = new Button("Oui");
-        Button non = new Button("Non");
+        Button yes = new Button("Oui");
+        Button no = new Button("Non");
 
         String buttonStyle = "-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;";
 
-        oui.setStyle(buttonStyle);
-        non.setStyle(buttonStyle);
+        yes.setStyle(buttonStyle);
+        no.setStyle(buttonStyle);
 
-        oui.setOnAction(e -> {
+        yes.setOnAction(e -> {
             boolean isDeleted = dataAccessFacade.delete_book_from_user_library(bookdetail.isbn());
             //todo : Une fonction permettant de retourner à la page précédente (ou) menu principale
             if (isDeleted) {
                 modalStage.close();
                 backToMain();
-
             }
-
         });
 
-        non.setOnAction(e -> {
+        no.setOnAction(e -> {
             modalStage.close();
 
         });
 
-        hbox.getChildren().addAll(non, oui);
+        hbox.getChildren().addAll(no, yes);
 
         VBox layout = new VBox(15);
         stylingLayout(layout);
@@ -696,11 +680,10 @@ public class BookDetailPresenter {
             loadComments();
 
         } else {
-            detailView.showAlert(Alert.AlertType.ERROR, "Commentaire non envoyé", "Erreur lors de l'envoie du commentaire");
+            detailView.showAlert(Alert.AlertType.ERROR, "Commentaire no envoyé", "Erreur lors de l'envoie du commentaire");
         }
 
     }
-
 
     private void loadComments() {
         List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(bookdetail.isbn());
@@ -719,15 +702,12 @@ public class BookDetailPresenter {
 
             return dateCompare;
         });
-
-
         for (Comment comment : allComments) {
             VBox commentBox = createCommentBox(comment);
             detailView.addCommentsToContainer(commentBox);
         }
 
     }
-
 
     private VBox createEmptyCommentState() {
         VBox messageBox = new VBox();
@@ -749,7 +729,6 @@ public class BookDetailPresenter {
 
         return messageBox;
     }
-
 
     /**
      * Crée un élément visuel pour un commentaire
@@ -862,47 +841,33 @@ public class BookDetailPresenter {
 
 
     @FXML
-    private void updateCurrentPage() {
+    private void handleMouseEnteredSettings() {
+        detailView.setSettingsStyle();
+
+    }
+
+    @FXML
+    private void openSettings() {
         Stage modalStage = new Stage();
-        modalStage.setTitle("Page");
+        modalStage.setTitle("Paramètres");
         modalStage.initOwner(detailStage);
         modalStage.initModality(WINDOW_MODAL);
 
-        Label header = new Label("Complétez votre progression de lecture :)");
+        Label header = new Label("Configuration de votre livre");
         header.setFont(Font.font("Segoe UI Bold", 16));
         header.setTextFill(Color.web("white"));
 
-        TextField currentPageInput = new TextField();
 
-        Label errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: white;");
-
+        HBox page = settingUpdateCurrentPage();
+        HBox startRead = settingDatePicker(true);
+        HBox endRead = settingDatePicker(false);
         Button validate = new Button("Valider");
         VBox layout = new VBox(15);
         validate.setStyle("-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;");
 
-        validate.setOnAction(e -> {
-
-            try {
-                int current_page = Integer.parseInt(currentPageInput.getText());
-                if (dataAccessFacade.updateCurrentPage(bookdetail.isbn(), current_page)) {
-                    loadBookStatus(bookdetail.isbn());
-                    updateBookDetails(bookdetail);
-                    //todo : Revoir la db => quand livre terminé impossible de changer le current_page
-                    modalStage.close();
-                } else {
-                    detailView.showAlert(Alert.AlertType.WARNING, "Attention", "Vous avez dépassé le nombre de page total !");
-
-                }
-            } catch (NumberFormatException ex) {
-                detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Caractères invalide : " + currentPageInput.getText());
-            }
-
-
-        });
 
         stylingLayout(layout);
-        layout.getChildren().addAll(header, currentPageInput, validate);
+        layout.getChildren().addAll(header, page, startRead, endRead);
 
 
         Scene modalScene = new Scene(layout, 590, 200);
@@ -913,23 +878,69 @@ public class BookDetailPresenter {
     }
 
 
+    private HBox settingUpdateCurrentPage() {
+        HBox currentPage = new HBox(10);
+        Label header = new Label("Progression de lecture : ");
+        header.setFont(Font.font("Segoe UI Bold", 16));
+        header.setTextFill(Color.web("white"));
+        TextField currentPageInput = new TextField();
+        Button validate = new Button("Changer");
+        validate.setOnAction(e -> {
+            try {
+                int current_page = Integer.parseInt(currentPageInput.getText());
+                if (dataAccessFacade.updateCurrentPage(bookdetail.isbn(), current_page)) {
+                    loadBookStatus(bookdetail.isbn());
+                    updateBookDetails(bookdetail);
+                } else {
+                    detailView.showAlert(Alert.AlertType.WARNING, "Attention", "Vous avez dépassé le nombre de pages total !");
+                }
+            } catch (NumberFormatException ex) {
+                detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Caractères invalide : " + currentPageInput.getText());
+            }
 
-    @FXML
-    private void HandleMouseEnterCurrentPage() {
-        currentPage.setStyle(
-                "-fx-text-fill: #4A90E2;" +
-                "-fx-underline: true;" +
-                "-fx-cursor: hand;" +
-                "-fx-font-weight: bold;"
-        );
+
+        });
+        currentPage.setAlignment(Pos.CENTER);
+        validate.setStyle("-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;");
+        currentPage.getChildren().addAll(header, currentPageInput, validate);
+        return currentPage;
+
+
     }
 
 
-    @FXML
-    private void HandleMouseExitCurrentPage() {
-        currentPage.setStyle("-fx-text-fill: white;\n" +
-                             " -fx-underline: false;" +
-                             "-fx-font-weight: bold;");
+    private HBox settingDatePicker(boolean isStart) {
+        HBox dateBox = new HBox(10);
+        dateBox.setAlignment(Pos.CENTER);
+
+        Label header = new Label(isStart ? "Début de lecture :" : "Fin de lecture : ");
+        header.setFont(Font.font("Segoe UI Bold", 16));
+        header.setTextFill(Color.web("white"));
+
+        DatePicker datePicker = new DatePicker();
+        datePicker.setEditable(false);
+        Button validate = new Button("Changer");
+        validate.setStyle("-fx-background-color: #3B5998; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 4;");
+
+        validate.setOnAction(e -> {
+            LocalDate date = datePicker.getValue();
+            if (date == null) {
+                detailView.showAlert(Alert.AlertType.WARNING, "Date incorrecte", "Merci de remplir le champ");
+            } else {
+                if (isStart) {
+                    dataAccessFacade.update_date_started(bookdetail.isbn(), date);
+                } else {
+                    boolean isUpdated = dataAccessFacade.update_date_finished(bookdetail.isbn(), date);
+                    if (!isUpdated) {
+                        detailView.showAlert(Alert.AlertType.WARNING, "Date incorrecte", "Merci de ne pas finir un livre avant de l'avoir commencé");
+                    }
+                }
+                updateBookDetails(bookdetail);
+            }
+        });
+
+        dateBox.getChildren().addAll(header, datePicker, validate);
+        return dateBox;
     }
 
 }

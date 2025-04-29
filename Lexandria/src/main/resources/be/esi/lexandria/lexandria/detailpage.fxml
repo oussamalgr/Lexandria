@@ -18,7 +18,7 @@
 
 <BorderPane prefHeight="950.0" prefWidth="1116.0" style="-fx-background-color: #1E2A3A;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1">
    <top>
-      <AnchorPane prefHeight="50.0" style="-fx-background-color: #152238;">
+      <AnchorPane prefHeight="50.0" style="-fx-background-color: #152238;" BorderPane.alignment="CENTER">
          <children>
             <Button layoutX="14.0" layoutY="10.0" mnemonicParsing="false" style="-fx-background-color: transparent; -fx-cursor: hand;">
                <graphic>
@@ -29,6 +29,11 @@
                   </Label>
                </graphic>
             </Button>
+            <Label fx:id="settings" alignment="CENTER_RIGHT" contentDisplay="RIGHT" layoutX="1077.0" layoutY="7.0" onMouseClicked="#openSettings" onMouseEntered="#handleMouseEnteredSettings" text="⚙" textFill="#eebebe" AnchorPane.rightAnchor="10.0">
+               <font>
+                  <Font name="System Bold" size="29.0" />
+               </font>
+            </Label>
          </children>
          <effect>
             <DropShadow height="8.0" radius="3.5" width="8.0">
@@ -87,9 +92,19 @@
                   <Insets />
                </VBox.margin>
             </Label>
-            <Label fx:id="currentPage" onMouseClicked="#updateCurrentPage" onMouseEntered="#HandleMouseEnterCurrentPage" onMouseExited="#HandleMouseExitCurrentPage" textFill="#e6e6e6">
+            <Label fx:id="startRead" textFill="#e6e6e6">
                <font>
-                  <Font name="Segoe UI Bold" size="13.0" />
+                  <Font name="Segoe UI" size="13.0" />
+               </font>
+            </Label>
+            <Label fx:id="endRead" textFill="#e6e6e6">
+               <font>
+                  <Font name="Segoe UI" size="13.0" />
+               </font>
+            </Label>
+            <Label fx:id="currentPage" textFill="#e6e6e6">
+               <font>
+                  <Font name="Segoe UI" size="13.0" />
                </font>
                <VBox.margin>
                   <Insets />

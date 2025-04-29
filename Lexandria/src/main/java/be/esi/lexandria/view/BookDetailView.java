@@ -1,7 +1,5 @@
 package be.esi.lexandria.view;
 
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -11,10 +9,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.time.LocalDate;
+
 public class BookDetailView {
 
     private final Stage stage;
-    private ImageView couverture;
+    private ImageView cover;
 
     private Label title;
 
@@ -37,6 +37,14 @@ public class BookDetailView {
 
     private TextArea commentField;
 
+    private Label secondTitle;
+
+    private Label currentPage;
+
+    private Label startRead;
+    private Label endRead;
+    private Label settings;
+
     public BookDetailView(Stage stage){
 
         this.stage = stage;
@@ -45,9 +53,12 @@ public class BookDetailView {
 
 
 
-    public void setUiControls(ImageView couverture,Label title,Label summary,Label author, HBox booksContainer, Label publisher, Label total_pages,Label suggestions,Label statut,VBox comments,TextArea commentField){
+    public void setUiControls(ImageView cover,Label title,Label summary,Label author,
+                              HBox booksContainer, Label publisher, Label total_pages,Label suggestions,
+                              Label statut,VBox comments,TextArea commentField,Label currentPage,Label secondTitle,
+                              Label startRead, Label endRead,Label settings){
         this.title = title;
-        this.couverture = couverture;
+        this.cover = cover;
         this.summary = summary;
         this.author = author;
         this.booksContainer = booksContainer;
@@ -57,8 +68,11 @@ public class BookDetailView {
         this.statut = statut;
         this.commentView = comments;
         this.commentField = commentField;
-
-
+        this.currentPage = currentPage;
+        this.secondTitle = secondTitle;
+        this.startRead = startRead;
+        this.endRead = endRead;
+        this.settings = settings;
 
     }
 
@@ -107,5 +121,35 @@ public class BookDetailView {
         alert.showAndWait();
     }
 
+
+    public void setBookInfo(String title, String summary, String author, String publishers, int nbPages, int currentPage,
+                            LocalDate started_book,LocalDate ended_book){
+        this.title.setText(title);
+        this.secondTitle.setText("Titre : " + title);
+        this.summary.setText((summary == null || summary.isEmpty()) ?
+                "Cet ouvrage n'a pas de résumé disponible pour le moment." :
+                summary);
+        this.author.setText(author == null ?
+                "Auteur inconnu" :
+                "Auteur : " + author);
+        this.publisher.setText((publishers == null || publishers.isEmpty()) ?
+                "Maison d'édition : ?" :
+                "Maison d'édition : " + publishers);
+        this.total_pages.setText(nbPages == 0 ?
+                "Nombre de pages : ?" :
+                "Nombre de pages : " + nbPages);
+        this.suggestions.setText("L'auteur de " + title + " a aussi écrit");
+        this.currentPage.setText("Progression de lecture : " +  currentPage);
+        this.startRead.setText(started_book== null ?
+                "Livre commencé : ?"  : "Livre commencé : "+ started_book);
+        this.endRead.setText(ended_book == null ?
+                "Livre terminé : ?"  : "Livre terminé  : "+ ended_book);
+
+    }
+
+  public void setSettingsStyle(){
+      settings.setStyle("-fx-cursor: hand;");
+
+  }
 
 }

@@ -21,7 +21,7 @@ public class Main extends Application {
 
                 // Créer la façade d'accès aux données
                 DataAccessFacade dataAccessFacade = new DataAccessFacade();
-                    /*
+
                 dataAccessFacade.login("jashan","jadoredevops");
 
                 Book book = new Book(
@@ -39,14 +39,16 @@ public class Main extends Application {
                 BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,primaryStage,book);
 
 
-   */
+/*
+
+
              // Créer la vue de connexion
                 LoginView loginView = new LoginView(primaryStage);
 
                 // Créer le presenter qui va charger le FXML et initialiser la vue
                 LoginPresenter loginPresenter = new LoginPresenter(loginView, dataAccessFacade, primaryStage);
 
-
+ */
         }
 
         public static void main(String[] args) {

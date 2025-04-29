@@ -73,8 +73,6 @@ public class RatingPresenter {
     @FXML
     private void initialize() {
         error.setVisible(false);
-        dataAccessFacade.findByISBNandID(ISBN);
-
     }
 
 
