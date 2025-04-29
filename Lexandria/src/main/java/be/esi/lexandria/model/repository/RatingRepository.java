@@ -39,10 +39,10 @@ public class RatingRepository {
         }
         return result;
     }
-    //Modifier cette méthode pour qu'elle retourne ue list de rating puisque il peut y avoir plusieurs fois le même isbn dans la table
-    Optional<Rating> findById(long isbn) {
-        return Optional.ofNullable(ratingCache.get(isbn))
-                .or(() -> ratingDAO.findById(isbn));
+    List<Rating> findById(long isbn) {
+        return ratingCache.values().stream()
+                .filter(rating -> rating.getBook_isbn() == isbn)
+                .collect(Collectors.toList());
     }
 
     List<Rating> findAll() {

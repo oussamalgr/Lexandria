@@ -173,7 +173,7 @@ public class DataAccessFacade {
         return ratingRepository.save(rating);
     }
 
-    public Optional<Rating> findRatingById(long isbn) {
+    public List<Rating> findRatingById(long isbn) {
         return ratingRepository.findById(isbn);
     }
 

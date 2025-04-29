@@ -101,39 +101,6 @@ public class RatingDAO {
         return updatedRows; // Retourne le nombre de lignes affectées
     }
 
-    Optional<Rating> findById(long paramIsbn) {
-        String sql = """
-                SELECT\s
-                    *\s
-                FROM\s
-                    rating
-                WHERE\s
-                    book_isbn = ?
-                """;
-        Rating rating = null;
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setLong(1, paramIsbn);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    long isbn = rs.getInt("book_isbn");
-                    int romance = rs.getInt("romance_rating");
-                    int thriller = rs.getInt("thriller_rating");
-                    int fantasy = rs.getInt("fantasy_rating");
-                    int fun = rs.getInt("fun_rating");
-                    int educational = rs.getInt("educational_rating");
-                    int originality = rs.getInt("originality_rating");
-                    int id_user = rs.getInt("num_user");
-                    rating = new Rating(isbn, romance, thriller, fantasy, fun, educational, originality,id_user);
-                    return Optional.of(rating);
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println("=".repeat(100));
-            System.out.println("FindId RatingDao : " + e.getMessage());
-            System.out.println("=".repeat(100));
-        }
-        return Optional.empty();
-    }
 
     List<Rating> findAll() {
         List<Rating> ratings = new ArrayList<>();
@@ -175,19 +142,7 @@ public class RatingDAO {
         return result;
     }
 
-    boolean findByISBNandID(long isbn,int id_user){
-        String SQLQuery = "SELECT * FROM rating WHERE isbn = ? and num_user= ?";
-        try(PreparedStatement stmt = connection.prepareStatement(SQLQuery)){
-            stmt.setLong(1,isbn);
-            stmt.setInt(2,id_user);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next();
-        }catch (SQLException e){
-            return false;
-        }
 
-
-    }
 
 
 

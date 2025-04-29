@@ -48,73 +48,31 @@ import static javafx.stage.Modality.WINDOW_MODAL;
 
 public class BookDetailPresenter {
 
-    @FXML
-    private ImageView couverture;
-
-    @FXML
-    private Label title;
-
-    @FXML
-    private Label summary;
-
-    @FXML
-    private Label author;
-
-
-    @FXML
-    private HBox booksContainer;
-
-    @FXML
-    private Label publisher;
-
-    @FXML
-    private Label total_pages;
-
-    @FXML
-    private Label suggestions;
-
-
-    @FXML
-    private Label startRead;
-
-    @FXML
-    private Label endRead;
-
-
-    @FXML
-    private Label statut;
-
-    @FXML
-    private TextArea commentField;
-
-    @FXML
-    private Label secondTitle;
-
-    @FXML
-    private VBox commentView;
-
-    @FXML
-    private Label currentPage;
-
-
-    @FXML
-    private Label settings;
+    @FXML private ImageView couverture;
+    @FXML private Label title;
+    @FXML private Label summary;
+    @FXML private Label author;
+    @FXML private HBox booksContainer;
+    @FXML private Label publisher;
+    @FXML private Label total_pages;
+    @FXML private Label suggestions;
+    @FXML private Label startRead;
+    @FXML private Label endRead;
+    @FXML private Label statut;
+    @FXML private TextArea commentField;
+    @FXML private Label secondTitle;
+    @FXML private VBox commentView;
+    @FXML private Label currentPage;
+    @FXML private Label settings;
 
     private WebSearcher webSearcher;
-
     private BookDetailView detailView;
-
-
     private List<Book> authorBooks;
     private Book bookdetail;
-
     private final DataAccessFacade dataAccessFacade;
     private ExecutorService imageLoadExecutor;
     private ExecutorService executor;
-
-
     private Stage detailStage;
-
     private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
     private final int BOOKS_PER_PAGE = 6;
 
@@ -124,10 +82,8 @@ public class BookDetailPresenter {
         this.detailStage = stage;
         this.bookdetail = book;
         loadFXML();
-
     }
-
-
+    
     private void loadFXML() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/detailpage.fxml"));
@@ -207,7 +163,6 @@ public class BookDetailPresenter {
         }
     }
 
-
     private String convertingEnum(ReadingStatus readingStatus) {
         switch (readingStatus) {
             case TO_READ:
@@ -222,7 +177,6 @@ public class BookDetailPresenter {
                 return "Non défini";
         }
     }
-
 
     private void initSuggestedBooks() {
 
@@ -309,7 +263,6 @@ public class BookDetailPresenter {
         coverImage.setOnMouseClicked(e -> {
             if (dataAccessFacade.findUserBookByID(book.isbn()).isPresent()) {
                 showModalToRedirectToOtherBookDetail(book);
-
             } else {
                 showModalToSaveBook(book);
             }
@@ -378,20 +331,12 @@ public class BookDetailPresenter {
                 layout.getChildren().addAll(error, ok);
 
             }
-            ok.setOnAction(event -> {
-                modalStage.close();
-
-            });
-
+            ok.setOnAction(event -> modalStage.close());
         });
-        no.setOnAction(e -> {
-            modalStage.close();
-
-        });
+        no.setOnAction(e -> modalStage.close());
 
         stylingLayout(layout);
         layout.getChildren().addAll(header, yes, no);
-
 
         Scene modalScene = new Scene(layout, 590, 200);
         modalStage.setScene(modalScene);
