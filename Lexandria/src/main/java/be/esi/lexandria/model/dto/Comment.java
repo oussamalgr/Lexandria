@@ -6,7 +6,7 @@ public class Comment {
     private int id;
     private String comment_text;
     private LocalDate comment_date;
-    private long  book_isbn;
+    private long book_isbn;
     private int num_user;
     private String pseudo;
 
@@ -18,7 +18,7 @@ public class Comment {
         this.num_user = num_user;
     }
 
-    public Comment(int id, String comment_text, LocalDate comment_date, long book_isbn, int num_user,String pseudo) {
+    public Comment(int id, String comment_text, LocalDate comment_date, long book_isbn, int num_user, String pseudo) {
         this.id = id;
         this.comment_text = comment_text;
         this.comment_date = comment_date;
@@ -30,10 +30,6 @@ public class Comment {
 
     public String getPseudo() {
         return pseudo;
-    }
-
-    public void setComment_text(String comment_text) {
-        this.comment_text = comment_text;
     }
 
     public int getId() {
@@ -60,12 +56,12 @@ public class Comment {
     @Override
     public String toString() {
         return "Comment{" +
-               "id=" + id +
-               ", comment_text='" + comment_text + '\'' +
-               ", comment_date=" + comment_date +
-               ", book_isbn=" + book_isbn +
-               ", num_user=" + num_user +
-               ", pseudo='" + pseudo + '\'' +
-               '}';
+                "id=" + id +
+                ", comment_text='" + comment_text + '\'' +
+                ", comment_date=" + comment_date +
+                ", book_isbn=" + book_isbn +
+                ", num_user=" + num_user +
+                ", pseudo='" + pseudo + '\'' +
+                '}';
     }
 }

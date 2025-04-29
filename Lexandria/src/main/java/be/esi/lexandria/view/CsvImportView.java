@@ -1,4 +1,4 @@
-package be.esi.lexandria.model.importer;
+package be.esi.lexandria.view;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;

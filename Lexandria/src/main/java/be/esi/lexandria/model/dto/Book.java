@@ -21,11 +21,6 @@ public record Book(long isbn, String author, String title, String summary,
     }
 
 
-    public String getSummary() {
-        return summary;
-    }
-
-
     public String getImage() {
         return image;
     }
@@ -33,11 +28,6 @@ public record Book(long isbn, String author, String title, String summary,
 
     public int getNbPages() {
         return nbPages;
-    }
-
-
-    public String getPublishers() {
-        return publishers;
     }
 
 

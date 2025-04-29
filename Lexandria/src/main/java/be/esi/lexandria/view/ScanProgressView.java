@@ -1,4 +1,4 @@
-package be.esi.lexandria.model.scanner;
+package be.esi.lexandria.view;
 
 import javafx.application.Platform;
 import javafx.geometry.Insets;

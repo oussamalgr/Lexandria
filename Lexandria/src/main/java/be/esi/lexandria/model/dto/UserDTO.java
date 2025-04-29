@@ -13,14 +13,10 @@ public class UserDTO {
         this.profile_picture = profile_picture;
     }
 
-    public UserDTO(String pseudo, String hashedPassword, String salt){
+    public UserDTO(String pseudo, String hashedPassword, String salt) {
         this.pseudo = pseudo;
         this.hashedPassword = hashedPassword;
         this.salt = salt;
-    }
-
-    public int getNumber() {
-        return number;
     }
 
 
@@ -34,10 +30,6 @@ public class UserDTO {
 
     public String getPseudo() {
         return pseudo;
-    }
-
-    public String getProfile_picture() {
-        return profile_picture;
     }
 
     @Override

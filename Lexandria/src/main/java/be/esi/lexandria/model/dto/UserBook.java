@@ -6,7 +6,7 @@ import java.util.Objects;
 public class UserBook {
     private long isbn;
     private int status_id;
-    private  int current_page;
+    private int current_page;
     private LocalDate date_started;
     private LocalDate date_finished;
     private boolean favorite;
@@ -51,16 +51,6 @@ public class UserBook {
         this.originality_rating = 0;
     }
 
-
-    public void setDate_started(LocalDate date_started) {
-        this.date_started = date_started;
-    }
-
-    public int getStatus_id() {
-        return status_id;
-    }
-
-
     public long getIsbn() {
         return isbn;
     }
@@ -73,99 +63,35 @@ public class UserBook {
         return num_user;
     }
 
-    public void setStatus_id(int status_id) {
-        this.status_id = status_id;
-    }
-
     public int getCurrent_page() {
         return current_page;
-    }
-
-    public void setCurrent_page(int current_page) {
-        this.current_page = current_page;
     }
 
     public LocalDate getDate_finished() {
         return date_finished;
     }
 
-    public void setDate_finished(LocalDate date_finished) {
-        this.date_finished = date_finished;
-    }
-
     public boolean isFavorite() {
         return favorite;
-    }
-
-    public void setFavorite(boolean favorite) {
-        this.favorite = favorite;
-    }
-
-    public int getRomance_rating() {
-        return romance_rating;
-    }
-
-    public void setRomance_rating(int romance_rating) {
-        this.romance_rating = romance_rating;
-    }
-
-    public int getFantasy_rating() {
-        return fantasy_rating;
-    }
-
-    public void setFantasy_rating(int fantasy_rating) {
-        this.fantasy_rating = fantasy_rating;
-    }
-
-    public int getThriller_rating() {
-        return thriller_rating;
-    }
-
-    public void setThriller_rating(int thriller_rating) {
-        this.thriller_rating = thriller_rating;
-    }
-
-    public int getFun_rating() {
-        return fun_rating;
-    }
-
-    public void setFun_rating(int fun_rating) {
-        this.fun_rating = fun_rating;
-    }
-
-    public int getEducational_rating() {
-        return educational_rating;
-    }
-
-    public void setEducational_rating(int educational_rating) {
-        this.educational_rating = educational_rating;
-    }
-
-    public int getOriginality_rating() {
-        return originality_rating;
-    }
-
-    public void setOriginality_rating(int originality_rating) {
-        this.originality_rating = originality_rating;
     }
 
     @Override
     public String toString() {
         return "UserBook{" +
-               "isbn=" + isbn +
-               ", status_id=" + status_id +
-               ", current_page=" + current_page +
-               ", date_started=" + date_started +
-               ", date_finished=" + date_finished +
-               ", favorite=" + favorite +
-               ", num_user=" + num_user +
-               ", romance_rating=" + romance_rating +
-               ", fantasy_rating=" + fantasy_rating +
-               ", thriller_rating=" + thriller_rating +
-               ", fun_rating=" + fun_rating +
-               ", educational_rating=" + educational_rating +
-               ", originality_rating=" + originality_rating +
-               '}';
+                "isbn=" + isbn +
+                ", status_id=" + status_id +
+                ", current_page=" + current_page +
+                ", date_started=" + date_started +
+                ", date_finished=" + date_finished +
+                ", favorite=" + favorite +
+                ", num_user=" + num_user +
+                ", romance_rating=" + romance_rating +
+                ", fantasy_rating=" + fantasy_rating +
+                ", thriller_rating=" + thriller_rating +
+                ", fun_rating=" + fun_rating +
+                ", educational_rating=" + educational_rating +
+                ", originality_rating=" + originality_rating +
+                '}';
     }
 
 

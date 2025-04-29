@@ -1,8 +1,9 @@
-package be.esi.lexandria.model.importer;
+package be.esi.lexandria.presenter;
 
-import be.esi.lexandria.model.repository.BookRepository;
+import be.esi.lexandria.model.importer.CsvBookImporter;
+import be.esi.lexandria.view.CsvImportView;
+import be.esi.lexandria.model.importer.ImportStatus;
 import be.esi.lexandria.model.repository.DataAccessFacade;
-import be.esi.lexandria.model.repository.UserBookRepository;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
