@@ -102,48 +102,6 @@ public class BookDao {
         }
     }
 
-    List<Book> findByAuthor(String authorName) {
-        List<Book> booksOfAuthor = new ArrayList<>();
-        String SQLQuery =
-                """
-                        SELECT *
-                        FROM books
-                        WHERE lower(author) LIKE lower(?)
-                        """;
-
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1, authorName);
-            ResultSet result = pstmt.executeQuery();
-            {
-                while (result.next()) {
-                    long isbn = result.getLong("isbn");
-                    String title = result.getString("title");
-                    String author = result.getString("author");
-                    String description = result.getString("description");
-                    int total_pages = result.getInt("total_pages");
-                    String cover = result.getString("cover_images");
-                    String publishers = result.getString("publishers");
-
-                    String date_published = result.getString("publish_date");
-                    LocalDate publish_date = LocalDate.parse(date_published, formatter);
-
-                    String date_added = result.getString("added_date");
-                    LocalDate added_date = LocalDate.parse(date_added, formatter);
-
-                    Book book = new Book(isbn, author, title, description, cover, total_pages,
-                            publishers, publish_date, added_date);
-                    booksOfAuthor.add(book);
-                }
-
-            }
-        } catch (SQLException ex) {
-            return null;
-
-        }
-        return booksOfAuthor;
-
-    }
 
     List<Book> findAll() {
         List<Book> allBooks = new ArrayList<>();
@@ -153,7 +111,6 @@ public class BookDao {
             while (result.next()) {
                 long isbn = result.getLong("isbn");
                 String title = result.getString("title");
-                System.out.println("BookDao findall isbn : " + isbn + " : titre : " + title);
                 String author = result.getString("author");
                 String description = result.getString("description");
                 int total_pages = result.getInt("total_pages");
@@ -177,85 +134,6 @@ public class BookDao {
         return allBooks;
     }
 
-    public List<Book> findByAuthorAndTitle(String authorName, String titleBook) {
-        List<Book> books = new ArrayList<>();
-        String SQLQuery = "SELECT * FROM books WHERE title like ? and author like ?";
-        try{
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1,"%"+ titleBook + "%");
-            pstmt.setString(2,"%" + authorName+"%");
-            ResultSet result = pstmt.executeQuery();
-            {
-                while(result.next()){
-                    long isbn = result.getInt("isbn");
-                    String title = result.getString("title");
-                    String author = result.getString("author");
-                    String description = result.getString("description");
-                    int total_pages = result.getInt("total_pages");
-                    String cover = result.getString("cover_images");
-                    String publishers = result.getString("publishers");
-                    String date_published = result.getString("publish_date");
-                    LocalDate publish_date = LocalDate.parse(date_published, formatter);
 
-                    String date_added = result.getString("added_date");
-                    LocalDate added_date = LocalDate.parse(date_added, formatter);
-
-                    Book book = new Book(isbn, author, title, description, cover, total_pages,
-                            publishers, publish_date, added_date);
-                    books.add(book);
-                }
-
-            }
-
-        }catch (SQLException ex){
-            return null;
-        }
-        return books;
-    }
-
-    List<Book> findByTitle(String titleBook){
-        List<Book> books = new ArrayList<>();
-        String SQLQuery =
-                """
-                        SELECT * 
-                        FROM books
-                        WHERE title LIKE ?      
-                                """;
-
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1, titleBook);
-            ResultSet result = pstmt.executeQuery();
-            {
-                while (result.next()) {
-                    long isbn = result.getLong("isbn");
-                    String title = result.getString("title");
-                    String author = result.getString("author");
-                    String description = result.getString("description");
-                    int total_pages = result.getInt("total_pages");
-                    String cover = result.getString("cover_images");
-                    String publishers = result.getString("publishers");
-
-                    String date_published = result.getString("publish_date");
-                    LocalDate publish_date = LocalDate.parse(date_published, formatter);
-
-                    String date_added = result.getString("added_date");
-                    LocalDate added_date = LocalDate.parse(date_added, formatter);
-
-                    Book book = new Book(isbn, author, title, description, cover, total_pages,
-                            publishers, publish_date, added_date);
-                    books.add(book);
-                }
-
-            }
-        } catch (SQLException ex) {
-            return null;
-
-        }
-        return books;
-
-
-
-    }
 
 }

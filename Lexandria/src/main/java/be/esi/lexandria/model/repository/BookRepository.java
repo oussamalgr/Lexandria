@@ -5,6 +5,7 @@ import be.esi.lexandria.model.dto.Book;
 import java.sql.Connection;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class BookRepository {
 
@@ -41,11 +42,18 @@ public class BookRepository {
     }
 
     List<Book> findByAuthor(String author) {
-        return bookDao.findByAuthor(author);
+        return bookCache.values().stream()
+                .filter(book -> book.getAuthor().toLowerCase().contains(author.toLowerCase()))
+                .collect(Collectors.toList());
+
+
     }
 
     List<Book> findByTitle(String title) {
-        return bookDao.findByTitle(title);
+        return bookCache.values().stream()
+                .filter(book -> book.getTitle().toLowerCase().contains(title.toLowerCase()))
+                .collect(Collectors.toList());
+
     }
 
     Optional<Book> findByID(long ISBN) {
@@ -61,7 +69,10 @@ public class BookRepository {
     }
 
     List<Book> findByAuthorAndTitle(String author, String title) {
-        return bookDao.findByAuthorAndTitle(author, title);
+        return bookCache.values().stream()
+                .filter(book -> book.getTitle().toLowerCase().contains(title.toLowerCase())
+                                && book.getAuthor().toLowerCase().contains(author.toLowerCase()))
+                .collect(Collectors.toList());
     }
 
     public void close() {
