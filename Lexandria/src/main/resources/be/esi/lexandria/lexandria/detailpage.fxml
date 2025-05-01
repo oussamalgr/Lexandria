@@ -47,7 +47,7 @@
    <left>
       <VBox alignment="TOP_CENTER" prefHeight="600.0" prefWidth="300.0" spacing="12.0" style="-fx-background-color: #1A2536; -fx-border-color: #111B29; -fx-border-width: 0 1 0 0;">
          <children>
-            <ImageView fx:id="couverture" fitHeight="160.0" fitWidth="130.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fx:id="cover" fitHeight="160.0" fitWidth="130.0" pickOnBounds="true" preserveRatio="true">
                <VBox.margin>
                   <Insets bottom="15.0" top="25.0" />
                </VBox.margin>

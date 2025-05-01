@@ -1,6 +1,7 @@
 package be.esi.lexandria.model.repository;
 
 import be.esi.lexandria.model.dto.Book;
+import be.esi.lexandria.model.dto.Rating;
 import be.esi.lexandria.model.dto.UserBook;
 import org.junit.jupiter.api.*;
 
@@ -234,13 +235,16 @@ class UserBookDaoTest {
     @Test
     void testUpdateRatingSuccess(){
         System.out.println("testUpdateRatingSuccess");
-        boolean result = userBookInstance.updateRating(book.isbn(), USERNAME,5,5,5,5,5,5);
+        Rating rating = new Rating(book.isbn(),5,5,5,5,5,5,CURRENT_USER);
+        boolean result = userBookInstance.updateRating(rating);
         assertTrue(result);
     }
     @Test
     void testUpdateRatingFailed(){
         System.out.println("testUpdateRatingFailed");
-        boolean result =userBookInstance.updateRating(111111,USERNAME,2,2,2,2,2,2);
+        Rating rating = new Rating(111111L,5,5,5,5,5,5,CURRENT_USER);
+
+        boolean result =userBookInstance.updateRating(rating);
         //l'isbn 111111 n'est pas possédé par USERNAME
         assertFalse(result);
     }

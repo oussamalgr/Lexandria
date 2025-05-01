@@ -48,7 +48,7 @@ import static javafx.stage.Modality.WINDOW_MODAL;
 
 public class BookDetailPresenter {
 
-    @FXML private ImageView couverture;
+    @FXML private ImageView cover;
     @FXML private Label title;
     @FXML private Label summary;
     @FXML private Label author;
@@ -91,7 +91,7 @@ public class BookDetailPresenter {
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 800);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher,
+            detailView.setUiControls(cover, title, summary, author, booksContainer, publisher,
                     total_pages, suggestions, statut, commentView, commentField, currentPage,
                     secondTitle, startRead, endRead, settings);
             detailView.show(scene);
@@ -132,8 +132,10 @@ public class BookDetailPresenter {
             detailView.setBookInfo(book.title(), book.summary(), book.author(), book.publishers(), book.nbPages(),
                     curr_page, started_book_read, ended_book_read);
 
-            String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
-            loadImageAsync(couverture, imageUrl);
+            String imageUrl = (book.image() == null || book.image().isEmpty()) ? DEFAULT_COVER : book.image();
+            System.out.println("Cover : "+cover);
+            System.out.println("imageUrl" + imageUrl);
+            loadImageAsync(cover, imageUrl);
         } catch (Exception e) {
             System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
         }

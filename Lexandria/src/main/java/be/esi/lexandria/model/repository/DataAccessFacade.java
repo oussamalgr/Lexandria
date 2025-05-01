@@ -110,8 +110,8 @@ public class DataAccessFacade {
         return userBookRepository.updateCurrentPage(isbn, currentPage);
     }
 
-    public boolean updateRating(long isbn, int romance, int fun, int fantasy, int thriller, int educational, int originality) {
-        return userBookRepository.updateRating(isbn, romance, fun, fantasy, thriller, educational, originality);
+    public boolean updateRating(Rating rating) {
+        return userBookRepository.updateRating(rating);
     }
     
     public boolean update_date_started(long isbn, LocalDate date_started) {
