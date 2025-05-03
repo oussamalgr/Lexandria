@@ -1,6 +1,7 @@
 package be.esi.lexandria.model.dto;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class Comment {
     private int id;
@@ -67,5 +68,18 @@ public class Comment {
                ", num_user=" + num_user +
                ", pseudo='" + pseudo + '\'' +
                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Comment comment = (Comment) o;
+        return id == comment.id && book_isbn == comment.book_isbn && num_user == comment.num_user && Objects.equals(comment_text, comment.comment_text) && Objects.equals(comment_date, comment.comment_date) && Objects.equals(pseudo, comment.pseudo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, comment_text, comment_date, book_isbn, num_user, pseudo);
     }
 }

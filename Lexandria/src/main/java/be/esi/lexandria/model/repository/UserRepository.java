@@ -31,10 +31,14 @@ public class UserRepository {
         userDao.findAll().forEach(user -> userCache.put(user.getPseudo(),user));
     }
 
+    /*
+
+
+
     public Optional<UserDTO> findByPseudo(String pseudo){
         return Optional.ofNullable(userCache.get(pseudo)).or(() -> userDao.findCredentialsByPseudo(pseudo));
     }
-
+ */
     public List<UserDTO> findAll(){
         return new ArrayList<>(userCache.values());
     }
@@ -55,7 +59,7 @@ public class UserRepository {
 
     }
 
-    public void close(){
+    private void close(){
         ConnectionManager.close();
     }
 

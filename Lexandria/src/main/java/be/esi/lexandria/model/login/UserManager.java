@@ -17,6 +17,14 @@ public class UserManager {
         this.userRepository = new UserRepository();
     }
 
+    /**
+     * Used for the test
+     * @param userRepository
+     */
+    UserManager(UserRepository userRepository){
+        this.userRepository = userRepository;
+    }
+
     public boolean authenticate(String username, String password) {
         if(Authenticated && USERNAME != null){
             return false;

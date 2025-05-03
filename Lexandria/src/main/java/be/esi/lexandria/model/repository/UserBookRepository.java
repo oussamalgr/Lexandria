@@ -22,9 +22,6 @@ public class UserBookRepository {
     private String current_user;
 
     UserBookRepository() {
-        if(!UserManager.isAuthenticated()){
-            throw new SecurityException("You are not connected");
-        }
         this.current_user = UserManager.getUsername();
         Connection connection = ConnectionManager.getConnection();
         this.userBookDao = new UserBookDao(connection);
