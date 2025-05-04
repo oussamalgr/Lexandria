@@ -8,22 +8,6 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UserDTOTest {
 
     @Test
-    @DisplayName("UserDTO constructor with profile picture and getters should work correctly")
-    void testUserDTOConstructionWithProfilePicture() {
-        // Arrange
-        String pseudo = "testUser";
-        String profilePicture = "profile.jpg";
-
-        // Act
-        UserDTO userDTO = new UserDTO(pseudo, profilePicture);
-
-        // Assert
-        assertEquals(pseudo, userDTO.getPseudo());
-        assertNull(userDTO.getHashedPassword());
-        assertNull(userDTO.getSalt());
-    }
-
-    @Test
     @DisplayName("UserDTO constructor with credentials and getters should work correctly")
     void testUserDTOConstructionWithCredentials() {
         // Arrange
@@ -44,41 +28,38 @@ public class UserDTOTest {
     @DisplayName("UserDTO toString should include user information")
     void testUserDTOToString() {
         // Arrange
-        UserDTO userWithPicture = new UserDTO("testUser", "profile.jpg");
+        UserDTO user = new UserDTO("testUser", "hashedPassword", "salt123");
 
         // Act
-        String userString = userWithPicture.toString();
+        String userString = user.toString();
 
         // Assert
         assertTrue(userString.contains("testUser"), "toString should contain pseudo");
-        assertTrue(userString.contains("profile.jpg"), "toString should contain profile_picture");
-        assertTrue(userString.contains("number=0"), "toString should contain number");
     }
 
     @Test
     @DisplayName("UserDTO should handle null values properly")
     void testUserDTOWithNullValues() {
         // Arrange & Act
-        UserDTO userDTONullPicture = new UserDTO("testUser", null);
         UserDTO userDTONullCredentials = new UserDTO(null, null, null);
 
         // Assert
-        assertEquals("testUser", userDTONullPicture.getPseudo());
-
         assertNull(userDTONullCredentials.getPseudo());
         assertNull(userDTONullCredentials.getHashedPassword());
         assertNull(userDTONullCredentials.getSalt());
     }
 
     @Test
-    @DisplayName("UserDTO with same values should be considered different objects")
+    @DisplayName("UserDTO with same values should be equal")
     void testUserDTOEquality() {
         // Arrange
-        UserDTO userDTO1 = new UserDTO("testUser", "profile.jpg");
-        UserDTO userDTO2 = new UserDTO("testUser", "profile.jpg");
+        UserDTO userDTO1 = new UserDTO("testUser", "hashedPassword", "salt123");
+        UserDTO userDTO2 = new UserDTO("testUser", "hashedPassword", "salt123");
+        UserDTO userDTO3 = new UserDTO("differentUser", "hashedPassword", "salt123");
 
-        // Assert - UserDTO doesn't override equals, so reference equality is used
-        assertNotEquals(userDTO1, userDTO2, "Different UserDTO instances should not be equal");
+        // Assert - UserDTO overrides equals
+        assertEquals(userDTO1, userDTO2, "UserDTOs with same values should be equal");
+        assertNotEquals(userDTO1, userDTO3, "UserDTOs with different values should not be equal");
 
         // Test reference equality
         UserDTO sameReference = userDTO1;

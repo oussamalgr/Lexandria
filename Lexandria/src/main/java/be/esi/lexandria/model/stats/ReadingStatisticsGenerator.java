@@ -12,11 +12,21 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Classe qui génère des statistiques de lecture et les exporte au format CSV.
+ * Generates reading statistics and exports them to CSV format.
+ * <p>
+ * This class collects information about a user's reading habits such as the number
+ * of books in different statuses (e.g., in progress, finished, abandoned) and
+ * exports this information to a CSV file that is saved on the user's desktop.
  */
 public class ReadingStatisticsGenerator {
     private final DataAccessFacade dataAccessFacade;
 
+    /**
+     * Constructor for the statistics generator.
+     *
+     * @param dataAccessFacade The data access facade used to retrieve reading statistics
+     * @throws NullPointerException If the provided facade is null
+     */
     public ReadingStatisticsGenerator(DataAccessFacade dataAccessFacade) {
         if (dataAccessFacade == null) {
             throw new NullPointerException("No null facade is valid");
@@ -25,10 +35,10 @@ public class ReadingStatisticsGenerator {
     }
 
     /**
-     * Génère les statistiques de lecture et les exporte vers un fichier CSV sur le bureau.
+     * Generates statistics and exports them to a CSV file on the desktop.
      *
-     * @return Le chemin vers le fichier CSV généré
-     * @throws IOException Si une erreur survient lors de l'écriture du fichier
+     * @return The path to the generated CSV file
+     * @throws IOException If an error occurs during file writing
      */
     private String generateAndExportStatistics() throws IOException {
         ReadingStatistics statistics = collectStatistics();
@@ -36,9 +46,17 @@ public class ReadingStatisticsGenerator {
     }
 
     /**
-     * Collecte les statistiques de lecture pour l'utilisateur.
+     * Collects reading statistics for the current user.
+     * <p>
+     * Gathers information about the user's books, including:
+     * - Total number of books
+     * - Number of books in progress
+     * - Number of finished books
+     * - Number of favorite books
+     * - Number of abandoned books
+     * </p>
      *
-     * @return Un objet ReadingStatistics contenant les données de lecture de l'utilisateur
+     * @return A ReadingStatistics object containing the collected data
      */
     private ReadingStatistics collectStatistics() {
         int totalBooks = dataAccessFacade.findAllUserBooks().size();
@@ -57,11 +75,15 @@ public class ReadingStatisticsGenerator {
     }
 
     /**
-     * Exporte les statistiques de lecture vers un fichier CSV sur le bureau.
+     * Exports the reading statistics to a CSV file on the user's desktop.
+     * <p>
+     * The file is named with a timestamp to ensure uniqueness.
+     * Format: "statistiques_lecture_yyyyMMdd_HHmmss.csv"
+     * </p>
      *
-     * @param statistics Les statistiques à exporter
-     * @return Le chemin vers le fichier CSV généré
-     * @throws IOException Si une erreur survient lors de l'écriture du fichier
+     * @param statistics The statistics to export
+     * @return The path to the generated CSV file
+     * @throws IOException If an error occurs during file writing
      */
     private String exportToCsv(ReadingStatistics statistics) throws IOException {
         // Obtenir le chemin du bureau
@@ -91,11 +113,13 @@ public class ReadingStatisticsGenerator {
     }
 
     /**
-     * Méthode principale pour générer des statistiques pour un utilisateur.
-     * Cette méthode peut être liée à un clic sur un bouton dans l'interface utilisateur.
+     * Main method to generate statistics for the current user.
+     * <p>
+     * This method can be linked to a button click in the user interface.
+     * </p>
      *
-     * @return Le chemin vers le fichier CSV généré
-     * @throws IOException Si une erreur survient lors de l'écriture du fichier
+     * @return The path to the generated CSV file
+     * @throws IOException If an error occurs during file writing
      */
     String generateStatisticsForUser() throws IOException {
         return generateAndExportStatistics();

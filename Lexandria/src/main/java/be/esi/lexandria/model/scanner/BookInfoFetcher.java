@@ -12,16 +12,25 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Classe responsable de récupérer les informations d'un livre à partir d'un ISBN
- * Utilise l'API OpenLibrary pour obtenir les détails du livre
+ * Retrieves book information from an ISBN using the OpenLibrary API.
+ * <p>
+ * This class is responsible for fetching book details such as title, author,
+ * publication year, cover image URL, and page count when provided with an ISBN.
+ * It communicates with the OpenLibrary API to retrieve this information.
  */
 public class BookInfoFetcher {
 
     /**
-     * Récupère les informations d'un livre à partir de son ISBN
+     * Retrieves book information from an ISBN.
+     * <p>
+     * This method connects to the OpenLibrary API to fetch details about a book
+     * identified by its ISBN. It parses the JSON response and extracts relevant
+     * information such as title, author, publication year, cover image URL, and
+     * page count.
      *
-     * @param isbn L'ISBN du livre
-     * @return Un objet ScanResult contenant les informations du livre ou une erreur
+     * @param isbn The ISBN of the book to look up
+     * @return A ScanResult object containing the book information if found,
+     * or a ScanResult with an error message if the book could not be found
      */
     public ScanResult fetchBookInfo(String isbn) {
         try {
@@ -45,24 +54,58 @@ public class BookInfoFetcher {
         }
     }
 
+    /**
+     * Builds the API URL for the OpenLibrary service based on the ISBN.
+     *
+     * @param isbn The ISBN to build the URL for
+     * @return The complete API URL string
+     */
     private String buildApiUrl(String isbn) {
         return "https://openlibrary.org/api/books?bibkeys=ISBN:" + isbn + "&jscmd=details&format=json";
     }
 
+    /**
+     * Checks if the JSON response from the API is empty.
+     *
+     * @param jsonResponse The JSON response string to check
+     * @return true if the response is null or empty, false otherwise
+     */
     private boolean isResponseEmpty(String jsonResponse) {
         return jsonResponse == null || jsonResponse.isEmpty();
     }
 
+    /**
+     * Parses the JSON response from the API.
+     *
+     * @param jsonResponse The JSON response string to parse
+     * @return A JsonNode containing the parsed JSON
+     * @throws IOException If there is an error parsing the JSON
+     */
     private JsonNode parseJsonResponse(String jsonResponse) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readTree(jsonResponse);
     }
 
+    /**
+     * Gets the book node from the root JSON node based on the ISBN.
+     *
+     * @param rootNode The root JSON node
+     * @param isbn     The ISBN to look for
+     * @return The book node if found, null otherwise
+     */
     private JsonNode getBookNode(JsonNode rootNode, String isbn) {
         String isbnKey = "ISBN:" + isbn;
         return rootNode.get(isbnKey);
     }
 
+    /**
+     * Builds a ScanResult object from the book information.
+     *
+     * @param isbn        The ISBN of the book
+     * @param bookNode    The book JSON node
+     * @param detailsNode The details JSON node
+     * @return A ScanResult containing the book information
+     */
     private ScanResult buildScanResult(String isbn, JsonNode bookNode, JsonNode detailsNode) {
         String title = detailsNode.has("title") ? detailsNode.get("title").asText() : "Titre inconnu";
         String coverUrl = extractCoverUrl(bookNode);
@@ -74,6 +117,12 @@ public class BookInfoFetcher {
         return new ScanResult(isbn, title, author, year, coverUrl, pages);
     }
 
+    /**
+     * Extracts the cover URL from the book JSON node.
+     *
+     * @param bookNode The book JSON node
+     * @return The cover URL string, or a default cover URL if none was found
+     */
     private String extractCoverUrl(JsonNode bookNode) {
         return bookNode.has("thumbnail_url") ?
                 bookNode.get("thumbnail_url").asText().replace("-S.jpg", "-M.jpg") :
@@ -82,10 +131,10 @@ public class BookInfoFetcher {
 
 
     /**
-     * Récupère les données JSON à partir d'une URL d'API
+     * Fetches JSON data from an API URL.
      *
-     * @param apiUrl L'URL de l'API
-     * @return La réponse JSON sous forme de chaîne
+     * @param apiUrl The URL to fetch data from
+     * @return The JSON response as a string, or null if an error occurred
      */
     private String fetchJsonFromApi(String apiUrl) {
         try {
@@ -104,6 +153,13 @@ public class BookInfoFetcher {
         }
     }
 
+    /**
+     * Initializes an HTTP connection to the API.
+     *
+     * @param apiUrl The URL to connect to
+     * @return An initialized HttpURLConnection
+     * @throws IOException If there is an error opening the connection
+     */
     private HttpURLConnection initializeConnection(String apiUrl) throws IOException {
         URL url = new URL(apiUrl);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -111,6 +167,13 @@ public class BookInfoFetcher {
         return connection;
     }
 
+    /**
+     * Reads the HTTP response from a connection.
+     *
+     * @param connection The HTTP connection to read from
+     * @return The response as a string
+     * @throws IOException If there is an error reading the response
+     */
     private String readResponse(HttpURLConnection connection) throws IOException {
         StringBuilder response = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(
@@ -123,15 +186,20 @@ public class BookInfoFetcher {
         return response.toString();
     }
 
+    /**
+     * Handles error responses from the API.
+     *
+     * @param responseCode The HTTP response code
+     */
     private void handleErrorResponse(int responseCode) {
         System.err.println("API request failed with response code: " + responseCode);
     }
 
     /**
-     * Extrait l'année de publication à partir des détails du livre
+     * Extracts the publication year from the book details.
      *
-     * @param detailsNode Le nœud JSON contenant les détails du livre
-     * @return L'année de publication
+     * @param detailsNode The details JSON node
+     * @return The publication year as an integer, or a default year if not found
      */
     private int extractPublicationYear(JsonNode detailsNode) {
         int year = 2000;  // Année par défaut
@@ -142,6 +210,13 @@ public class BookInfoFetcher {
         return year;
     }
 
+    /**
+     * Extracts a year from a string containing a date.
+     *
+     * @param publishDate The string containing the date
+     * @param defaultYear The default year to return if extraction fails
+     * @return The extracted year, or the default year if extraction failed
+     */
     private int extractYearFromString(String publishDate, int defaultYear) {
         int year;
         Pattern pattern = Pattern.compile("(\\d{4})");
@@ -154,14 +229,28 @@ public class BookInfoFetcher {
         return year;
     }
 
+    /**
+     * Parses a year string to an integer.
+     *
+     * @param yearString  The year string to parse
+     * @param defaultYear The default year to return if parsing fails
+     * @return The parsed year, or the default year if parsing failed
+     */
     private int parseYear(String yearString, int defaultYear) {
         try {
             return Integer.parseInt(yearString);
         } catch (NumberFormatException e) {
-            return defaultYear;  // En cas d'erreur, garder la valeur par défaut
+            return defaultYear;
         }
     }
 
+    /**
+     * Attempts to extract a year from a formatted date string.
+     *
+     * @param publishDate The date string to extract from
+     * @param defaultYear The default year to return if extraction fails
+     * @return The extracted year, or the default year if extraction failed
+     */
     private int tryExtractYearFromFormat(String publishDate, int defaultYear) {
         int year = defaultYear;
         String[] parts = publishDate.split("[-\\s]");
@@ -176,10 +265,10 @@ public class BookInfoFetcher {
 
 
     /**
-     * Extrait les informations d'auteur à partir des détails du livre
+     * Extracts author information from the book details.
      *
-     * @param detailsNode Le nœud JSON contenant les détails du livre
-     * @return Le nom de l'auteur
+     * @param detailsNode The details JSON node
+     * @return The author's name, or "Unknown Author" if not found
      */
     private String extractAuthor(JsonNode detailsNode) {
         String author = "Unknown Author";

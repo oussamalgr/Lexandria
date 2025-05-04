@@ -26,12 +26,7 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * Classe utilitaire pour importer des livres depuis un fichier CSV.
- * Utilise un WorkStealingPool pour optimiser le traitement parallèle.
- * <p>
- * Deux niveaux de parallélisme :
- * 1. Parsing du fichier : dataLines.parallel() pour traiter les lignes du CSV en parallèle (création des objets Book)
- * 2. Importation en base : ExecutorService pour importer ces livres en parallèle dans la base de données
+ * Utility class for importing books from a CSV file.
  */
 public class CsvBookImporter {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -48,7 +43,14 @@ public class CsvBookImporter {
     private final ExecutorService threadPool;
 
     /**
-     * Constructeur avec un nombre de threads adapté au système
+     * Constructor with system-adapted thread count.
+     * <p>
+     * Initializes the importer with a WorkStealingPool that automatically
+     * adapts to the number of available cores in the system.
+     * </p>
+     *
+     * @param dataAccessFacade The data access facade for database operations
+     * @param userId           The ID of the user performing the import
      */
     public CsvBookImporter(DataAccessFacade dataAccessFacade, int userId) {
         this.dataAccessFacade = dataAccessFacade;
@@ -58,17 +60,26 @@ public class CsvBookImporter {
     }
 
     /**
-     * Analyse le fichier CSV et importe les livres (sans callback de progression)
+     * Analyzes the CSV file and imports the books (without progress callback).
      *
-     * @param file Fichier CSV à importer
-     * @return Résultat de l'importation
+     * @param file CSV file to import
+     * @return Result of the import operation
      */
     public ImportStatus importBooks(File file) {
         return importBooks(file, null);
     }
 
     /**
-     * Analyse le fichier CSV et importe les livres
+     * Analyzes the CSV file and imports the books with progress reporting.
+     * <p>
+     * This method parses the CSV file, extracts book information, and imports
+     * the books into the database. It provides progress updates through the
+     * optional callback.
+     * </p>
+     *
+     * @param file             CSV file to import
+     * @param progressCallback Optional callback for progress updates
+     * @return Result of the import operation
      */
     public ImportStatus importBooks(File file, Consumer<ImportStatus> progressCallback) {
         resetCounters();
@@ -90,7 +101,7 @@ public class CsvBookImporter {
     }
 
     /**
-     * Réinitialise les compteurs au début de l'importation
+     * Resets the counters at the beginning of the import operation.
      */
     private void resetCounters() {
         totalBooks.set(0);
@@ -100,7 +111,10 @@ public class CsvBookImporter {
     }
 
     /**
-     * Traite la liste de livres en parallèle
+     * Processes the list of books in parallel.
+     *
+     * @param books            List of books to process
+     * @param progressCallback Optional callback for progress updates
      */
     private void processBooksList(List<Book> books, Consumer<ImportStatus> progressCallback) {
         // Traiter les livres en parallèle
@@ -122,7 +136,9 @@ public class CsvBookImporter {
     }
 
     /**
-     * Met à jour la progression via le callback si fourni
+     * Updates the progress via the callback if provided.
+     *
+     * @param progressCallback The callback to update progress
      */
     private void updateProgressIfNeeded(Consumer<ImportStatus> progressCallback) {
         if (progressCallback != null) {
@@ -137,7 +153,10 @@ public class CsvBookImporter {
     }
 
     /**
-     * Attend la fin des tâches et retourne le résultat
+     * Waits for tasks to complete and returns the result.
+     *
+     * @return The final import status
+     * @throws InterruptedException If the waiting is interrupted
      */
     private ImportStatus waitForCompletionAndGetResult() throws InterruptedException {
         System.out.println("Arrêt du pool de threads...");
@@ -160,7 +179,9 @@ public class CsvBookImporter {
     }
 
     /**
-     * Crée un objet ImportStatus indiquant un timeout
+     * Creates an ImportStatus object indicating a timeout.
+     *
+     * @return The timeout status
      */
     private ImportStatus createTimeoutStatus() {
         return new ImportStatus(
@@ -174,7 +195,9 @@ public class CsvBookImporter {
     }
 
     /**
-     * Crée un objet ImportStatus indiquant un succès
+     * Creates an ImportStatus object indicating success.
+     *
+     * @return The success status
      */
     private ImportStatus createSuccessStatus() {
         return new ImportStatus(
@@ -188,7 +211,10 @@ public class CsvBookImporter {
     }
 
     /**
-     * Crée un objet ImportStatus indiquant une erreur
+     * Creates an ImportStatus object indicating an error.
+     *
+     * @param errorMessage The error message
+     * @return The error status
      */
     private ImportStatus createErrorStatus(String errorMessage) {
         return new ImportStatus(
@@ -202,19 +228,24 @@ public class CsvBookImporter {
     }
 
     /**
-     * Traite un livre individuel
+     * Processes an individual book.
      * <p>
-     * Il est important de noter que si le livre est déjà dans BookRepo, ce sont ses données qui seront affichés
-     * Exemple : Si j'adapte une version du Petit Chaperon Rouge qui fait 10 pages et celui dans BookRepo en fait 300,
-     * Il sera affiché 300 pages et non 10
-     * C'est dû au fait que le livre importé est construit via le constructeur à 2 paramètres d'UserBook qui n'utilise
-     * que l'isbn et le numéro de l'user actuel, toutes les infos bonus style nombre de pages, publishers, cover etc.
-     * passent à la trappe et ne sont pas sauvegardées, ce sont celles de BookRepo qui seront affichées due à la
-     * jointure sur l'isbn lors de l'afficahge (on considère les infos de BookRepo plus fiables que celles d'un user
-     * utilisant un csv instable
+     * It's important to note that if the book already exists in BookRepo, its data will be displayed.
+     * Example: If I adapt a version of Little Red Riding Hood that is 10 pages and the one in BookRepo is 300,
+     * it will display 300 pages, not 10.
+     * </p>
      * <p>
-     * Par contre, si le livre n'était pas dans BookRepo de base, le nouveau livre importé par l'user sera enregistré
-     * dans BookRepo et ce sont les infos que l'user a importées qui seront affichées
+     * This is because the imported book is built using the UserBook constructor with 2 parameters
+     * which only uses the ISBN and current user number. All bonus info like page count, publishers, cover etc.
+     * are lost and not saved. The BookRepo data will be displayed due to the join on ISBN during display
+     * (BookRepo data is considered more reliable than data from an unstable CSV import).
+     * </p>
+     * <p>
+     * However, if the book was not in BookRepo initially, the new book imported by the user will be registered
+     * in BookRepo and the information imported by the user will be displayed.
+     * </p>
+     *
+     * @param book The book to process
      */
     private void processBook(Book book) {
         // Vérifier si le livre existe déjà dans la base générale
@@ -237,7 +268,9 @@ public class CsvBookImporter {
     }
 
     /**
-     * Ajoute un livre à la bibliothèque de l'utilisateur
+     * Adds a book to the user's library.
+     *
+     * @param book The book to add
      */
     private void addBookToUserLibrary(Book book) {
         // Utiliser le constructeur existant de UserBook avec seulement isbn et userId
@@ -251,7 +284,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Parse le fichier CSV et extrait les données des livres
+     * Parses the CSV file and extracts book data.
+     *
+     * @param csvFile The CSV file to parse
+     * @return List of books extracted from the CSV
+     * @throws IOException If an error occurs during file reading
      */
     private List<Book> parseCSV(File csvFile) throws IOException {
         List<Book> books = new CopyOnWriteArrayList<>();
@@ -265,7 +302,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Vérifie si le fichier CSV a un en-tête
+     * Checks if the CSV file has a header.
+     *
+     * @param csvFile The CSV file to check
+     * @return true if the file has a header, false otherwise
+     * @throws IOException If an error occurs during file reading
      */
     private boolean checkForHeader(File csvFile) throws IOException {
         try (BufferedReader headerReader = new BufferedReader(new FileReader(csvFile))) {
@@ -277,7 +318,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Traite chaque ligne du fichier
+     * Processes each line of the file.
+     *
+     * @param lines     Stream of lines from the file
+     * @param hasHeader Whether the file has a header
+     * @param books     List to add the parsed books to
      */
     private void processFileLines(Stream<String> lines, boolean hasHeader, List<Book> books) {
         // Sauter l'en-tête si présent
@@ -306,7 +351,10 @@ public class CsvBookImporter {
     }
 
     /**
-     * Analyse une ligne du CSV et crée un objet Book
+     * Parses a line from the CSV and creates a Book object.
+     *
+     * @param line The line to parse
+     * @return The created Book object, or null if parsing failed
      */
     private Book parseBookLine(String line) {
         // Diviser la ligne en parties
@@ -340,7 +388,10 @@ public class CsvBookImporter {
     }
 
     /**
-     * Divise une ligne CSV en respectant les guillemets
+     * Splits a CSV line respecting quotes.
+     *
+     * @param line The line to split
+     * @return Array of fields from the line
      */
     private String[] splitCsvLine(String line) {
         // Diviser en respectant les guillemets dans les champs CSV
@@ -348,7 +399,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Parse l'ISBN à partir d'une chaîne
+     * Parses an ISBN from a string.
+     *
+     * @param isbnStr The string to parse
+     * @return The parsed ISBN
+     * @throws NumberFormatException If parsing fails
      */
     private long parseIsbn(String isbnStr) throws NumberFormatException {
         String trimmed = isbnStr.trim();
@@ -359,7 +414,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Parse le titre d'un livre
+     * Parses a book title.
+     *
+     * @param titleStr The string to parse
+     * @return The parsed title
+     * @throws IllegalArgumentException If the title is empty
      */
     private String parseTitle(String titleStr) {
         String title = titleStr.trim().replace("\"", "");
@@ -370,7 +429,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Parse la date de publication, avec gestion des cas où seule l'année est fournie
+     * Parses a publication date, handling cases where only the year is provided.
+     *
+     * @param dateStr The string to parse
+     * @return The parsed date
+     * @throws IllegalArgumentException If the date is invalid
      */
     private LocalDate parsePublishDate(String dateStr) {
         String date = dateStr.trim();
@@ -393,7 +456,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Crée une date à partir d'une année
+     * Creates a date from a year.
+     *
+     * @param yearStr The year string
+     * @return The created date (January 1st of the given year)
+     * @throws IllegalArgumentException If the year is invalid
      */
     private LocalDate createDateFromYear(String yearStr) {
         try {
@@ -405,7 +472,12 @@ public class CsvBookImporter {
     }
 
     /**
-     * Parse un champ optionnel avec valeur par défaut
+     * Parses an optional field with a default value.
+     *
+     * @param parts        The parts array from the CSV line
+     * @param index        The index of the field to parse
+     * @param defaultValue The default value to use if the field is missing
+     * @return The parsed field value or the default value
      */
     private String parseOptionalField(String[] parts, int index, String defaultValue) {
         if (parts.length > index && !parts[index].trim().isEmpty()) {
@@ -415,7 +487,11 @@ public class CsvBookImporter {
     }
 
     /**
-     * Parse le nombre de pages
+     * Parses the page count.
+     *
+     * @param parts The parts array from the CSV line
+     * @param index The index of the field to parse
+     * @return The parsed page count or 100 if parsing fails
      */
     private int parsePageCount(String[] parts, int index) {
         if (parts.length > index && !parts[index].trim().isEmpty()) {

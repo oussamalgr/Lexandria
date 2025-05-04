@@ -6,14 +6,25 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Classe spécialisée dans l'extraction et la validation d'ISBN à partir de texte
+ * Specializes in extracting and validating ISBNs from OCR text.
+ * <p>
+ * This class implements various algorithms and heuristics to identify, extract,
+ * and validate ISBN-10 and ISBN-13 numbers from OCR-processed text. It handles
+ * common OCR errors and can correct some mistakes in the recognized text.
  */
 public class ISBNExtractor {
     /**
-     * Extrait un ISBN valide du texte OCR
+     * Extracts a valid ISBN from OCR text.
+     * <p>
+     * Uses multiple strategies to find and validate an ISBN in the provided text:
+     * 1. Direct extraction after "ISBN" keyword
+     * 2. Pattern-based extraction with common prefixes
+     * 3. Digit sequence analysis
+     * 4. OCR correction techniques
+     * 5. Checksum error correction
      *
-     * @param text Texte à analyser
-     * @return ISBN extrait ou chaîne vide si aucun ISBN valide n'est trouvé
+     * @param text The OCR text to analyze
+     * @return The extracted ISBN as a string, or an empty string if no valid ISBN was found
      */
     public String extractISBN(String text) {
         if (text == null || text.trim().isEmpty()) {
@@ -57,8 +68,11 @@ public class ISBNExtractor {
     }
 
     /**
-     * Cherche un ISBN directement après le mot "ISBN"
-     * Approche prioritaire pour l'extraction
+     * Searches for an ISBN directly after the "ISBN" keyword.
+     * This is the prioritized approach for ISBN extraction.
+     *
+     * @param text The text to search in
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String extractDirectISBN(String text) {
         // Approche prioritaire: chercher directement après le mot "ISBN"
@@ -89,8 +103,11 @@ public class ISBNExtractor {
     }
 
     /**
-     * Essaie de nettoyer et d'extraire un ISBN valide à partir d'un candidat trouvé
-     * Utile quand on a trouvé une chaîne après "ISBN" mais qu'elle n'est pas valide
+     * Attempts to clean and extract a valid ISBN from a candidate string.
+     *
+     * @param candidate      The raw candidate string
+     * @param cleanCandidate The candidate with non-digit characters removed
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String tryCleanAndExtractISBN(String candidate, String cleanCandidate) {
         // Si la chaîne contient des tirets, essayons de la nettoyer et de vérifier à nouveau
@@ -124,7 +141,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Essaie d'extraire un ISBN-13 valide
+     * Attempts to extract an ISBN-13 from a candidate string.
+     *
+     * @param cleanCandidate The candidate with non-digit characters removed
+     * @return The extracted ISBN-13, or an empty string if none was found
      */
     private String tryExtractISBN13(String cleanCandidate) {
         // Pour les ISBN-13
@@ -147,8 +167,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Cherche des ISBN en utilisant différents modèles regex
-     * Approche 1: Essayer de trouver les motifs ISBN avec préfixes courants
+     * Searches for ISBNs using various regex patterns.
+     *
+     * @param text The text to search in
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String extractViaPatterns(String text) {
         // Normaliser le texte: supprimer les espaces supplémentaires, les sauts de ligne, etc.
@@ -177,7 +199,11 @@ public class ISBNExtractor {
     }
 
     /**
-     * Recherche un ISBN avec un motif spécifique
+     * Searches for an ISBN using a specific regex pattern.
+     *
+     * @param text       The text to search in
+     * @param patternStr The regex pattern to use
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String findIsbnWithPattern(String text, String patternStr) {
         Pattern pattern = Pattern.compile(patternStr, Pattern.CASE_INSENSITIVE);
@@ -200,8 +226,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Extrait des ISBN à partir de séquences de chiffres
-     * Approche 2: Rechercher tout nombre qui pourrait être un ISBN
+     * Extracts ISBN candidates from digit sequences in the text.
+     *
+     * @param text The text to search in
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String extractFromDigitSequences(String text) {
         String normalizedText = text.replaceAll("\\s+", " ").trim();
@@ -230,7 +258,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Trouve des séquences de chiffres qui pourraient être des ISBN
+     * Finds potential ISBN sequences in the text.
+     *
+     * @param text The text to search in
+     * @return A list of potential ISBN candidates
      */
     private List<String> findPotentialIsbnSequences(String text) {
         List<String> potentialIsbns = new ArrayList<>();
@@ -254,7 +285,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Extrait un ISBN d'une longue séquence de chiffres
+     * Extracts a valid ISBN from a long sequence of digits.
+     *
+     * @param sequence The sequence to search in
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String extractIsbnFromLongSequence(String sequence) {
         // Essayer de trouver un ISBN-13 valide dans la séquence
@@ -277,8 +311,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Essaie d'extraire un ISBN en corrigeant les erreurs OCR
-     * Approche 3: Essayer de trouver des motifs de type ISBN avec erreurs OCR
+     * Extracts ISBNs with OCR error correction.
+     *
+     * @param text The text to search in
+     * @return The extracted ISBN, or an empty string if none was found
      */
     private String extractWithOCRCorrection(String text) {
         String normalizedText = text.replaceAll("\\s+", " ").trim();
@@ -312,8 +348,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Essaie de réparer les ISBN avec des erreurs de somme de contrôle
-     * Approche 4: Dernier recours - essayer de corriger les ISBN potentiels avec erreurs de somme de contrôle
+     * Attempts to fix checksum errors in potential ISBNs.
+     *
+     * @param text The text to search in
+     * @return The corrected ISBN, or an empty string if none was found
      */
     private String tryFixChecksumErrors(String text) {
         String normalizedText = text.replaceAll("\\s+", " ").trim();
@@ -348,7 +386,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Prétraite le texte pour corriger les erreurs OCR courantes dans l'ensemble du texte
+     * Pre-processes text to correct common OCR errors.
+     *
+     * @param text The text to pre-process
+     * @return The corrected text
      */
     private String handleCommonOcrErrors(String text) {
         // Remplacer les erreurs OCR courantes dans le texte
@@ -365,7 +406,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Corrige les erreurs OCR courantes dans les caractères ressemblant à des chiffres
+     * Corrects OCR errors in characters that resemble digits.
+     *
+     * @param text The text to correct
+     * @return The corrected text
      */
     private String correctOcrErrors(String text) {
         // Remplacer les lettres qui ressemblent à des chiffres
@@ -378,7 +422,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Tente de corriger un ISBN avec une somme de contrôle incorrecte.
+     * Attempts to fix an ISBN with an incorrect checksum.
+     *
+     * @param isbn The ISBN to fix
+     * @return The corrected ISBN, or null if correction failed
      */
     private String fixIsbnChecksum(String isbn) {
         if (isIsbnEmptyOrNull(isbn)) {
@@ -403,7 +450,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Valide si une chaîne est un ISBN-10 ou ISBN-13 valide
+     * Validates if a string is a valid ISBN-10 or ISBN-13.
+     *
+     * @param isbn The ISBN to validate
+     * @return true if the ISBN is valid, false otherwise
      */
     private boolean isValidISBN(String isbn) {
         if (isIsbnEmptyOrNull(isbn)) {
@@ -418,16 +468,31 @@ public class ISBNExtractor {
         return false;
     }
 
+    /**
+     * Checks if an ISBN is empty or null.
+     *
+     * @param isbn The ISBN to check
+     * @return true if the ISBN is empty or null, false otherwise
+     */
     private boolean isIsbnEmptyOrNull(String isbn) {
         return isbn == null || isbn.isEmpty();
     }
 
+    /**
+     * Cleans an ISBN string by removing all non-digit characters.
+     *
+     * @param isbn The ISBN to clean
+     * @return The cleaned ISBN
+     */
     private String cleanISBN(String isbn) {
         return isbn.replaceAll("[^0-9Xx]", "");
     }
 
     /**
-     * L'isbn13 est valide si sa somme de contrôle est divisible par 10
+     * Validates if a string is a valid ISBN-13.
+     *
+     * @param isbn The ISBN to validate
+     * @return true if the ISBN is a valid ISBN-13, false otherwise
      */
     private boolean isValidISBN13(String isbn) {
         if (!isbn.startsWith("978") && !isbn.startsWith("979")) {
@@ -443,10 +508,15 @@ public class ISBNExtractor {
         }
     }
 
+
     /**
-     * Calculer la somme de contrôle basée sur les 12 premiers chiffres d'un ISBN
-     * Chaque chiffre est multiplié par 1 s'il est pair, 3 s'il est impair
-     * On somme chaque valeur
+     * Calculates the checksum for an ISBN-13.
+     * <p>
+     * Each number is multiplied by 1 if the number is even, by 3 otherwise
+     * Then we add every single one
+     *
+     * @param isbn The ISBN-13 to calculate the checksum for
+     * @return The checksum value
      */
     private int calculateISBN13Checksum(String isbn) {
         int sum = 0;
@@ -458,15 +528,25 @@ public class ISBNExtractor {
     }
 
     /**
-     * Générer le 13e et dernier chiffre de l'isbn en fonction de la somme de contrôle
-     * Il doit être égal au 13e chiffre de l'isbn pour qu'il soit valide
+     * Calculates the check digit for an ISBN-13 based on its checksum.
+     * <p>
+     * Generates the 13th number of the ISBN according to the precedent sum
+     * It must be equal to the 13th supposed number for the ISBN to be valid
+     *
+     * @param sum The checksum value
+     * @return The check digit (0-9)
      */
     private int calculateISBN13CheckDigit(int sum) {
         return (10 - (sum % 10)) % 10;
     }
 
     /**
-     * L'isbn10 est valide si sa somme de contrôle associée au dernier chiffre est divisible par 11
+     * Validates if a string is a valid ISBN-10.
+     * <p>
+     * The ISBN-10 is valid if the checksum is divisible by 11
+     *
+     * @param isbn The ISBN to validate
+     * @return true if the ISBN is a valid ISBN-10, false otherwise
      */
     private boolean isValidISBN10(String isbn) {
         try {
@@ -479,8 +559,11 @@ public class ISBNExtractor {
     }
 
     /**
-     * Calculer la somme de contrôle basée sur les 9 premiers chiffres de l'isbn
-     * On multiplie chaque chiffre dans un ordre décroissant commençant par 10
+     * Calculates the checksum for an ISBN-10.
+     * Each number of the 9 first ones is multiplied by another one starting from 10 and decreasing gradually
+     *
+     * @param isbn The ISBN-10 to calculate the checksum for
+     * @return The checksum value
      */
     private int calculateISBN10Checksum(String isbn) {
         int sum = 0;
@@ -492,7 +575,10 @@ public class ISBNExtractor {
     }
 
     /**
-     * Vérifier ou calculer le 10e chiffre de l'isbn, peut être un chiffre ou "X"
+     * Calculates the check digit for an ISBN-10.
+     *
+     * @param isbn The ISBN-10 to calculate the check digit for
+     * @return The check digit (0-9 or 10 for 'X')
      */
     private int calculateISBN10CheckDigit(String isbn) {
         char lastChar = isbn.charAt(9);

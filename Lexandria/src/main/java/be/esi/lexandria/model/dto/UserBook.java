@@ -3,6 +3,12 @@ package be.esi.lexandria.model.dto;
 import java.time.LocalDate;
 import java.util.Objects;
 
+/**
+ * Represents the ownership between a user and a book in the Lexandria system.
+ * This class tracks a user's interaction with a specific book, including reading
+ * status, progress, start and finish dates, ratings for various aspects, and whether
+ * the book is marked as a favorite.
+ */
 public class UserBook {
     private long isbn;
     private int status_id;
@@ -18,6 +24,23 @@ public class UserBook {
     private int educational_rating;
     private int originality_rating;
 
+    /**
+     * Creates a new UserBook with full details.
+     *
+     * @param isbn               The ISBN of the book
+     * @param status_id          The reading status ID
+     * @param current_page       The current page number
+     * @param date_started       The date when reading started
+     * @param date_finished      The date when reading finished
+     * @param favorite           Whether the book is marked as a favorite
+     * @param num_user           The user ID
+     * @param romance_rating     Rating for romance elements
+     * @param fantasy_rating     Rating for fantasy elements
+     * @param thriller_rating    Rating for thriller elements
+     * @param fun_rating         Rating for entertainment value
+     * @param educational_rating Rating for educational content
+     * @param originality_rating Rating for originality
+     */
     public UserBook(long isbn, int status_id, int current_page, LocalDate date_started, LocalDate date_finished, boolean favorite, int num_user, int romance_rating, int fantasy_rating, int thriller_rating, int fun_rating, int educational_rating, int originality_rating) {
         this.isbn = isbn;
         this.status_id = status_id;
@@ -34,7 +57,15 @@ public class UserBook {
         this.originality_rating = originality_rating;
     }
 
-    // constructor for the new book added with default value
+    /**
+     * Creates a new UserBook with default values for a newly added book.
+     * <p>
+     * Sets status to "to read" (1), current page to 1, no dates,
+     * not a favorite, and all ratings to 0.
+     *
+     * @param isbn     The ISBN of the book
+     * @param num_user The user ID
+     */
     public UserBook(long isbn, int num_user) {
         this.isbn = isbn;
         this.status_id = 1;
@@ -51,30 +82,65 @@ public class UserBook {
         this.originality_rating = 0;
     }
 
+    /**
+     * Gets the ISBN of the book.
+     *
+     * @return The book's ISBN
+     */
     public long getIsbn() {
         return isbn;
     }
 
+    /**
+     * Gets the date when the user started reading.
+     *
+     * @return The start date
+     */
     public LocalDate getDate_started() {
         return date_started;
     }
 
+    /**
+     * Gets the user ID.
+     *
+     * @return The user ID
+     */
     public int getNum_user() {
         return num_user;
     }
 
+    /**
+     * Gets the current page number.
+     *
+     * @return The current page
+     */
     public int getCurrent_page() {
         return current_page;
     }
 
+    /**
+     * Gets the date when the user finished reading.
+     *
+     * @return The finish date
+     */
     public LocalDate getDate_finished() {
         return date_finished;
     }
 
+    /**
+     * Checks if the book is marked as a favorite.
+     *
+     * @return true if the book is a favorite, false otherwise
+     */
     public boolean isFavorite() {
         return favorite;
     }
 
+    /**
+     * Returns a string representation of the UserBook object.
+     *
+     * @return A string containing all UserBook details
+     */
     @Override
     public String toString() {
         return "UserBook{" +
@@ -95,6 +161,12 @@ public class UserBook {
     }
 
 
+    /**
+     * Checks if this UserBook is equal to another object.
+     *
+     * @param o The object to compare with
+     * @return true if the objects are equal, false otherwise
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

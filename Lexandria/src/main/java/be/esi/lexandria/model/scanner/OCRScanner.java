@@ -18,49 +18,71 @@ import java.util.List;
 import java.util.concurrent.*;
 
 /**
- * Afin d'améliorer la précisions de Tesseract, nous nous sommes baser sur les conseils donnés par la page github
- * officielle à l'adresse suivante : <a href="https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html"/>
+ * Performs Optical Character Recognition (OCR) on book cover images.
+ * <p>
+ * This class uses Tesseract and OpenCV to scan book cover images and extract text.
+ * It implements various image processing techniques to improve OCR accuracy, such as
+ * grayscale conversion, adaptive thresholding, Otsu thresholding, image resizing,
+ * and contrast enhancement.
+ * </p>
+ * <p>
+ * Based on recommendations from the Tesseract GitHub documentation:
+ * <a href="https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html">...</a>
+ * </p>
  */
-
 public class OCRScanner {
 
+    /**
+     * Static initializer that loads the OpenCV library.
+     * https://stackoverflow.com/questions/77045826/java-lang-unsatisfiedlinkerror-opencv-library-not-found-in-springboot-with-grad
+     * https://stackoverflow.com/questions/18625948/opencv-java-unsatisfiedlinkerror
+     */
     static {
-        // charger la bibliothèque d'opencv
         OpenCV.loadLocally();
     }
 
-    // Pool de threads pour le traitement parallèle
+    // Thread pool for parallel processing
     /*
-    - Pool de threads où chaque thread a sa propre "file de tâches".
-    - Mais si un thread finit ses tâches avant les autres, il va "voler" des tâches à un autre thread encore occupé.
+    - A thread pool where each thread has its own "task queue".
+    - But if a thread finishes its tasks before the others, it will "steal" tasks from another busy thread.
     */
     private static final ExecutorService executor = Executors.newWorkStealingPool();
 
-    // Définir plusieurs modes PSM à essayer
+    // Define multiple PSM modes to try
     /*
-    3 : traitement par défaut, tesseract détecte automatiquement l'organisation du texte (colonnes, paragraphes...)
-    6 : Supposé être un seul bloc de texte uniforme (utile pour lignes de texte claires)
-    11 : Supposé être beaucoup de petits blocs de texte désorganisés, sans structure
-    --> sert à adapter le comportement de Tesseract à plusieurs cas de figures possibles quant à la structure de l'image
+    3 : Default mode, Tesseract automatically detects the layout of the text (columns, paragraphs, etc.)
+    6 : Assumes a single uniform block of text (useful for clean lines of text)
+    11 : Assumes many small disorganized text blocks with no structure
+    --> Helps adapt Tesseract's behavior to different possible image structures
     */
     private static final int[] PSM_MODES = {6, 11, 3};
 
-    // Limite le nombre de variantes d'images à générer pour l'OCR
+    // Limit the number of image variants to generate for OCR
     private static final int MAX_IMAGE_VARIANTS = 5;
 
-    // DPI optimal pour l’OCR (300 dpi recommandé par Tesseract)
+    // Optimal DPI for OCR (300 dpi recommended by Tesseract)
     private static final int OPTIMAL_DPI = 300;
 
-    // Temps maximal d'attente pour une tâche OCR
+    // Maximum wait time for an OCR task
     private static final long OCR_TIMEOUT_SECONDS = 20;
 
+    /**
+     * Scans an image file and extracts text using OCR.
+     * <p>
+     * This method processes the image through multiple optimizations and
+     * attempts to extract text using different Tesseract configurations.
+     * It runs these operations in parallel for better performance.
+     * </p>
+     *
+     * @param imageFile The image file to scan
+     * @return The extracted text, or an empty string if extraction failed
+     */
     public String scan(File imageFile) {
         String result = "";
         try {
             String imagePath = imageFile.getAbsolutePath();
 
-            // Charger l'image avec opencv
-            // Mat représente une image/matrice de données : rows, cols
+            // Mat represents an image/matrix containing rows and cols of data
             Mat originalImage = Imgcodecs.imread(imagePath);
             if (originalImage.empty()) {
                 System.err.println("ERREUR: Impossible de charger l'image avec OpenCV");
@@ -71,13 +93,13 @@ public class OCRScanner {
             System.out.println("Dimensions: " + originalImage.rows() + "x" + originalImage.cols());
             System.out.println("Type d'image: " + originalImage.type());
 
-            // Optimiser la taille de l'image pour l'OCR
+            // Optimizing the size of the image for the OCR
             Mat optimizedImage = optimizeImageSize(originalImage);
 
-            // Créer une liste limitée de variantes d'image pour l'OCR
+            // Creating a list of limited image variants for the OCR
             List<Mat> processedImages = createLimitedImageVariants(optimizedImage, MAX_IMAGE_VARIANTS);
 
-            // Lancer le traitement OCR en parallèle
+            // Processing the OCR scanning treatment by multi-threading
             List<Future<String>> ocrResults = new ArrayList<>();
 
             for (Mat image : processedImages) {
@@ -86,7 +108,7 @@ public class OCRScanner {
                 }
             }
 
-            // Récupérer les résultats avec timeout
+            // Recover the results within a timeout limit
             List<String> textResults = new ArrayList<>();
 
             for (Future<String> future : ocrResults) {
@@ -103,7 +125,7 @@ public class OCRScanner {
                 }
             }
 
-            // Combiner et retourner les résultats
+            // Combine and return the results
             result = combineResults(textResults);
 
         } catch (Exception e) {
@@ -115,20 +137,27 @@ public class OCRScanner {
     }
 
     /**
-     * Optimise la taille de l'image pour l'OCR
+     * Optimizes image size for optimal OCR performance.
+     * <p>
+     * Resizes the image to have an optimal DPI (dots per inch) of 300,
+     * which is recommended by Tesseract for best OCR results.
+     * </p>
+     *
+     * @param image The original image
+     * @return The optimized image
      */
     private Mat optimizeImageSize(Mat image) {
         /*
-        - Calculer le rapport de mise à l'échelle pour atteindre un DPI optimal
-        - On imagine que l'image est au format A4, environ 210mm de largeur ~= 8.5 inchess pour le DPI (dots per inches)
-        - À l'adresse du github, il est dit que Tesseract est bien plus performant avec un DPI proche de 300
-        - Si une image fait 100 DPI, alors scaleFactor = 300 / 100 = 3.0 → on redimensionne (trop grande sinon)
-        - Si l’image fait déjà 260 DPI, alors scaleFactor = 300 / 260 ≈ 1.15 → pas besoin de redimensionner
+        - Calculate the scaling ratio to reach the optimal DPI
+        - We assume the image is roughly A4 size, about 210mm wide ≈ 8.5 inches for DPI (dots per inch)
+        - According to the GitHub documentation, Tesseract performs significantly better at around 300 DPI
+        - If an image is at 100 DPI, then scaleFactor = 300 / 100 = 3.0 → we resize it (too small otherwise)
+        - If the image is already at 260 DPI, then scaleFactor = 300 / 260 ≈ 1.15 → no need to resize
         */
         double currentDPI = Math.max(image.rows(), image.cols()) / 8.5;
         double scaleFactor = OPTIMAL_DPI / currentDPI;
 
-        // Ne redimensionner que si nécessaire (éviter le redimensionnement inutile)
+        // Only resize if necessary (avoid unnecessary scaling)
         if (scaleFactor < 0.8 || scaleFactor > 1.5) {
             Mat resized = new Mat();
             Size newSize = new Size(image.cols() * scaleFactor, image.rows() * scaleFactor);
@@ -136,131 +165,158 @@ public class OCRScanner {
             return resized;
         }
 
-        // pour ne pas tranformer l'image originale si un autre process travaille sur celle retournée
+        // Clone the image to avoid modifying the original if another process is using it
         return image.clone();
     }
 
     /**
-     * Crée un nombre limité de variantes d'image optimisées pour la vitesse
+     * Creates a limited number of image variants optimized for OCR.
+     * <p>
+     * Generates different variants of the same image with different
+     * processing techniques applied, such as grayscale conversion,
+     * adaptive thresholding, Otsu thresholding, etc.
+     * </p>
+     *
+     * @param originalImage The original image
+     * @param maxVariants   Maximum number of variants to create
+     * @return A list of image variants
      */
     private List<Mat> createLimitedImageVariants(Mat originalImage, int maxVariants) {
         List<Mat> variants = new ArrayList<>();
 
-        // 1. Convertit en niveaux de gris (base pour les autres transformations)
+        // 1. Convert to grayscale (base for other transformations)
         Mat grayImage = new Mat();
-        Imgproc.cvtColor(originalImage, grayImage, Imgproc.COLOR_BGR2GRAY); // blue/green/red convertit en gris
+        Imgproc.cvtColor(originalImage, grayImage, Imgproc.COLOR_BGR2GRAY); // converts blue/green/red to grayscale
         variants.add(grayImage);
 
-        // 2. Si l'éclairage est irrégulier : transformer en noir et blanc
+        // 2. If lighting is uneven: convert to black and white
         Mat adaptiveThreshold = new Mat();
-        // seuil : transformer une image en noir et blanc en fonction de la valeur de la couleur du pixel entre 0 et 255
-        // appliquer un seuil localement à chaque petit voisinage de l'image
-        // utile pour les éclairages suspects : moitié éclairée et moitié sombre par exemple, un seuil unique échouerait
+
+        // thresholding: transforms an image to black and white based on pixel intensity (0 to 255)
+        // applies a local threshold in each small neighborhood of the image
+        // useful for problematic lighting: e.g., one half is bright, the other is dark – a single threshold would fail
         Imgproc.adaptiveThreshold(
                 grayImage,
                 adaptiveThreshold,
-                255, // valeur maximale du blanc donnée au pixel au-dessus du seuil
-                Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C, // algorithme de calcul du seuil
-                Imgproc.THRESH_BINARY, // façon d'appliquer le seuil : si pixel > seuil → blanc, sinon noir
-                11, // taille du voisinage autour de chaque pixel pour calculer le seuil
-                2 // forcer le contraste pour mieux divisier les pixels moins clairs des moins sombres
+                255, // max white value assigned to pixels above the threshold
+                Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C, // algorithm for calculating the threshold
+                Imgproc.THRESH_BINARY, // thresholding method: if pixel > threshold → white, else black
+                11, // size of the neighborhood around each pixel used to calculate the threshold
+                2 // increase contrast to better separate darker from lighter pixels
         );
         variants.add(adaptiveThreshold);
 
         if (variants.size() >= maxVariants) return variants;
 
-        // 3. Seuil d'Otsu - bon pour les images trop claires/sombres : transforme une image en niveaux de noir et blanc
+        // 3. Otsu threshold – good for images that are too bright or too dark: converts grayscale to "blackscale" and "whitescale"
         Mat otsuThreshold = new Mat();
         Imgproc.threshold(
                 grayImage,
                 otsuThreshold,
-                0,    // pas préciser de seuil fixe car Otsu le calcule déjà
-                255,        // valeur maximale du blanc donnée au pixel au-dessus du seuil
+                0,    // no fixed threshold needed, Otsu computes it
+                255,        // max white value assigned to pixels above the threshold
                 Imgproc.THRESH_BINARY | Imgproc.THRESH_OTSU
-                // blanc si pixel > seuil, sinon noir | le seuil est calculé par le traitement d'Otsu
+                // white if pixel > threshold, else black | threshold is computed using Otsu's method
         );
         variants.add(otsuThreshold);
 
         if (variants.size() >= maxVariants) return variants;
 
-        // 4. Redimensionnement x1.5 (utile pour petits caractères)
+        // 4. Resize by x1.5 (useful for small characters)
         Mat scaledImage = new Mat();
         Imgproc.resize(grayImage, scaledImage, new Size(), 1.5, 1.5, Imgproc.INTER_CUBIC);
-        // Interpolation bicubique = algorithme de redimensionnement d'image qui donne des résultats plus nets que
-        // INTER_LINEAR (bilénéaire)
+        // Bicubic interpolation = image resizing algorithm that gives sharper results than INTER_LINEAR (bilinear)
+
         variants.add(scaledImage);
 
         if (variants.size() >= maxVariants) return variants;
 
-        // 5. Amélioration du contraste pour mieux voir la différence entre les lettres et le fond
+        // 5. Enhance contrast to improve distinction between text and background
         Mat enhancedContrastImage = new Mat();
         Core.normalize(grayImage, enhancedContrastImage, 0, 255, Core.NORM_MINMAX);
-        // accentue la différence entre les pixels plus sombres et les plus clairs
+        // increases the difference between darker and lighter pixels
         variants.add(enhancedContrastImage);
 
         return variants;
     }
 
     /**
-     * Exécute l'OCR sur une image avec des paramètres optimisés
+     * Performs OCR on a single image with specified parameters.
+     * <p>
+     * Configures Tesseract with optimal parameters for the given image
+     * and PSM mode, then runs the OCR process.
+     * </p>
+     *
+     * @param image   The image to process
+     * @param psmMode The Page Segmentation Mode to use
+     * @return The extracted text
+     * @throws Exception If OCR processing fails
      */
     private String performOCR(Mat image, int psmMode) throws Exception {
-        // Configurer Tesseract avec des paramètres optimaux pour la vitesse
+        // Configure Tesseract
         Tesseract tesseract = new Tesseract();
 
-        // Définir le chemin des données
+        // Set the data path
         String userDir = System.getProperty("user.dir");
         String tessdataPath = userDir + "\\src\\main\\resources\\data\\";
         System.setProperty("TESSDATA_PREFIX", tessdataPath);
         tesseract.setDatapath(tessdataPath);
 
-        // Définir les langues
+        // Set languages
         tesseract.setLanguage("fra+eng");
 
-        // Optimiser les variables Tesseract pour la vitesse
+        // Optimize Tesseract variables for speed
         tesseract.setVariable("tessedit_char_whitelist",
                 "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-:. ");
         /*
-            3 : traitement par défaut, tesseract détecte automatiquement l'organisation du texte (colonnes, paragraphes...)
-            6 : Supposé être un seul bloc de texte uniforme (utile pour lignes de texte claires)
-            11 : Supposé être beaucoup de petits blocs de texte désorganisés, sans structure
-            --> sert à adapter le comportement de Tesseract à plusieurs cas de figures possibles quant à la structure de l'image
+            3 : Default mode, Tesseract automatically detects the layout of the text (columns, paragraphs, etc.)
+            6 : Assumes a single uniform block of text (useful for clean text lines)
+            11 : Assumes many small disorganized text blocks, no structure
+            --> Used to adapt Tesseract’s behavior to various possible image layouts
 
             private static final int[] PSM_MODES = {6, 11, 3};
         */
         tesseract.setVariable("tessedit_pageseg_mode", String.valueOf(psmMode));
 
-        // Conversion Mat → byte[] → BufferedImage (format lisible par Tesseract)
+        // Convert Mat → byte[] → BufferedImage (format readable by Tesseract)
         MatOfByte matOfByte = new MatOfByte();
         Imgcodecs.imencode(".png", image, matOfByte);
         byte[] byteArray = matOfByte.toArray();
 
-        // Convertir en BufferedImage pour Tesseract
+        // Convert to BufferedImage for Tesseract
         ByteArrayInputStream bis = new ByteArrayInputStream(byteArray);
         BufferedImage bufferedImage = ImageIO.read(bis);
         bis.close();
 
-        // Exécuter l'OCR avec un timeout interne
+        // Execute OCR
         return tesseract.doOCR(bufferedImage);
     }
 
     /**
-     * Combine plusieurs résultats OCR, en donnant la priorité aux textes qui ressemblent à des ISBN
+     * Combines multiple OCR results, prioritizing text that resembles ISBNs.
+     * <p>
+     * If any result contains the string "ISBN", it is returned immediately.
+     * Otherwise, all results are combined.
+     * </p>
+     *
+     * @param results List of OCR results
+     * @return The combined text
      */
     private String combineResults(List<String> results) {
         if (results.isEmpty()) {
             return "";
         }
 
-        // Vérifier chaque résultat individuellement pour un ISBN
+        // Check every single result individually serching for an ISBN
         for (String result : results) {
-            // Si nous trouvons un motif ISBN clair, le retourner immédiatement
+            // If a clear "ISBN" pattern was found, return it directly
             if (result.contains("ISBN")) {
                 return result;
             }
         }
 
         // Si aucun résultat ne contient "ISBN", combiner tous les résultats
+        // If no result containing "ISBN" was found, combine all results
         StringBuilder combinedResult = new StringBuilder();
         for (String result : results) {
             combinedResult.append(result).append("\n");

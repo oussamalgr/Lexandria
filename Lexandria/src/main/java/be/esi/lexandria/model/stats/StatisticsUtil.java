@@ -8,15 +8,22 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Classe utilitaire pour générer des statistiques de lecture.
- * Peut être utilisée depuis les présentateurs (MVP) pour répondre aux clics
- * sur les boutons dans l'interface utilisateur.
+ * Utility class for generating reading statistics.
+ * <p>
+ * This class serves as a bridge between the UI and the statistics generation logic.
  */
 public class StatisticsUtil {
 
     /**
-     * Génère les statistiques de lecture pour un utilisateur et affiche une alerte
-     * informant l'utilisateur du résultat.
+     * Generates reading statistics for a user and displays an alert
+     * informing the user of the result.
+     * <p>
+     * This method creates a ReadingStatisticsGenerator, uses it to generate
+     * statistics, and then displays an appropriate alert to the user based
+     * on the success or failure of the operation.
+     * </p>
+     *
+     * @param dataAccessFacade The data access facade used to retrieve reading statistics
      */
     public void generateStatistics(DataAccessFacade dataAccessFacade) {
         try {
@@ -29,9 +36,12 @@ public class StatisticsUtil {
     }
 
     /**
-     * Affiche une alerte informant l'utilisateur que la génération a réussi.
+     * Displays an alert informing the user that the statistics generation succeeded.
+     * <p>
+     * The alert includes the name of the generated CSV file.
+     * </p>
      *
-     * @param filePath Chemin vers le fichier généré
+     * @param filePath Path to the generated CSV file
      */
     private static void showSuccessAlert(String filePath) {
         Alert alert = new Alert(AlertType.INFORMATION);
@@ -43,9 +53,13 @@ public class StatisticsUtil {
     }
 
     /**
-     * Affiche une alerte informant l'utilisateur qu'une erreur est survenue.
+     * Displays an alert informing the user that an error occurred during
+     * statistics generation.
+     * <p>
+     * The alert includes the error message.
+     * </p>
      *
-     * @param errorMessage Message d'erreur à afficher
+     * @param errorMessage The error message to display
      */
     private static void showErrorAlert(String errorMessage) {
         Alert alert = new Alert(AlertType.ERROR);
