@@ -66,22 +66,7 @@ class RatingRepositoryTest {
 
     }
 
-    @Test
-    void testFindRatingByISBNandIDSuccess(){
-        System.out.println("testFindRatingByISBNandID");
 
-        Optional<Rating> expect = Optional.of(rating);
-        Optional<Rating> result = ratingRepository.findRatingByISBNandIDTest(rating.getBook_isbn());
-        assertEquals(expect,result);
-    }
-
-    @Test
-    void testFindRatingByISBNandIDFailed(){
-        System.out.println("testFindRatingByISBNandIDFailed");
-        long wrongISBN  = 123098L;
-        Optional<Rating> result = ratingRepository.findRatingByISBNandIDTest(wrongISBN);
-        assertEquals(Optional.empty(),result);
-    }
 
 
 

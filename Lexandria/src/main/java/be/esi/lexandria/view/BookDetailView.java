@@ -33,7 +33,7 @@ public class BookDetailView {
 
     private Label suggestions;
 
-    private Label statut;
+    private Label status;
 
     private TextArea commentField;
 
@@ -54,7 +54,7 @@ public class BookDetailView {
 
     public void setUiControls(ImageView cover,Label title,Label summary,Label author,
                               HBox booksContainer, Label publisher, Label total_pages,Label suggestions,
-                              Label statut,VBox comments,TextArea commentField,Label currentPage,Label secondTitle,
+                              Label status,VBox comments,TextArea commentField,Label currentPage,Label secondTitle,
                               Label startRead, Label endRead,Label settings){
         this.title = title;
         this.cover = cover;
@@ -64,7 +64,7 @@ public class BookDetailView {
         this.publisher = publisher;
         this.total_pages = total_pages;
         this.suggestions = suggestions;
-        this.statut = statut;
+        this.status = status;
         this.commentView = comments;
         this.commentField = commentField;
         this.currentPage = currentPage;
@@ -92,8 +92,8 @@ public class BookDetailView {
         commentView.getChildren().add(box);
     }
 
-    public void updateStatutInfo(String msg){
-        statut.setText("Status : " + msg);
+    public void updateStatusInfo(String msg){
+        status.setText("Status : " + msg);
     }
 
 
@@ -107,9 +107,7 @@ public class BookDetailView {
 
     }
 
-    public void addEmptyMsgtoBookContainer(VBox vbox){
-        booksContainer.getChildren().add(vbox);
-    }
+
 
     public void showAlert(Alert.AlertType type,String title,String content){
         Alert alert = new Alert(type);

@@ -462,7 +462,7 @@ public class BookDetailPresenter {
             if (selectedStatus != null) {
                 boolean updated = dataAccessFacade.updateStatus(bookdetail.isbn(), selectedStatus);
                 if (updated) {
-                    detailView.updateStatutInfo(convertingEnum(selectedStatus));
+                    detailView.updateStatusInfo(convertingEnum(selectedStatus));
                     updateBookDetails(bookdetail);
                     modalStage.close();
                 } else {

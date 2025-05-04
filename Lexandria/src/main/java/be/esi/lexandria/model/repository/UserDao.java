@@ -9,10 +9,20 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Data Access Object (DAO) class for interacting with the "users" table in the database.
+ * This class provides methods for saving, retrieving, and deleting user data.
+ *
+ */
 public class UserDao {
     private Connection connection;
 
 
+    /**
+     * Constructor that initializes the connection to the database.
+     *
+     * @param connection the database connection
+     */
     public UserDao(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "connection required");
     }
@@ -35,7 +45,14 @@ public class UserDao {
 
     }
 
-
+    /**
+     * Saves a new user to the database.
+     *
+     * <p>If the user already exists (checked by their username), the save operation will not be executed.</p>
+     *
+     * @param user the user to save
+     * @return true if the user was successfully saved, false if the user already exists or there was an error
+     */
     boolean save(UserDTO user) {
         if (findUser(user.getPseudo())) {
             return false;
@@ -56,6 +73,11 @@ public class UserDao {
         }
     }
 
+    /**
+     * Retrieves all users from the "users" table.
+     *
+     * @return a list of all users, or empty List
+     */
     List<UserDTO> findAll() {
         List<UserDTO> users = new ArrayList<>();
         String SQLQuery = "select * from users";
@@ -70,11 +92,17 @@ public class UserDao {
             }
 
         } catch (SQLException ex) {
-            return null;
+            System.err.println("Error : " + ex);
         }
         return users;
     }
 
+    /**
+     * Deletes a user from the database by their username.
+     *
+     * @param username the username of the user to delete
+     * @return true if the user was successfully deleted, false otherwise
+     */
     boolean delete(String username) {
         String SQLQuery = """
                 DELETE FROM users
@@ -90,6 +118,12 @@ public class UserDao {
     }
 
 
+    /**
+     * Retrieves the credentials (username, hashed password, and salt) of a user by their pseudo (username).
+     *
+     * @param pseudo the pseudo (username) of the user
+     * @return an Optional containing the user if found, or an empty Optional if not
+     */
      Optional<UserDTO> findCredentialsByPseudo(String pseudo) {
         String SQLQuery = "select * from users where lower(pseudo) = lower(?)";
         try {
@@ -111,7 +145,12 @@ public class UserDao {
         }
     }
 
-
+    /**
+     * Retrieves the user ID for a given username.
+     *
+     * @param username the username to find the ID for
+     * @return the user ID if found, or 0 if an error occurs or the user does not exist
+     */
     int findIDByPseudo(String username){
         String SQLQuery = "select num_user from users where lower(pseudo) like lower(?)";
         try{
