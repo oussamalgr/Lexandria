@@ -129,24 +129,26 @@ public class RatingDAO {
 
     boolean delete(long isbn) {
         String sql = "DELETE FROM rating WHERE book_isbn = ?";
-        boolean result = false;
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setLong(1, isbn);
-            stmt.executeUpdate();
-            result = true;
+            int rowDeleted = stmt.executeUpdate();
+            return rowDeleted >0;
         } catch (SQLException e) {
             System.out.println("=".repeat(100));
             System.out.println("delete RatingDao : " + e.getMessage());
             System.out.println("=".repeat(100));
         }
-        return result;
+        return false;
     }
 
 
 
 
+/*
 
     List<Book> ratingRecommandations() {
         return new ArrayList<>();
     }
+     */
+
 }

@@ -27,6 +27,19 @@ public class DataAccessFacade {
         this.ratingRepository = new RatingRepository();
     }
 
+    /**
+     * Constructor intended to be used only for testing purposes.
+     * Allows injection of mock for unit testing scenarios.
+     *
+     */
+    DataAccessFacade(BookRepository bookRepository,UserManager userManager,CommentRepository commentRepository,RatingRepository ratingRepository, UserBookRepository userBookRepository){
+        this.bookRepository = bookRepository;
+        this.userManager =  userManager;
+        this.commentRepository = commentRepository;
+        this.ratingRepository = ratingRepository;
+        this.userBookRepository = userBookRepository;
+    }
+
     public boolean login(String username, String password) {
         boolean isConnected = userManager.authenticate(username, password);
         if(isConnected){
@@ -59,21 +72,6 @@ public class DataAccessFacade {
 
 
 
-    /*
-
-    public List<Book> findUserBookByTitle(String title) {
-        return userBookRepository.findByTitle(title);
-    }
- */
-    public List<Book> findUserBookByAuhtor(String author) {
-        return userBookRepository.findByAuthor(author);
-    }
-
-
-    public List<Book> findToReadBooks() {
-        return userBookRepository.findToReadBooks();
-    }
-
     public List<Book> findFinishedBooks() {
         return userBookRepository.findFinishedBooks();
     }
@@ -89,6 +87,8 @@ public class DataAccessFacade {
     public List<Book> findFavoriteBooks() {
         return userBookRepository.findFavoriteBooks();
     }
+
+
 
     public boolean saveUserBook(UserBook book){
         return userBookRepository.save(book);
@@ -110,8 +110,8 @@ public class DataAccessFacade {
         return userBookRepository.updateCurrentPage(isbn, currentPage);
     }
 
-    public boolean updateRating(long isbn, int romance, int fun, int fantasy, int thriller, int educational, int originality) {
-        return userBookRepository.updateRating(isbn, romance, fun, fantasy, thriller, educational, originality);
+    public boolean updateRating(Rating rating) {
+        return userBookRepository.updateRating(rating);
     }
     
     public boolean update_date_started(long isbn, LocalDate date_started) {
@@ -134,9 +134,6 @@ public class DataAccessFacade {
         return bookRepository.findAll();
     }
 
-    public List<Book> findBookByTitle(String title) {
-        return bookRepository.findByTitle(title);
-    }
 
     public Optional<Book> findBookById(long isbn) {
         return bookRepository.findByID(isbn);
@@ -146,13 +143,8 @@ public class DataAccessFacade {
         return bookRepository.findByAuthor(author);
     }
 
-    public List<Book> findByAuthorAndTitle(String author, String title) {
-        return bookRepository.findByAuthorAndTitle(author, title);
-    }
 
-    public boolean deleteBook(long isbn) {
-        return bookRepository.delete(isbn);
-    }
+
 
     public List<Comment> findAllCommentByISBN(long isbn){
         return commentRepository.findAllbyISBN(isbn);
@@ -162,29 +154,14 @@ public class DataAccessFacade {
         return commentRepository.save(comment);
     }
 
-    public List<Comment> findAllComments() {
-        return commentRepository.findAll();
-    }
 
-    public Optional<Comment> findCommentById(int id) {
-        return commentRepository.findById(id);
-    }
-
-    public boolean deleteComment(int id) {
-        return commentRepository.delete(id);
-    }
 
     public boolean saveRate(Rating rating){
         return ratingRepository.save(rating);
     }
 
-    public List<Rating> findRatingById(long isbn) {
-        return ratingRepository.findById(isbn);
-    }
 
-    public boolean deleteRating(long isbn) {
-        return ratingRepository.delete(isbn);
-    }
+
 
     public LocalDate getStartedBookDate(long isbn){
         Optional<UserBook> optionalUserBook = userBookRepository.findUserBookByID(isbn);
@@ -195,7 +172,5 @@ public class DataAccessFacade {
         Optional<UserBook> optionalUserBook = userBookRepository.findUserBookByID(isbn);
         return optionalUserBook.map(UserBook::getDate_finished).orElse(null);
     }
-    public Optional<Rating> findByISBNandID(long isbn){
-        return ratingRepository.findRatingByIsbnandID(isbn);
-    }
+
 }

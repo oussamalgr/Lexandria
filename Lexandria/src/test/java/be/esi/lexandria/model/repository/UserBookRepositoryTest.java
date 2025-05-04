@@ -173,12 +173,10 @@ class UserBookRepositoryTest {
     void testUpdateRatingSuccess() {
         System.out.println("testUpdateRatingSuccess");
         Rating rating = new Rating(book.isbn(), 5, 5, 5, 5, 5, 5, CURRENT_USER);
-        when(userBookDao.updateRating(rating.getBook_isbn(), USERNAME, rating.getRomance_rating(),
-                rating.getFun_rating(), rating.getFantasy_rating(), rating.getThriller_rating(), rating.getEducational_rating(), rating.getOriginal_rating())).thenReturn(true);
-        boolean result = userBookRepository.updateRating(rating.getBook_isbn(), rating.getRomance_rating(), rating.getFun_rating(), rating.getFantasy_rating(), rating.getThriller_rating(), rating.getEducational_rating(), rating.getOriginal_rating());
+        when(userBookDao.updateRating(rating)).thenReturn(true);
+        boolean result = userBookRepository.updateRating(rating);
         assertTrue(result);
-        verify(userBookDao, times(1)).updateRating(rating.getBook_isbn(), USERNAME, rating.getRomance_rating(),
-                rating.getFun_rating(), rating.getFantasy_rating(), rating.getThriller_rating(), rating.getEducational_rating(), rating.getOriginal_rating());
+        verify(userBookDao, times(1)).updateRating(rating);
 
     }
 
@@ -187,13 +185,10 @@ class UserBookRepositoryTest {
         System.out.println("testUpdateRatingFailed");
         long isbn = 111111L;
         Rating rating = new Rating(isbn, 5, 5, 5, 5, 5, 5, CURRENT_USER);
-        when(userBookDao.updateRating(rating.getBook_isbn(), USERNAME, rating.getRomance_rating(),
-                rating.getFun_rating(), rating.getFantasy_rating(), rating.getThriller_rating(), rating.getEducational_rating(), rating.getOriginal_rating())).thenReturn(false);
-        boolean result = userBookRepository.updateRating(rating.getBook_isbn(), rating.getRomance_rating(), rating.getFun_rating(), rating.getFantasy_rating(), rating.getThriller_rating(), rating.getEducational_rating(), rating.getOriginal_rating());
+        when(userBookDao.updateRating(rating)).thenReturn(false);
+        boolean result = userBookRepository.updateRating(rating);
         assertFalse(result);
-        verify(userBookDao, times(1)).updateRating(rating.getBook_isbn(), USERNAME, rating.getRomance_rating(),
-                rating.getFun_rating(), rating.getFantasy_rating(), rating.getThriller_rating(), rating.getEducational_rating(), rating.getOriginal_rating());
-
+        verify(userBookDao, times(1)).updateRating(rating);
     }
 
     @Test

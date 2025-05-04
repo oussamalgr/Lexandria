@@ -861,7 +861,7 @@ public class MainPresenter {
 
     private void openBookDetail(Book book){
         BookDetailView bookDetailView = new BookDetailView(view.getStage());
-        BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,view.getStage(),book);
+        BookDetailPresenter bookDetailPresenter = new BookDetailPresenter(bookDetailView,dataAccessFacade,book);
     }
 
 

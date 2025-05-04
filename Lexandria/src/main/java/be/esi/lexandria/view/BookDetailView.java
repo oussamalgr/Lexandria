@@ -46,7 +46,6 @@ public class BookDetailView {
     private Label settings;
 
     public BookDetailView(Stage stage){
-
         this.stage = stage;
     }
 
@@ -151,5 +150,12 @@ public class BookDetailView {
       settings.setStyle("-fx-cursor: hand;");
 
   }
+
+    public void closeThread(Runnable cleanup) {
+        stage.setOnCloseRequest(event -> cleanup.run());
+    }
+
+
+
 
 }

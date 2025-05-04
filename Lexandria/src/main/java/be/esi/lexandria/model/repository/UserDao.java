@@ -17,24 +17,19 @@ public class UserDao {
         this.connection = Objects.requireNonNull(connection, "connection required");
     }
 
-    Optional<UserDTO> findUser(String username) {
+    private boolean findUser(String username) {
         String SQLQuery = "SELECT * FROM users WHERE LOWER(pseudo) = LOWER(?)";
         try {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
             pstmt.setString(1, username);
             ResultSet result = pstmt.executeQuery();
             {
-                if (!result.next()) {
-                    return Optional.empty();
-                }
-                String pseudo = result.getString("pseudo");
-                String profilePicture = result.getString("profile_picture");
-                UserDTO user = new UserDTO( pseudo, profilePicture);
-                return Optional.of(user);
+
+                return result.next();
             }
 
         } catch (SQLException e) {
-            return Optional.empty();
+            return false;
         }
 
 
@@ -42,7 +37,7 @@ public class UserDao {
 
 
     boolean save(UserDTO user) {
-        if (findUser(user.getPseudo()).isPresent()) {
+        if (findUser(user.getPseudo())) {
             return false;
         }
         String SQLQuery = """
@@ -123,8 +118,7 @@ public class UserDao {
             PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
             pstmt.setString(1,username);
             ResultSet result = pstmt.executeQuery();
-            int num_user = result.getInt("num_user");
-            return num_user;
+            return result.getInt("num_user");
         }catch (SQLException e){
             return 0;
         }

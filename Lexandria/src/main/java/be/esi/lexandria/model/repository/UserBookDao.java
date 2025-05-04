@@ -1,6 +1,7 @@
 package be.esi.lexandria.model.repository;
 
 import be.esi.lexandria.model.dto.Book;
+import be.esi.lexandria.model.dto.Rating;
 import be.esi.lexandria.model.dto.UserBook;
 
 import java.sql.Connection;
@@ -25,8 +26,11 @@ public class UserBookDao {
         this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     }
-
-
+    /**
+     * Save an userbook to the database
+     * @param userBook userbook to be saved
+     * @return true if successfully saved, false otherwise
+     */
     boolean save(UserBook userBook) {
 
         String SQLQuery = """
@@ -44,7 +48,12 @@ public class UserBookDao {
         }
     }
 
-
+    /**
+     * Retrieves a book belonging to the current user by its ID (ISBN)
+     * @param ISBN - ID of the book
+     * @param current_user - Username of the logged-in user
+     * @return a book if found, Optional.empty() if not
+     */
     Optional<Book> findByID(long ISBN, String current_user) {
         String SQLQuery = """
                 SELECT b.isbn,b.title,b.author,b.description,b.total_pages,b.cover_images,b.publishers,b.publish_date,b.added_date
@@ -85,6 +94,11 @@ public class UserBookDao {
     }
 
 
+    /**
+     * Retrieves all books belonging to the current_user
+     * @param current_user - Username of the logged-in user
+     * @return a list of books
+     */
     List<Book> findAll(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -124,7 +138,11 @@ public class UserBookDao {
         return books;
     }
 
-
+    /**
+     * Retrieves all 'TO_READ' books from the current user's library
+     * @param current_user - Username of the logged-in user
+     * @return a list of books
+     */
     List<Book> findToReadBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -163,7 +181,11 @@ public class UserBookDao {
         }
         return books;
     }
-
+    /**
+     * Retrieves all 'FINISHED' books from the current user's library
+     * @param current_user - Username of the logged-in user
+     * @return a list of books
+     */
     List<Book> findFinishedBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -204,6 +226,11 @@ public class UserBookDao {
         return books;
     }
 
+    /**
+     * Retrieves all 'ABANDONED' books from the current user's library
+     * @param current_user - Username of the logged-in user
+     * @return a list of books
+     */
     List<Book> findAbandonedBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -243,7 +270,11 @@ public class UserBookDao {
         }
         return books;
     }
-
+    /**
+     * Retrieves all 'IN-PROGRESS' books from the current user's library
+     * @param current_user - Username of the logged-in user
+     * @return a list of books
+     */
     List<Book> findInProgressBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -284,6 +315,11 @@ public class UserBookDao {
         return books;
     }
 
+    /**
+     * Retrieves all 'favorite' books from the current user's library
+     * @param current_user - Username of the logged-in user
+     * @return a list of books
+     */
     List<Book> findFavoriteBooks(String current_user) {
         List<Book> books = new ArrayList<>();
         String SQLQuery = """
@@ -324,6 +360,13 @@ public class UserBookDao {
         return books;
     }
 
+    /**
+     * Updates the current page of a specified book in the user's library
+     * @param ISBN - unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @param current_page - new page number to be set
+     * @return true if the update was successful, false otherwise
+     */
     boolean updateCurrentPage(long ISBN, String current_user, int current_page) {
         String SQLQuery = """
                 UPDATE userbook
@@ -345,6 +388,14 @@ public class UserBookDao {
         }
     }
 
+
+    /**
+     * Updates the favorite status of a specified book in the user's library
+     * @param isFavorite - status to set (0 for not favorite, 1 for favorite)
+     * @param ISBN - unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @return true if the update was successful, false if the update failed or if the isFavorite value is invalid
+     */
     boolean updateFavorite(int isFavorite, long ISBN, String current_user) {
         if(isFavorite > 1 || isFavorite < 0){
             return false;
@@ -365,7 +416,13 @@ public class UserBookDao {
         }
 
     }
-
+    /**
+     * Updates the reading status of a specified book in the user's library
+     * @param readingStatus - The new reading status to be set
+     * @param ISBN - Unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @return true if the update was successful, false otherwise
+     */
     boolean updateStatus(ReadingStatus readingStatus, long ISBN, String current_user) {
 
 
@@ -386,7 +443,12 @@ public class UserBookDao {
 
     }
 
-    boolean updateRating(long ISBN, String current_user, int romance_rating, int fun_rating, int fantasy_rating, int thriller_rating, int educational_rating, int originality_rating) {
+    /**
+     * Updates all rating categories for a book in the user's library using a Rating object
+     * @param rating - Rating object containing all rating values and identification data
+     * @return true if the update was successful, false otherwise
+     */
+    boolean updateRating(Rating rating) {
 
         String SQLQuery = """
                 UPDATE userbook
@@ -396,17 +458,17 @@ public class UserBookDao {
                     thriller_rating = ?,
                     educational_rating = ?,
                     originality_rating = ?
-                WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?);
+                WHERE isbn = ? AND num_user = ?;
                 """;
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
-            pstmt.setInt(1, romance_rating);
-            pstmt.setInt(2, fun_rating);
-            pstmt.setInt(3, fantasy_rating);
-            pstmt.setInt(4, thriller_rating);
-            pstmt.setInt(5, educational_rating);
-            pstmt.setInt(6, originality_rating);
-            pstmt.setLong(7, ISBN);
-            pstmt.setString(8, current_user);
+            pstmt.setInt(1,rating.getRomance_rating());
+            pstmt.setInt(2, rating.getFun_rating());
+            pstmt.setInt(3, rating.getFantasy_rating());
+            pstmt.setInt(4, rating.getThriller_rating());
+            pstmt.setInt(5, rating.getEducational_rating());
+            pstmt.setInt(6, rating.getOriginal_rating());
+            pstmt.setLong(7, rating.getBook_isbn());
+            pstmt.setInt(8, rating.getIdUser());
             int rows_updated = pstmt.executeUpdate();
             return rows_updated > 0;
         } catch (SQLException ex) {
@@ -416,6 +478,13 @@ public class UserBookDao {
     }
 
 
+    /**
+     * Updates the start Reading date of reading for a specified book in the user's library
+     * @param ISBN - Unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @param date_started - Date when the user started reading the book
+     * @return true if the update was successful, false otherwise
+     */
     boolean update_date_started(long ISBN, String current_user, LocalDate date_started) {
         String SQLQuery = """
                 UPDATE userbook
@@ -433,7 +502,13 @@ public class UserBookDao {
             return false;
         }
     }
-
+    /**
+     * Updates the completion date for a specified book in the user's library
+     * @param ISBN - Unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @param date_finished - Date when the user finished reading the book
+     * @return true if the update was successful, false otherwise
+     */
     boolean update_date_finished(long ISBN, String current_user, LocalDate date_finished) {
 
         String SQLQuery = """
@@ -453,7 +528,12 @@ public class UserBookDao {
         }
     }
 
-
+    /**
+     * Retrieves the reading status of a specified book in the user's library
+     * @param ISBN - Unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @return ReadingStatus object if found, null otherwise
+     */
     ReadingStatus getStatus(long ISBN, String current_user) {
 
         String SQLQuery = "SELECT status_id  FROM userbook WHERE isbn = ? AND num_user = (select num_user from users  where pseudo = ?)";
@@ -481,7 +561,12 @@ public class UserBookDao {
         }
     }
 
-
+    /**
+     * Removes a book from the user's library
+     * @param ISBN - Unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @return true if the book was successfully removed, false otherwise
+     */
     boolean delete(long ISBN, String current_user) {
 
 
@@ -497,6 +582,12 @@ public class UserBookDao {
         }
     }
 
+    /**
+     * Retrieves detailed information about a book in the user's library including ReadingStatus ratings,preferences,...
+     * @param ISBN - Unique identifier of the book
+     * @param current_user - Username of the logged-in user
+     * @return Optional containing the UserBook with all user-specific data if found, empty Optional otherwise
+     */
     Optional<UserBook> findUserBookByID(long ISBN, String current_user) {
         String SQLQuery = """
                 SELECT *

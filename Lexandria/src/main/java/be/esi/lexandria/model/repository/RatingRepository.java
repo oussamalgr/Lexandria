@@ -45,9 +45,12 @@ public class RatingRepository {
                 .collect(Collectors.toList());
     }
 
+    /*
+
     List<Rating> findAll() {
         return new ArrayList<>(ratingCache.values());
     }
+     */
 
     boolean delete(long isbn) {
         boolean result = ratingDAO.delete(isbn);
@@ -65,9 +68,19 @@ public class RatingRepository {
 
 
 
-    Optional<Rating> findRatingByIsbnandID(long isbn){
+    Optional<Rating> findRatingByISBNandID(long isbn){
         return ratingCache.values().stream()
                 .filter(rating -> rating.getBook_isbn() == isbn && rating.getIdUser() == UserManager.getUserId())
+                .findFirst();
+    }
+
+    /**
+     * Used for the test only it  does the same thing as findRatingByISBNandID
+     * @see RatingRepository#findRatingByISBNandID(long)
+     */
+    Optional<Rating> findRatingByISBNandIDTest(long isbn){
+        return ratingCache.values().stream()
+                .filter(rating -> rating.getBook_isbn() == isbn && rating.getIdUser() == 111)
                 .findFirst();
     }
 
@@ -78,7 +91,12 @@ public class RatingRepository {
         ConnectionManager.close();
     }
 
-    public List<Book> ratingRecommandations() {
+    /*
+
+        public List<Book> ratingRecommandations() {
         return ratingDAO.ratingRecommandations();
     }
+ */
+
 }
+

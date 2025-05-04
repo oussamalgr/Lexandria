@@ -1,17 +1,13 @@
 package be.esi.lexandria.model.dto;
 
+import java.util.Objects;
+
 public class UserDTO {
 
-    private int number;
     private String pseudo;
-    private String profile_picture;
     private String hashedPassword;
     private String salt;
 
-    public UserDTO(String pseudo, String profile_picture) {
-        this.pseudo = pseudo;
-        this.profile_picture = profile_picture;
-    }
 
     public UserDTO(String pseudo, String hashedPassword, String salt) {
         this.pseudo = pseudo;
@@ -35,9 +31,20 @@ public class UserDTO {
     @Override
     public String toString() {
         return "UserDTO{" +
-                "number=" + number +
                 ", pseudo='" + pseudo + '\'' +
-                ", profile_picture='" + profile_picture + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        UserDTO userDTO = (UserDTO) o;
+        return Objects.equals(pseudo, userDTO.pseudo) && Objects.equals(hashedPassword, userDTO.hashedPassword) && Objects.equals(salt, userDTO.salt);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pseudo, hashedPassword, salt);
     }
 }

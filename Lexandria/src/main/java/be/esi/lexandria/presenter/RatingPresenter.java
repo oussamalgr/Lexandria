@@ -86,7 +86,7 @@ public class RatingPresenter {
         int fantasy_rating = ratingView.getFantasy_rating();
         int romance_rating = ratingView.getRomance_rating();
         Rating rating = new Rating(ISBN,romance_rating,thriller_rating,fantasy_rating,fun_rating,educational_rating,originality_rating, UserManager.getUserId());
-        if(dataAccessFacade.updateRating(ISBN,romance_rating,fun_rating,fantasy_rating,thriller_rating,educational_rating,originality_rating)){
+        if(dataAccessFacade.updateRating(rating)){
             dataAccessFacade.saveRate(rating);
             ratingView.closeStage();
         }else{

@@ -48,7 +48,7 @@ import static javafx.stage.Modality.WINDOW_MODAL;
 
 public class BookDetailPresenter {
 
-    @FXML private ImageView couverture;
+    @FXML private ImageView cover;
     @FXML private Label title;
     @FXML private Label summary;
     @FXML private Label author;
@@ -72,14 +72,12 @@ public class BookDetailPresenter {
     private final DataAccessFacade dataAccessFacade;
     private ExecutorService imageLoadExecutor;
     private ExecutorService executor;
-    private Stage detailStage;
     private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
     private final int BOOKS_PER_PAGE = 6;
 
-    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Stage stage, Book book) {
+    public BookDetailPresenter(BookDetailView view, DataAccessFacade dataAccessFacade, Book book) {
         this.detailView = view;
         this.dataAccessFacade = dataAccessFacade;
-        this.detailStage = stage;
         this.bookdetail = book;
         loadFXML();
     }
@@ -91,7 +89,7 @@ public class BookDetailPresenter {
             loader.setController(this);
             Parent root = loader.load();
             Scene scene = new Scene(root, 1500, 800);
-            detailView.setUiControls(couverture, title, summary, author, booksContainer, publisher,
+            detailView.setUiControls(cover, title, summary, author, booksContainer, publisher,
                     total_pages, suggestions, statut, commentView, commentField, currentPage,
                     secondTitle, startRead, endRead, settings);
             detailView.show(scene);
@@ -99,8 +97,7 @@ public class BookDetailPresenter {
             // créée 3 threads => utile pour charger les images
             imageLoadExecutor = Executors.newFixedThreadPool(3);
             loadDataAsync();
-            detailStage.setOnCloseRequest(event -> cleanup());
-
+            detailView.closeThread(this::cleanup);
         } catch (IOException e) {
             e.printStackTrace();
             System.err.println("Erreur lors du chargement  de la vue de connexion: " + e.getMessage());
@@ -132,9 +129,12 @@ public class BookDetailPresenter {
             detailView.setBookInfo(book.title(), book.summary(), book.author(), book.publishers(), book.nbPages(),
                     curr_page, started_book_read, ended_book_read);
 
-            String imageUrl = book.image() == null ? DEFAULT_COVER : book.image();
-            loadImageAsync(couverture, imageUrl);
+            String imageUrl = (book.image() == null || book.image().isEmpty()) ? DEFAULT_COVER : book.image();
+            System.out.println("Cover : "+cover);
+            System.out.println("imageUrl" + imageUrl);
+            loadImageAsync(cover, imageUrl);
         } catch (Exception e) {
+            detailView.showAlert(Alert.AlertType.ERROR,"Erreur","Erreur lors de la mise à jour de l'interface");
             System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
         }
     }
@@ -196,7 +196,6 @@ public class BookDetailPresenter {
             VBox bookBox = createBookBox(book);
             detailView.addBookToContainer(bookBox);
         }
-
         // Ajouter le bouton de rafraîchissement aléatoire seulement si nous avons plus de livres que BOOKS_PER_PAGE
         if (authorBooks.size() > BOOKS_PER_PAGE) {
             VBox randomButton = createRandomRefreshButton();
@@ -299,7 +298,7 @@ public class BookDetailPresenter {
     private void showModalToSaveBook(Book book) {
         Stage modalStage = new Stage();
         modalStage.setTitle("Sauvegarder le livre ");
-        modalStage.initOwner(detailStage);
+        modalStage.initOwner(detailView.getStage());
         modalStage.initModality(WINDOW_MODAL);
 
         Label header = new Label("Voulez-vous ajouter ce livre à votre bibliothéque ?");
@@ -348,7 +347,7 @@ public class BookDetailPresenter {
     private void showModalToRedirectToOtherBookDetail(Book book) {
         Stage modalStage = new Stage();
         modalStage.setTitle("Redirection vers un autre livre");
-        modalStage.initOwner(detailStage);
+        modalStage.initOwner(detailView.getStage());
         modalStage.initModality(WINDOW_MODAL);
 
         Label header = new Label("Souhaitez-vous voir les details de ce livre ?");
@@ -443,7 +442,7 @@ public class BookDetailPresenter {
     private void showUpdateStatusModal() {
         Stage modalStage = new Stage();
         modalStage.setTitle("Modifier le statut de lecture");
-        modalStage.initOwner(detailStage);
+        modalStage.initOwner(detailView.getStage());
         modalStage.initModality(WINDOW_MODAL);
 
         Label header = new Label("Sélectionnez un nouveau statut");
@@ -514,7 +513,7 @@ public class BookDetailPresenter {
     private void showUpDeleteBookModal() {
         Stage modalStage = new Stage();
         modalStage.setTitle("Suppression d'un livre");
-        modalStage.initOwner(detailStage);
+        modalStage.initOwner(detailView.getStage());
         modalStage.initModality(WINDOW_MODAL);
 
         Label header = new Label("Êtes-vous sûr de vouloir supprimer " + bookdetail.title() + " de votre bibliothéque ?");
@@ -563,7 +562,7 @@ public class BookDetailPresenter {
     private void backToMain() {
         cleanup();
         Stage mainStage = new Stage();
-        MainView mainView = new MainView(detailStage);
+        MainView mainView = new MainView(detailView.getStage());
         MainPresenter mainPresenter = new MainPresenter(mainView, dataAccessFacade);
 
     }
@@ -754,7 +753,7 @@ public class BookDetailPresenter {
     private void rateBook() {
         Stage modalStage = new Stage();
         modalStage.setTitle(" noter le livre ");
-        modalStage.initOwner(detailStage);
+        modalStage.initOwner(detailView.getStage());
         modalStage.initModality(WINDOW_MODAL);
         RatingView ratingView = new RatingView(modalStage);
         RatingPresenter ratingPresenter = new RatingPresenter(bookdetail.isbn(), dataAccessFacade, modalStage, ratingView);
@@ -795,7 +794,7 @@ public class BookDetailPresenter {
     private void openSettings() {
         Stage modalStage = new Stage();
         modalStage.setTitle("Paramètres");
-        modalStage.initOwner(detailStage);
+        modalStage.initOwner(detailView.getStage());
         modalStage.initModality(WINDOW_MODAL);
 
         Label header = new Label("Configuration de votre livre");
