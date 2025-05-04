@@ -11,6 +11,13 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+/**
+ * The {@code UserBookRepository} class manages user-specific book data,
+ * providing methods to categorize and cache books based on their reading status
+ * (e.g., finished, to-read, in-progress, abandoned, and favorite) and more.
+ * It interacts with the {@link UserBookDao} for database operations and uses caching
+ * to reduce database queries and improve performance.
+ */
 public class UserBookRepository {
     private final UserBookDao userBookDao;
     private final Map<Long, Book> bookCache;
@@ -21,6 +28,11 @@ public class UserBookRepository {
     private final Map<Long, Book> favoriteCache;
     private String current_user;
 
+
+    /**
+     * Constructs a {@code UserBookRepository} instance, initializing the necessary
+     * data access objects, caches, and loading the user's book data into memory.
+     */
     UserBookRepository() {
         this.current_user = UserManager.getUsername();
         Connection connection = ConnectionManager.getConnection();

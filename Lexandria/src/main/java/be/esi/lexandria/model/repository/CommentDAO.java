@@ -10,15 +10,32 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+
+/**
+ * Data Access Object (DAO) for managing comments in the database.
+ * Provides methods for performing CRUD (Create, Read, Update, Delete) operations on comment data.
+ */
 public class CommentDAO {
     private final Connection connection;
     private final DateTimeFormatter formatter;
 
+    /**
+     * Constructs a new CommentDAO with the given database connection.
+     *
+     * @param connection the database connection to be used for SQL queries
+     */
     public CommentDAO(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "Connection is required");
         this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     }
 
+    /**
+     * Saves a comment to the database. If the comment already exists (based on its ID),
+     * it will be updated, otherwise a new comment will be inserted.
+     *
+     * @param comment the comment to be saved
+     * @return the ID of the saved comment if successful, -1 otherwise
+     */
     int save(Comment comment) {
         String sql = "SELECT COUNT(*) FROM Comments WHERE id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -64,6 +81,12 @@ public class CommentDAO {
         return -1;
     }
 
+    /**
+     * Updates an existing comment in the database.
+     *
+     * @param comment the comment to be updated
+     * @return the number of rows affected by the update
+     */
     int update(Comment comment) {
         String sql = """
                 UPDATE Comments
@@ -86,6 +109,11 @@ public class CommentDAO {
         }
     }
 
+    /**
+     * Retrieves all comments from the database.
+     *
+     * @return a list of all comments
+     */
     List<Comment> findAll() {
         List<Comment> comments = new ArrayList<>();
         String sql = "SELECT * FROM Comments";
@@ -102,6 +130,12 @@ public class CommentDAO {
         return comments;
     }
 
+    /**
+     * Retrieves a comment by its ID.
+     *
+     * @param id the ID of the comment to retrieve
+     * @return an Optional containing the comment if found, otherwise Optional.empty()
+     */
     Optional<Comment> findById(int id) {
         String sql = "SELECT * FROM Comments WHERE id = ?";
         Comment comment = null;
@@ -120,7 +154,12 @@ public class CommentDAO {
         return Optional.empty();
     }
 
-
+    /**
+     * Deletes a comment from the database by its ID.
+     *
+     * @param id the ID of the comment to delete
+     * @return true if the comment was successfully deleted, false otherwise
+     */
     boolean delete(int id) {
         String sql = "DELETE FROM Comments WHERE id = ?";
         boolean deleted = false;
@@ -146,7 +185,12 @@ public class CommentDAO {
         return  new Comment(id, text, date, isbn, user);
     }
 
-
+    /**
+     * Retrieves all comments associated with a specific book ISBN.
+     *
+     * @param isbn the ISBN of the book to retrieve comments for
+     * @return a list of comments for the specified book
+     */
     List<Comment> findAllCommentOfISBN(long isbn) {
         List<Comment> comments = new ArrayList<>();
         String sql = """

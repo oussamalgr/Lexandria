@@ -12,13 +12,30 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * The RatingDAO class provides methods to interact with the 'rating' table in the database.
+ * It handles operations like saving, updating, retrieving, and deleting ratings for books.
+ */
 public class RatingDAO {
     private final Connection connection;
 
+
+    /**
+     * Constructs a new RatingDAO object.
+     *
+     * @param connection the database connection to be used for queries
+     */
     public RatingDAO(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "Connexion requise");
     }
 
+
+    /**
+     * Saves a rating to the database. If the rating already exists, it updates it; otherwise, it inserts a new one.
+     *
+     * @param rating the {@link Rating} object to save
+     * @return the ISBN of the book associated with the rating if successful, 0 if not
+     */
     long save(Rating rating) {
         long result = 0;
         String sql = "SELECT COUNT(*) FROM rating WHERE book_isbn = ? and num_user = ?";
@@ -101,7 +118,11 @@ public class RatingDAO {
         return updatedRows; // Retourne le nombre de lignes affectées
     }
 
-
+    /**
+     * Retrieves all ratings from the 'rating' table.
+     *
+     * @return a list of {@link Rating} objects representing all ratings in the database
+     */
     List<Rating> findAll() {
         List<Rating> ratings = new ArrayList<>();
         String sql = "SELECT * FROM rating";
@@ -127,6 +148,12 @@ public class RatingDAO {
         return ratings;
     }
 
+    /**
+     * Deletes a rating based on the ISBN of the book.
+     *
+     * @param isbn the ISBN of the book for which the rating should be deleted
+     * @return true if the rating was deleted successfully, false otherwise
+     */
     boolean delete(long isbn) {
         String sql = "DELETE FROM rating WHERE book_isbn = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -142,13 +169,5 @@ public class RatingDAO {
     }
 
 
-
-
-/*
-
-    List<Book> ratingRecommandations() {
-        return new ArrayList<>();
-    }
-     */
 
 }

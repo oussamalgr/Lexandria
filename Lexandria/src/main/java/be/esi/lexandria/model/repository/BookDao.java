@@ -13,17 +13,34 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Data Access Object (DAO) for managing books in the database.
+ * Provides methods for performing operations on book data.
+ */
 public class BookDao {
 
     private Connection connection;
     private DateTimeFormatter formatter;
 
+    /**
+     * Constructs a new BookDao with a given database connection.
+     * Initializes the connection and the date formatter used for parsing dates.
+     *
+     * @param connection the database connection to be used for SQL queries
+     */
     public BookDao(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "connection required");
         this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     }
 
+    /**
+     * Retrieves a book from the database using its ID (ISBN).
+     * Executes a query to find the book and returns it if found.
+     *
+     * @param ISBN the unique identifier of the book
+     * @return an Optional containing the book if found, otherwise Optional.empty()
+     */
     Optional<Book> findByID(long ISBN) {
         String SQLQuery = "SELECT * FROM books WHERE isbn = ?";
         try {
@@ -61,6 +78,13 @@ public class BookDao {
     }
 
 
+    /**
+     * Saves a book to the database if it does not already exist.
+     * Checks for an existing book by ISBN before inserting a new record.
+     *
+     * @param book the book to save
+     * @return true if the book was successfully saved, false if it already exists or an error occurred
+     */
     boolean save(Book book) {
         if (findByID(book.isbn()).isPresent()) {
             return false;
@@ -91,6 +115,13 @@ public class BookDao {
         }
     }
 
+
+    /**
+     * Deletes a book from the database using its ISBN.
+     *
+     * @param ISBN the unique identifier of the book to delete
+     * @return true if the book was successfully deleted, false otherwise
+     */
     boolean delete(long ISBN) {
         String SQLQuery = "DELETE FROM books where isbn = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(SQLQuery)) {
@@ -102,7 +133,11 @@ public class BookDao {
         }
     }
 
-
+    /**
+     * Retrieves all books stored in the database.
+     *
+     * @return a list of all books, or null if an error occurs
+     */
     List<Book> findAll() {
         List<Book> allBooks = new ArrayList<>();
         String SQLQuery = "SELECT * FROM books";
@@ -129,7 +164,7 @@ public class BookDao {
             }
 
         } catch (SQLException e) {
-            return null;
+            System.err.println("Error retrieving books");
         }
         return allBooks;
     }

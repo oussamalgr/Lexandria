@@ -14,20 +14,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-
+/**
+ * Data Access Object (DAO) class responsible for interacting with the `userbook` table in the database.
+ * Provides CRUD operations for managing the relationship between users and their books,
+ * including saving, retrieving, and updating user-specific book information, such as reading status, ratings,
+ * current page, and more.
+ */
 public class UserBookDao {
 
     private final Connection connection;
     private final DateTimeFormatter formatter;
 
-
+    /**
+     * Constructor that initializes the `UserBookDao` with the database connection.
+     *
+     * @param connection The connection to the database.
+     * @throws NullPointerException If the connection is null.
+     */
     public UserBookDao(Connection connection) {
         this.connection = Objects.requireNonNull(connection, "connection required");
         this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     }
     /**
-     * Save an userbook to the database
+     * Saves an userbook to the database
      * @param userBook userbook to be saved
      * @return true if successfully saved, false otherwise
      */
