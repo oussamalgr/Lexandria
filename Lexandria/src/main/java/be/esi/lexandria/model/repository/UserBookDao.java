@@ -27,7 +27,7 @@ public class UserBookDao {
 
     }
     /**
-     * Save a userbook to the database
+     * Save an userbook to the database
      * @param userBook userbook to be saved
      * @return true if successfully saved, false otherwise
      */
