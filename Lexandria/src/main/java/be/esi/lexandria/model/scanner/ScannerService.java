@@ -80,7 +80,7 @@ public class ScannerService {
      * @return The extracted text
      * @throws Exception If OCR scanning fails
      */
-    public String scanImage(File file) throws Exception {
+    private String scanImage(File file) throws Exception {
         try {
             return performOcrScan(file);
         } catch (Exception e) {
