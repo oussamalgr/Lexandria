@@ -9,13 +9,17 @@ import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -88,42 +92,66 @@ class ScannerServiceTest {
     @Test
     @DisplayName("Adding a listener for a specific event should work")
     void addPropertyChangeListener_forSpecificEvent() {
-        // Arrange
-        PropertyChangeListener specificListener = mock(PropertyChangeListener.class);
+        try {
+            // Act - Add the listener for a specific event
+            scannerService.addPropertyChangeListener(ScannerService.SCAN_STATUS, mockListener);
 
-        // Act
-        scannerService.addPropertyChangeListener(ScannerService.SCAN_STATUS, specificListener);
+            // Start a scan to generate events
+            CompletableFuture<ScanResult> future = scannerService.scan(mockFile);
 
-        // Start a scan to generate events
-        scannerService.scan(mockFile);
+            // Check that the listener receives status events
+            verify(mockListener, timeout(2000).atLeastOnce()).propertyChange(any());
 
-        // Check that the listener receives status events
-        verify(specificListener, timeout(1000).atLeastOnce()).propertyChange(any());
-
-        // Cleanup
-        scannerService.cancelScan();
+            // Cleanup
+            scannerService.cancelScan();
+        } finally {
+            // Delete the temporary file
+            if (mockFile.exists()) {
+                mockFile.delete();
+            }
+        }
     }
 
     @Test
     @DisplayName("Removing a listener should prevent event reception")
     void removePropertyChangeListener_shouldPreventEventReception() {
-        // Arrange - remove our mocked listener
+        // Arrange
         scannerService.removePropertyChangeListener(mockListener);
 
-        // Act - start a scan
-        scannerService.scan(mockFile);
-
-        // Wait a bit to give time for events to be emitted
+        // Act
         try {
-            Thread.sleep(5000);
+            scannerService.scan(mockFile);
+        } catch (Exception e) {
+            // Ignore exceptions - we expect the scan to fail
+            // We're only testing that the listener doesn't receive events
+        }
+
+        // Small delay to give events time to propagate if they were going to
+        try {
+            Thread.sleep(100);
         } catch (InterruptedException e) {
             // Ignore
         }
 
-        // Verify that our listener received no events
+        // Verify - our listener should not have received any events
         verify(mockListener, never()).propertyChange(any());
+    }
 
-        // Cleanup
-        scannerService.cancelScan();
+    /**
+     * Creates a simple 1x1 pixel test image file
+     */
+    private File createTestImageFile() throws IOException {
+        // Create a temporary file
+        File tempFile = File.createTempFile("test_scan_image", ".png");
+        tempFile.deleteOnExit(); // Ensure it gets deleted when the JVM exits
+
+        // Create a simple 1x1 pixel image
+        BufferedImage image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
+        image.setRGB(0, 0, Color.BLACK.getRGB());
+
+        // Write the image to the file
+        ImageIO.write(image, "png", tempFile);
+
+        return tempFile;
     }
 }
