@@ -21,7 +21,6 @@ class UserBookRepositoryTest {
     private Book book;
     private UserBook userBook;
     private static int CURRENT_USER = 111;
-    private static String USERNAME = "oussama";
 
     @BeforeEach
     void setUp() {
@@ -34,20 +33,18 @@ class UserBookRepositoryTest {
         userBook = new UserBook(book.isbn(), 2, 1, null, null, false,
                 CURRENT_USER, 0, 0, 0, 0, 0, 0);
         userBookDao = mock(UserBookDao.class);
-        ReadingStatus toRead = ReadingStatus.TO_READ;
-
         loadList();
         userBookRepository = new UserBookRepository(userBookDao);
     }
 
 
     private void loadList() {
-        when(userBookDao.findAll(USERNAME)).thenReturn(List.of(book));
-        when(userBookDao.findToReadBooks("oussama")).thenReturn(List.of(book));
-        when(userBookDao.findFavoriteBooks("oussama")).thenReturn(List.of());
-        when(userBookDao.findAbandonedBooks("oussama")).thenReturn(List.of());
-        when(userBookDao.findFinishedBooks("oussama")).thenReturn(List.of());
-        when(userBookDao.findInProgressBooks("oussama")).thenReturn(List.of());
+        when(userBookDao.findAll(CURRENT_USER)).thenReturn(List.of(book));
+        when(userBookDao.findToReadBooks(CURRENT_USER)).thenReturn(List.of(book));
+        when(userBookDao.findFavoriteBooks(CURRENT_USER)).thenReturn(List.of());
+        when(userBookDao.findAbandonedBooks(CURRENT_USER)).thenReturn(List.of());
+        when(userBookDao.findFinishedBooks(CURRENT_USER)).thenReturn(List.of());
+        when(userBookDao.findInProgressBooks(CURRENT_USER)).thenReturn(List.of());
 
 
     }
@@ -55,21 +52,21 @@ class UserBookRepositoryTest {
     @Test
     void testFindByIdSuccess() {
         System.out.println("testFindByIdSuccess");
-        when(userBookDao.findByID(book.isbn(), USERNAME)).thenReturn(Optional.of(book));
+        when(userBookDao.findByID(book.isbn(), CURRENT_USER)).thenReturn(Optional.of(book));
         Optional<Book> result = userBookRepository.findByID(book.isbn());
         assertTrue(result.isPresent());
         assertEquals(book, result.get());
-        verify(userBookDao, times((0))).findByID(book.isbn(), USERNAME);
+        verify(userBookDao, times((0))).findByID(book.isbn(), CURRENT_USER);
     }
 
 
     @Test
     void testFindByIdDoesNotExist() {
         System.out.println("testFindByIdDoesNotExist");
-        when(userBookDao.findByID(123456L, USERNAME)).thenReturn(Optional.empty());
+        when(userBookDao.findByID(123456L, CURRENT_USER)).thenReturn(Optional.empty());
         Optional<Book> result = userBookRepository.findByID(123456L);
         assertFalse(result.isPresent());
-        verify(userBookDao, times(1)).findByID(123456L, USERNAME);
+        verify(userBookDao, times(1)).findByID(123456L, CURRENT_USER);
     }
 
     @Test
@@ -94,22 +91,22 @@ class UserBookRepositoryTest {
     @Test
     void testFindUserBookByIDSuccess() {
         System.out.println("testFindUserBookByID");
-        when(userBookDao.findUserBookByID(book.isbn(), USERNAME)).thenReturn(Optional.of(userBook));
+        when(userBookDao.findUserBookByID(book.isbn(), CURRENT_USER)).thenReturn(Optional.of(userBook));
         Optional<UserBook> result = userBookRepository.findUserBookByID(userBook.getIsbn());
         assertTrue(result.isPresent());
         assertEquals(userBook, result.get());
-        verify(userBookDao, times((1))).findUserBookByID(userBook.getIsbn(), USERNAME);
+        verify(userBookDao, times((1))).findUserBookByID(userBook.getIsbn(), CURRENT_USER);
     }
 
     @Test
     void testUpdateStatusSuccess() {
         System.out.println("testUpdateStatusSuccess");
         ReadingStatus progress = ReadingStatus.IN_PROGRESS;
-        when(userBookDao.getStatus(book.isbn(), USERNAME)).thenReturn(ReadingStatus.IN_PROGRESS);
-        when(userBookDao.updateStatus(progress, book.isbn(), USERNAME)).thenReturn(true);
+        when(userBookDao.getStatus(book.isbn(), CURRENT_USER)).thenReturn(ReadingStatus.IN_PROGRESS);
+        when(userBookDao.updateStatus(progress, book.isbn(), CURRENT_USER)).thenReturn(true);
         boolean result = userBookRepository.updateStatus(progress, book.isbn());
         assertTrue(result);
-        verify(userBookDao, times((1))).updateStatus(progress, book.isbn(), USERNAME);
+        verify(userBookDao, times((1))).updateStatus(progress, book.isbn(), CURRENT_USER);
 
     }
 
@@ -118,21 +115,21 @@ class UserBookRepositoryTest {
         System.out.println("testUpdateStatusSuccess");
         ReadingStatus progress = ReadingStatus.IN_PROGRESS;
         long ISBN = 1111L;
-        when(userBookDao.getStatus(ISBN, USERNAME)).thenReturn(ReadingStatus.IN_PROGRESS);
-        when(userBookDao.updateStatus(progress, ISBN, USERNAME)).thenReturn(false);
+        when(userBookDao.getStatus(ISBN, CURRENT_USER)).thenReturn(ReadingStatus.IN_PROGRESS);
+        when(userBookDao.updateStatus(progress, ISBN, CURRENT_USER)).thenReturn(false);
         boolean result = userBookRepository.updateStatus(progress, ISBN);
         assertFalse(result);
-        verify(userBookDao, times((1))).updateStatus(progress, ISBN, USERNAME);
+        verify(userBookDao, times((1))).updateStatus(progress, ISBN, CURRENT_USER);
     }
 
 
     @Test
     void testUpdateFavoriteSuccess() {
         System.out.println("testUpdateFavoriteSuccess");
-        when(userBookDao.updateFavorite(1, book.isbn(), USERNAME)).thenReturn(true);
+        when(userBookDao.updateFavorite(1, book.isbn(), CURRENT_USER)).thenReturn(true);
         boolean result = userBookRepository.updateFavorite(1, book.isbn());
         assertTrue(result);
-        verify(userBookDao, times(1)).updateFavorite(1, book.isbn(), USERNAME);
+        verify(userBookDao, times(1)).updateFavorite(1, book.isbn(), CURRENT_USER);
 
     }
 
@@ -140,10 +137,10 @@ class UserBookRepositoryTest {
     void testUpdateFavoriteFailed() {
         System.out.println("testUpdateFavoriteFailed");
         long isbn = 1111L;
-        when(userBookDao.updateFavorite(1, isbn, USERNAME)).thenReturn(true);
+        when(userBookDao.updateFavorite(1, isbn, CURRENT_USER)).thenReturn(true);
         boolean result = userBookRepository.updateFavorite(1, isbn);
         assertTrue(result);
-        verify(userBookDao, times(1)).updateFavorite(1, isbn, USERNAME);
+        verify(userBookDao, times(1)).updateFavorite(1, isbn, CURRENT_USER);
 
     }
 
@@ -151,10 +148,10 @@ class UserBookRepositoryTest {
     void testUpdateCurrentPageSuccess() {
         System.out.println("testUpdateCurrentPageSuccess");
         int current_page = 5;
-        when(userBookDao.updateCurrentPage(book.isbn(), USERNAME, current_page)).thenReturn(true);
+        when(userBookDao.updateCurrentPage(book.isbn(), CURRENT_USER, current_page)).thenReturn(true);
         boolean result = userBookRepository.updateCurrentPage(book.isbn(), current_page);
         assertTrue(result);
-        verify(userBookDao, times(1)).updateCurrentPage(book.isbn(), USERNAME, current_page);
+        verify(userBookDao, times(1)).updateCurrentPage(book.isbn(), CURRENT_USER, current_page);
     }
 
     @Test
@@ -162,10 +159,10 @@ class UserBookRepositoryTest {
         System.out.println("testUpdateCurrentPageFailed");
         int current_page = 5;
         long isbn = 1234L;
-        when(userBookDao.updateCurrentPage(isbn, USERNAME, current_page)).thenReturn(false);
+        when(userBookDao.updateCurrentPage(isbn, CURRENT_USER, current_page)).thenReturn(false);
         boolean result = userBookRepository.updateCurrentPage(isbn, current_page);
         assertFalse(result);
-        verify(userBookDao, times(1)).updateCurrentPage(isbn, USERNAME, current_page);
+        verify(userBookDao, times(1)).updateCurrentPage(isbn, CURRENT_USER, current_page);
 
     }
 
@@ -194,10 +191,10 @@ class UserBookRepositoryTest {
     @Test
     void testFindAll() {
         System.out.println("testFindAll");
-        when(userBookDao.findAll(USERNAME)).thenReturn(List.of(book));
+        when(userBookDao.findAll(CURRENT_USER)).thenReturn(List.of(book));
         List<Book> books = userBookRepository.findAll();
         assertEquals(1, books.size());
-        verify(userBookDao, times(1)).findAll(USERNAME);
+        verify(userBookDao, times(1)).findAll(CURRENT_USER);
 
     }
 
@@ -250,36 +247,36 @@ class UserBookRepositoryTest {
 
         System.out.println("testUpdateDateFinished");
         LocalDate date = LocalDate.parse("2025-10-12",formatter);
-        when(userBookDao.update_date_finished(book.isbn(),USERNAME,date)).thenReturn(true);
+        when(userBookDao.update_date_finished(book.isbn(),CURRENT_USER,date)).thenReturn(true);
         boolean result = userBookRepository.update_date_finished(book.isbn(),date);
         assertTrue(result);
-        verify(userBookDao,times(1)).update_date_finished(book.isbn(),USERNAME,date);
+        verify(userBookDao,times(1)).update_date_finished(book.isbn(),CURRENT_USER,date);
     }
     @Test
     void testUpdateDateStarted(){
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         System.out.println("testUpdateDateStarted");
         LocalDate date = LocalDate.parse("2025-10-12",formatter);
-        when(userBookDao.update_date_started(book.isbn(),USERNAME,date)).thenReturn(true);
+        when(userBookDao.update_date_started(book.isbn(),CURRENT_USER,date)).thenReturn(true);
         boolean result = userBookRepository.update_date_started(book.isbn(),date);
         assertTrue(result);
-        verify(userBookDao,times(1)).update_date_started(book.isbn(),USERNAME,date);
+        verify(userBookDao,times(1)).update_date_started(book.isbn(),CURRENT_USER,date);
     }
     @Test
     void testDeleteSuccess(){
         System.out.println("testDeleteSuccess");
-        when(userBookDao.delete(book.isbn(),USERNAME)).thenReturn(true);
+        when(userBookDao.delete(book.isbn(),CURRENT_USER)).thenReturn(true);
         boolean result = userBookRepository.delete(book.isbn());
         assertTrue(result);
-        verify(userBookDao,times(1)).delete(book.isbn(),USERNAME);
+        verify(userBookDao,times(1)).delete(book.isbn(),CURRENT_USER);
     }
 
     @Test
     void testGetStatus(){
         System.out.println("testGetStatus");
-        when(userBookDao.getStatus(book.isbn(),USERNAME)).thenReturn(ReadingStatus.IN_PROGRESS);
+        when(userBookDao.getStatus(book.isbn(),CURRENT_USER)).thenReturn(ReadingStatus.IN_PROGRESS);
         ReadingStatus readingStatus = userBookRepository.get_status(book.isbn());
         assertEquals(ReadingStatus.IN_PROGRESS,readingStatus);
-        verify(userBookDao,times(1)).getStatus(book.isbn(),USERNAME);
+        verify(userBookDao,times(1)).getStatus(book.isbn(),CURRENT_USER);
     }
 }

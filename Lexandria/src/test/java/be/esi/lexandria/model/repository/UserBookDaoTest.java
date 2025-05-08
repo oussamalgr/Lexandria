@@ -130,7 +130,7 @@ class UserBookDaoTest {
     void testFindByIDSuccess(){
         System.out.println("testFindByIDSuccess");
         Optional<Book> expected = Optional.of(book);
-        Optional<Book> result = userBookInstance.findByID(book.isbn(),USERNAME);
+        Optional<Book> result = userBookInstance.findByID(book.isbn(),CURRENT_USER);
         assertEquals(expected,result);
     }
 
@@ -138,7 +138,7 @@ class UserBookDaoTest {
     void testFindByIDNonExistent(){
         System.out.println("testFindByIDSuccess");
         //user doesn't have the book in his library
-        Optional<Book> nonExistentBook = userBookInstance.findByID(123654123L,USERNAME);
+        Optional<Book> nonExistentBook = userBookInstance.findByID(123654123L,CURRENT_USER);
         assertEquals(Optional.empty(),nonExistentBook);
     }
 
@@ -146,7 +146,7 @@ class UserBookDaoTest {
     @Test
     void testFindAll(){
         System.out.println("testFindAll");
-        List<Book> allUserBook = userBookInstance.findAll(USERNAME);
+        List<Book> allUserBook = userBookInstance.findAll(CURRENT_USER);
         assertEquals(3, allUserBook.size());
 
     }
@@ -154,7 +154,7 @@ class UserBookDaoTest {
     @Test
     void testFindFinishedBooks(){
         System.out.println("testFindFinishedBooks");
-        List<Book> books  =  userBookInstance.findFinishedBooks(USERNAME);
+        List<Book> books  =  userBookInstance.findFinishedBooks(CURRENT_USER);
         assertEquals(1,books.size());
 
     }
@@ -162,41 +162,41 @@ class UserBookDaoTest {
     @Test
     void testFindToReadBooks(){
         System.out.println("testFindToReadBooks");
-        List<Book> books =  userBookInstance.findToReadBooks(USERNAME);
+        List<Book> books =  userBookInstance.findToReadBooks(CURRENT_USER);
         assertEquals(1,books.size());
     }
 
     @Test
     void findAbandonedBooks(){
         System.out.println("findAbandonedBooks");
-        List<Book> books =  userBookInstance.findAbandonedBooks(USERNAME);
+        List<Book> books =  userBookInstance.findAbandonedBooks(CURRENT_USER);
         assertTrue(books.isEmpty());
     }
 
     @Test
     void testFindInProgressBooks(){
         System.out.println("testFindInProgressBooks");
-        List<Book> books = userBookInstance.findInProgressBooks(USERNAME);
+        List<Book> books = userBookInstance.findInProgressBooks(CURRENT_USER);
         assertEquals(1,books.size());
     }
 
     @Test
     void testFindFavoriteBooks(){
         System.out.println("testFindFavoriteBooks");
-        List<Book> books = userBookInstance.findFavoriteBooks(USERNAME);
+        List<Book> books = userBookInstance.findFavoriteBooks(CURRENT_USER);
         assertEquals(1,books.size());
     }
 
     @Test
     void testUpdateCurrentPageSuccess(){
         System.out.println("testUpdateCurrentPage");
-        boolean result = userBookInstance.updateCurrentPage(book.isbn(),USERNAME,3);
+        boolean result = userBookInstance.updateCurrentPage(book.isbn(),CURRENT_USER,3);
         assertTrue(result);
     }
     @Test
     void testUpdateCurrentPageFail(){
         System.out.println("testUpdateCurrentPageFail");
-        boolean result = userBookInstance.updateCurrentPage(7801404436546L,USERNAME,5);
+        boolean result = userBookInstance.updateCurrentPage(7801404436546L,CURRENT_USER,5);
         assertFalse(result);
 
     }
@@ -205,22 +205,22 @@ class UserBookDaoTest {
     @Test
     void testUpdateFavoriteSuccess(){
         System.out.println("testUpdateFavoriteSuccess");
-        boolean addFav = userBookInstance.updateFavorite(1, book.isbn(),USERNAME);
+        boolean addFav = userBookInstance.updateFavorite(1, book.isbn(),CURRENT_USER);
         assertTrue(addFav);
-        boolean removeFav = userBookInstance.updateFavorite(0, book.isbn(),USERNAME);
+        boolean removeFav = userBookInstance.updateFavorite(0, book.isbn(),CURRENT_USER);
         assertTrue(removeFav);
     }
 
     @Test
     void testUpdateFavoriteFail(){
         System.out.println("testUpdateFavoriteFail");
-        boolean result = userBookInstance.updateFavorite(3, book.isbn(), USERNAME);
+        boolean result = userBookInstance.updateFavorite(3, book.isbn(), CURRENT_USER);
         assertFalse(result);
     }
     @Test
     void testUpdateStatusSuccess(){
         System.out.println("testUpdateStatusSuccess");
-        boolean result = userBookInstance.updateStatus(ReadingStatus.TO_READ,book.isbn(),USERNAME);
+        boolean result = userBookInstance.updateStatus(ReadingStatus.TO_READ,book.isbn(),CURRENT_USER);
         assertTrue(result);
     }
 
@@ -228,7 +228,7 @@ class UserBookDaoTest {
     void testUpdateStatusFailed(){
         System.out.println("testUpdateStatusFailed");
         //l'isbn 111111 n'est pas possédé par USERNAME
-        boolean result = userBookInstance.updateStatus(ReadingStatus.TO_READ,111111L,USERNAME);
+        boolean result = userBookInstance.updateStatus(ReadingStatus.TO_READ,111111L,CURRENT_USER);
         assertFalse(result);
     }
 
@@ -252,14 +252,14 @@ class UserBookDaoTest {
     void testUpdateDateFinishedSuccess(){
         System.out.println("testUpdateDateFinishedSuccess");
         LocalDate dateFinished = LocalDate.parse("2021-05-29", formatter);
-        boolean result = userBookInstance.update_date_finished(book.isbn(), USERNAME,dateFinished);
+        boolean result = userBookInstance.update_date_finished(book.isbn(), CURRENT_USER,dateFinished);
         assertTrue(result);
     }
     @Test
     void testUpdateDateFinishedFailed(){
         System.out.println("testUpdateDateFinishedFailed");
         LocalDate dateFinished = LocalDate.parse("2021-05-29", formatter);
-        boolean result = userBookInstance.update_date_finished(111111L, USERNAME,dateFinished);
+        boolean result = userBookInstance.update_date_finished(111111L, CURRENT_USER,dateFinished);
         assertFalse(result);
     }
 
@@ -267,21 +267,21 @@ class UserBookDaoTest {
     void testUpdateDateStartedSuccess(){
         System.out.println("testUpdateDateStartedSuccess");
         LocalDate dateStarted = LocalDate.parse("2021-05-29", formatter);
-        boolean result = userBookInstance.update_date_started(book.isbn(), USERNAME,dateStarted);
+        boolean result = userBookInstance.update_date_started(book.isbn(), CURRENT_USER,dateStarted);
         assertTrue(result);
     }
     @Test
     void testUpdateDateStartedFailed(){
         System.out.println("testUpdateDateStartedFailed");
         LocalDate dateStarted = LocalDate.parse("2021-05-29", formatter);
-        boolean result = userBookInstance.update_date_started(111111L, USERNAME,dateStarted);
+        boolean result = userBookInstance.update_date_started(111111L, CURRENT_USER,dateStarted);
         assertFalse(result);
     }
 
     @Test
     void testGetStatus(){
         System.out.println("testGetStatus");
-        ReadingStatus result = userBookInstance.getStatus(book.isbn(), USERNAME);
+        ReadingStatus result = userBookInstance.getStatus(book.isbn(), CURRENT_USER);
         assertEquals(ReadingStatus.IN_PROGRESS,result);
 
     }
@@ -290,14 +290,14 @@ class UserBookDaoTest {
     @Test
     void testDeleteBookSuccess(){
         System.out.println("testDeleteBookSuccess");
-        boolean deleted = userBookInstance.delete(book.isbn(),USERNAME);
+        boolean deleted = userBookInstance.delete(book.isbn(),CURRENT_USER);
         assertTrue(deleted);
 
     }
     @Test
     void testDeleteBookFailed(){
         System.out.println("testDeleteBookFailed");
-        boolean deleted = userBookInstance.delete(111111L,USERNAME);
+        boolean deleted = userBookInstance.delete(111111L,CURRENT_USER);
         assertFalse(deleted);
     }
 
@@ -305,7 +305,7 @@ class UserBookDaoTest {
     void findUserBookByID(){
         System.out.println("testDeleteBookFailed");
         Optional<UserBook> except = Optional.of(userBook);
-        Optional<UserBook> result = userBookInstance.findUserBookByID(book.isbn(),USERNAME);
+        Optional<UserBook> result = userBookInstance.findUserBookByID(book.isbn(),CURRENT_USER);
         assertEquals(except,result);
     }
 
