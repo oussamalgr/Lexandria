@@ -58,15 +58,15 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
 - T1 
    - Scénario : importation d'une photo.
    - Étape(s)
-      1. Cliquer sur le bouton "Importer un livre".
+      1. Cliquer sur le bouton "Scanner un livre".
       2. Sélectionner le fichier image.
    - Données d'entrée : 
       - Une photo (png,jpeg,jpg)
    - Résultat attendu : 
-      - Titre et auteur correctement extraits
+      - ISBN correctement extraits
       - Confirmation de l'importation du livre
       - Affichage du livre dans la bibliothèque personnelle.
-      - Les données correspondant au livre scanner  sont ajoutées à la base de données.
+      - Les données correspondant au livre scanner sont ajoutées à la base de données.
 
 
 - T2 
@@ -77,23 +77,15 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Données d'entrée : 
       -  une photo (png,jpg,jpeg)
    - Résultat attendu :
-        - L'ISBN est correctement détecté
+         - L'ISBN est correctement détecté
+         - Affichage du livre dans la bibliothèque personnelle.
+         - Les données correspondant au livre scanner sont ajoutées à la base de données.
 
 
-- T3 
-   - Scénario : Scanner une couverture d'un livre avec titre et auteur
-   - Étape(s) :
-      1. Importation de l'image
-      2. Lancer le scanning avec tesseract
-   - Données d'entrée : 
-      -  une photo (png,jpg,jpeg)
-   - Résultat attendu :
-        - Le titre et l'auteur sont correctement détectés
-
-- T4
+- T3
    - Scénario : importation d'une photo  illisible.
    - Étape(s) :
-      1. Cliquer sur le bouton "Importer un livre".
+      1. Cliquer sur le bouton "Scanner un livre".
       2. Sélectionner le fichier image.
    - Données d'entrée : 
             - Une image (png,jpeg,jpg)
@@ -101,38 +93,39 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu : 
       - Message d'erreur et prompt invitant l'utilisateur à réessayer
 
-- T5
+
+- T4
    - Scénario :  Rechercher un livre par titre
    - Étape(s) :
       1. Entrer le titre du/des livre(s) recherchés.
-      2. Valider celui-ci en cliquant sur le bouton "Rechercher".
+      2. Valider celui-ci en cliquant sur le bouton "Go".
    - Données d'entrée : 
       - Harry Potter
    - Résultat attendu :
       - Le(s) livre(s) correspondant(s) au filtre sont/est affiché(s).
 
-- T6
+
+- T5
    - Scénario :  Rechercher un livre par auteur
    - Étape(s) :
       1. Entrer l'auteur du/des livre(s) recherché(s).
       2. Valider celui-ci en cliquant sur le bouton "Rechercher".
    - Données d'entrée : 
-      - Victor Hugo
+      - row (pour J.K. Rowling)
    - Résultat attendu :
       - Le(s) livre(s) correspondant(s) au filtre sont/est affiché(s).
       
 
-- T7
+- T6
    - Scénario : Demarrage initial de l'application
    - Étape(s) : 
       - Lancer l'application
    - Données d'entrée :
       - Aucune
    - Résultat attendu :
-      - L’interface s’affiche correctement, aucun livre n'est affiché, tout est vierge et aucune erreur ne se produit.
+      - L’interface s’affiche correctement, se connecter/s'inscire puis aucun livre n'est affiché, tout est vierge et aucune erreur ne se produit.
 
-- T8 
-
+- T7 
    - Scénario : Démarrage de l'application après des ajouts de commentaires ou livres
    - Étape(s) : 
       - Lancer l'application 
@@ -141,19 +134,20 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultats attendu :
       - Les livres en base de données sont affichés au démarrage.
 
-- T9
 
+- T8
    - Scénario :  Supprimer un livre personnel
    - Étape(s):
-      1. Cliquer sur le bouton delete du livre à supprimer
+      1. Cliquer sur le bouton delete du livre à supprimer dans sa page de détails
       2. Confirmer la suppression
    - Données d'entrée :
       - Aucun
    - Résultat attendu :
-      - Livre disaru de la liste des livres personnels
-      - suppression du livre de la base de données
+      - Livre disparu de la liste des livres personnels
+      - suppression du livre de la base de données de l'utilisateur
 
-- T10 
+
+- T9 
    - Scénario : Changer l'état d'un livre
    - Étape(s):
          1. Passer un livre d'un état à un autre par exemple (toRead à finsihed) en selectionnant le bon paramètre.
@@ -163,7 +157,8 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
       - Livre n'apparait plus dans la liste des livres toRead (à lire)
       - Livre apparait dans la liste des livres finished. 
 
-- T11  
+
+- T10  
    - Scénario :  Ajouter un commentaire pour un livre
    - Étape(s) :
       1. Sélectionner un livre.
@@ -174,9 +169,10 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu : 
       - Le commentaire est ajouté à l’espace dédié du livre. 
       
-- T12
+
+- T11
    - Scénario : 
-   Un message informe qu'aucun livre n’a été trouvée dans la base de données car aucune correspondance avec le livre scanné/importé (Contexte : le titre et l’auteur ont bien été extraits, mais aucun livre correspondant n'a été trouvé) 
+   Ajouter un livre manuellement car le message du scan informe qu'aucun livre n’a été trouvée car aucune correspondance avec le livre scanné/importé/la complétion auto n'a été trouvé (l'isbn a bien été extrait, mais aucun livre correspondant n'a été trouvé) 
    - Étape(s) : 
       1. Cliquer sur le bouton "ajouter manuellement"
       2. Saisir le livre manuellement
@@ -193,8 +189,8 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
       - Le livre est ajouté à la bibliothèque personnelle de l'utilisateur
       - Le livre est ajouté à la base de données
 
-- T13
 
+- T12
    - Scénario :  Afficher les détails d'un livre
    - Étape(s) :
        -  Cliquer sur le livre souhaité dans la bibliothèque 
@@ -204,8 +200,7 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
       - Les informations détaillées du livre s’affichent correctement.
 
 
-- T14
-
+- T13
    - Scénario : Marquer un livre comme "Lecture en cours"
    - Étape(s) :
       1. Cliquer sur lecture en cours pour le livre souhaité
@@ -215,8 +210,8 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu :
       - Le livre apparaît dans la bonne section
 
-- T15
 
+- T14
    - Scénario : Marquer un livre comme "Lecture terminée"
    - Étape(s) :
       1. Cliquer sur "lecture terminée" pour le livre souhaité
@@ -226,7 +221,8 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu :
       - Le livre apparait dans la bonne section/historique avec la date de début et de fin
 
-- T16
+
+- T15
     - Scénario : Ajouter un livre aux favoris
    - Étape(s) :
       1. Cliquer sur "favori" sur le livre souhaité
@@ -236,73 +232,26 @@ Les tests fonctionnels élémentaires pour le projet sont les suivants :
    - Résultat attendu :
       - Le livre apparait dans la bonne section
 
-- T17
-   - Scénario : Afficher l'historique des lectures
-   - Étape(s) : 
-      1. Cliquez sur "historique des lectures".
-   - Données d'entrée
-      - Aucune
-   - Résultat attendu : 
-      - Les livres "lecture terminée" s'affichent avec leur bonne date de début et fin de lecture.
-   
-- T18 
-   - Scénario : Récuperer un livre dont l'ISBN est incorrect
-   - Étape(s) : 
-      1. Cliquer sur le bouton "ajouter manuellement"
-      2. Saisir le livre manuellement
-         * Titre du livre
-         * Nom de l'auteur
-         * ISBN
-      3. Valider en cliquant sur le bouton "Ajouter livre"
 
-   - Données d'entrée :
-      1. Auteur
-      2. Titre
-      3. ISBN
-   - Résultat attendu : 
-      - Le livre est ajouté à la bibliothèque personnelle de l'utilisateur
-      - Le livre est ajouté à la base de données
-
-
-- T19
-   - Scénario : Modifier un commentaire existant
-   - Étape(s) : 
-      1. Cliquer sur "Modifier"
-      2. Modifier le commentaire.
-      3. Cliquer sur valider.
-   - Données d'entrée :
-      - "Bonne surprise je recommande 10/10 !".
-   - Résultat attendu : 
-      - Commentaire modifié
-      - Commentaire dans la base de données modifié
-
-- T20
-   - Scénario : Supprimer un commentaire  existant
-   - Étape(s) : 
-      1. Cliquer sur "Supprimer".
-      2. Supprimer le commentaire.
-      3. Cliquer sur valider.
-   - Données d'entrée :
-      - Aucune
-   - Résultat attendu : 
-      - Commentaire supprimé et donc plus visible.
-      - Commentaire dans base de données supprimé.
-- T21
+- T16
    - Scénario : Noter un livre
    - Étape(s) :
       1. Sélectionner un livre dans la bibliothèque
       2. Cliquer sur "Noter ce livre".
       3. Attribuer une note pour différents critères, tels que : 
          - Romance
-         - Suspense
+         - Thriller
+         - Fun
+         - Pédagogie
+         - Fantasy
          - Originaltié
       4. Valider son choix en cliquant sur le bouton "Valider"
    - Données d'entrée : 
       - Notes pour les différents critères
    - Résultat attendu : 
       - Message De confirmation
-      - Le livre obtient une note visible par tous
-- T22 
+
+- T17
    - Scénario : Vérifier la disponibilité du livre en magasin (livre disponible)
    - Étape(s) : 
       1. cliquez sur le livre
@@ -376,25 +325,34 @@ Pour utiliser l'application, suivez les étape suivantes :
 
 1. Clonez ce repository :
    ```bash
-   git clone ...
+   git clone https://git.esi-bru.be/62227/4-prj-1-d-d-112-62727-62227.git
    ```
 
-2. Démarrez le projet en exécutant la commande 
-   ```bash
-   mvn ...
-   ```
+2. Exécutez le projet via la classe Main
 
-
-## Problèmes connus de l'application
-
-Lors de la réalisation des tests fonctionnels, nous avons constatés les problèmes suivants : 
-
-- ...
 
 ## Retrospective
 
-Nous avons constaté les différences suivantes entre le diagramme de classes imaginés au départ et l'implémentation réalisée : 
+La réalisation du projet **_Lexandria_** étant maintenant achevée, nous pouvons porter un regard critique sur les différences entre notre vision initiale et l'implémentation finale. Ce projet nous a permis d'en apprendre plus quant à divers aspects de la gestion d'un projet en groupe et le développement d'une application complète de A à Z, de l'analyse au code à la rétrospective.
 
-- ...
+Nous avons constaté les différences suivantes entre le diagramme de classes imaginé au départ et l'implémentation réalisée :
 
+- **_Complexité du scanner OCR_** : L'extraction d'informations à partir des couvertures de livres s'est avérée plus complexe que prévu. Initialement, nous
+pensions pouvoir extraire le titre et l'auteur directement depuis l'image de couverture, mais nous avons dû nous concentrer principalement sur l'extraction
+de l'ISBN, qui s'est révélée bien plus fiable contrairement à la paire titre/auteur qui présentait des patternes très variables (police, disposition, style, ...). Les
+classes _ISBNExtractor_ ainsi que _OCRScanner_ ont nécessité de nombreuses recherches, optimisations et méthodes pour gérer les erreurs d'OCR courantes.
+- **_Système de recommandation simplifié_** : Une de nos idées consistait à créer un algorithme de recommandation de livres, à l'origine censé être pertinent et
+relativement complexe, basé sur les notes des utilisateurs. Cette fonctionnalité n'a pas pu être pleinement réalisée. La version actuelle propose des recommandations
+basées sur une sélection aléatoire de livres que l'utilisateur ne possède pas encore, plutôt que sur une analyse de ses préférences et selon des statistiques des notes
+qu'il aurait attribué aux autres ouvrages de sa bibliothèque. Des méthodes telles que ratingRecommandations() avaient été préparées dans l'architecture initiale mais
+n'ont finalement pas été implémentées.
+- **_Ajout de fonctionnalités non prévues_** : Nous avons ajouté une fonctionnalité d'importation de fichiers CSV qui n'était pas explicitement mentionnée dans nos plans
+initiaux, mais qui s'est révélée être une bonne idée pour les utilisateurs ayant de grandes collections et voulant rapidement remplir leur bibliothèque virtuelle. Elle
+ajoute une touche personnalisée imprévue mais utile à la base de données.
+- **_Sécurité renforcée_** : Nous avons implémenté un système de gestion des mots de passe avec hachage et sel, un aspect qui n'était pas détaillé dans notre conception
+initiale mais qui s'est progressivement imposé comme un concept que nous voulions intégrer.
 
+En conclusion, malgré la simplification ou le report de certaines fonctionnalités initialement envisagées, le projet final offre une base solide répondant aux
+exigences et besoins du projet. De plus, les défis techniques rencontrés nous ont permis d'acquérir une bonne expérience en matière de développement en équipe via la
+gestion des versions et des branches de Git. Nous avons également pu obtenir plus d'expérience dans des concepts clés étudiés au cours tels que l'architecture (MVC/MVP),
+les bonnes pratiques (Loi de Demeter, SOLID), le FXML, les tests unitaires via jUnit et Mockito, la persistence de données et le multithreading.
