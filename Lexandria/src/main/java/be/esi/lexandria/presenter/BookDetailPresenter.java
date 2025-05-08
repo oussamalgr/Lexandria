@@ -321,6 +321,7 @@ public class BookDetailPresenter {
             if (isSaved) {
                 Label success = new Label("Livre enregistré avec succès !");
                 success.setStyle("-fx-text-fill: white;");
+                layout.getChildren().clear();
                 layout.getChildren().addAll(success, ok);
 
             } else {

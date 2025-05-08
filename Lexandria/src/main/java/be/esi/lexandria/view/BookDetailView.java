@@ -93,7 +93,7 @@ public class BookDetailView {
     }
 
     public void updateStatusInfo(String msg){
-        status.setText("Status : " + msg);
+        status.setText("Statut : " + msg);
     }
 
 

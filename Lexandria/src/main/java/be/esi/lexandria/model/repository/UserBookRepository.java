@@ -26,15 +26,14 @@ public class UserBookRepository {
     private final Map<Long, Book> inProgressCache;
     private final Map<Long, Book> abandonnedBookCache;
     private final Map<Long, Book> favoriteCache;
-    private String current_user;
-
+    private int CURRENT_USER;
 
     /**
      * Constructs a {@code UserBookRepository} instance, initializing the necessary
      * data access objects, caches, and loading the user's book data into memory.
      */
     UserBookRepository() {
-        this.current_user = UserManager.getUsername();
+        this.CURRENT_USER = UserManager.getUserId();
         Connection connection = ConnectionManager.getConnection();
         this.userBookDao = new UserBookDao(connection);
         this.bookCache = new ConcurrentHashMap<>();
@@ -62,19 +61,18 @@ public class UserBookRepository {
         this.inProgressCache = new ConcurrentHashMap<>();
         this.abandonnedBookCache = new ConcurrentHashMap<>();
         this.favoriteCache = new ConcurrentHashMap<>();
-        this.current_user = "oussama";
-
+        this.CURRENT_USER = 111;
         loadCache();
 
     }
 
     private void loadCache() {
-        userBookDao.findAll(current_user).forEach(book -> bookCache.put(book.isbn(), book));
-        userBookDao.findFavoriteBooks(current_user).forEach(book -> favoriteCache.put(book.isbn(), book));
-        userBookDao.findAbandonedBooks(current_user).forEach(book -> abandonnedBookCache.put(book.isbn(), book));
-        userBookDao.findInProgressBooks(current_user).forEach(book -> inProgressCache.put(book.isbn(), book));
-        userBookDao.findToReadBooks(current_user).forEach(book -> toReadBookCache.put(book.isbn(), book));
-        userBookDao.findFinishedBooks(current_user).forEach(book -> finishedBookCache.put(book.isbn(), book));
+        userBookDao.findAll(CURRENT_USER).forEach(book -> bookCache.put(book.isbn(), book));
+        userBookDao.findFavoriteBooks(CURRENT_USER).forEach(book -> favoriteCache.put(book.isbn(), book));
+        userBookDao.findAbandonedBooks(CURRENT_USER).forEach(book -> abandonnedBookCache.put(book.isbn(), book));
+        userBookDao.findInProgressBooks(CURRENT_USER).forEach(book -> inProgressCache.put(book.isbn(), book));
+        userBookDao.findToReadBooks(CURRENT_USER).forEach(book -> toReadBookCache.put(book.isbn(), book));
+        userBookDao.findFinishedBooks(CURRENT_USER).forEach(book -> finishedBookCache.put(book.isbn(), book));
 
     }
 
@@ -97,17 +95,17 @@ public class UserBookRepository {
      * Retrieves detailed information about a book in the current user's library
      * @param ISBN - Unique identifier of the book
      * @return Optional containing the UserBook with all user-specific data if found, empty Optional otherwise
-     * @see UserBookDao#findUserBookByID(long, String)
+     * @see UserBookDao#findUserBookByID(long, int)
      */
     Optional<UserBook> findUserBookByID(long ISBN) {
-        return userBookDao.findUserBookByID(ISBN, current_user);
+        return userBookDao.findUserBookByID(ISBN, CURRENT_USER);
     }
 
     /**
-     * @see UserBookDao#findByID(long, String)
+     * @see UserBookDao#findByID(long, int)
      */
     Optional<Book> findByID(long ISBN) {
-        return Optional.ofNullable(bookCache.get(ISBN)).or(() -> userBookDao.findByID(ISBN, current_user));
+        return Optional.ofNullable(bookCache.get(ISBN)).or(() -> userBookDao.findByID(ISBN, CURRENT_USER));
     }
 
 
@@ -116,11 +114,11 @@ public class UserBookRepository {
      * @param status - The new reading status to be set
      * @param isbn - Unique identifier of the book
      * @return true if the status was successfully updated, false otherwise
-     * @see UserBookDao#updateStatus(ReadingStatus, long, String)
+     * @see UserBookDao#updateStatus(ReadingStatus, long, int)
      */
     boolean updateStatus(ReadingStatus status, long isbn) {
-        ReadingStatus oldStatus = userBookDao.getStatus(isbn, current_user);
-        boolean isUpdated = userBookDao.updateStatus(status, isbn, current_user);
+        ReadingStatus oldStatus = userBookDao.getStatus(isbn, CURRENT_USER);
+        boolean isUpdated = userBookDao.updateStatus(status, isbn, CURRENT_USER);
         if (isUpdated) {
             switch (oldStatus) {
                 case TO_READ -> toReadBookCache.remove(isbn);
@@ -145,10 +143,10 @@ public class UserBookRepository {
      * @param isFavorite - Status to set (0 for not favorite, 1 for favorite)
      * @param isbn - Unique identifier of the book
      * @return true if the favorite status was successfully updated, false otherwise
-     * @see UserBookDao#updateFavorite(int, long, String)
+     * @see UserBookDao#updateFavorite(int, long, int)
      */
     boolean updateFavorite(int isFavorite, long isbn) {
-        boolean isUpdated = userBookDao.updateFavorite(isFavorite, isbn, current_user);
+        boolean isUpdated = userBookDao.updateFavorite(isFavorite, isbn, CURRENT_USER);
         if (isUpdated) {
             findByID(isbn).ifPresent(book -> favoriteCache.put(book.isbn(), book));
         }
@@ -161,10 +159,10 @@ public class UserBookRepository {
      * @param isbn - Unique identifier of the book
      * @param currentPage - New page number to be set
      * @return true if the page was successfully updated, false otherwise
-     * @see UserBookDao#updateCurrentPage(long, String, int)
+     * @see UserBookDao#updateCurrentPage(long, int, int)
      */
     boolean updateCurrentPage(long isbn, int currentPage) {
-        return userBookDao.updateCurrentPage(isbn, current_user, currentPage);
+        return userBookDao.updateCurrentPage(isbn, CURRENT_USER, currentPage);
     }
 
     /**
@@ -239,15 +237,7 @@ public class UserBookRepository {
         return new ArrayList<>(inProgressCache.values());
     }
 
-    /*
 
-
-
-    public int get_current_page(long ISBN) {
-        return userBookDao.get_current_page(ISBN, num_user);
-    }
-
- */
     /**
      * Retrieves all books marked as favorite from the cache
      * @return List of the user's favorite books
@@ -262,10 +252,10 @@ public class UserBookRepository {
      * @param ISBN - Unique identifier of the book
      * @param date_started - Date when the user started reading the book
      * @return true if the date was successfully updated, false otherwise
-     * @see UserBookDao#update_date_started(long, String, LocalDate)
+     * @see UserBookDao#update_date_started(long, int, LocalDate)
      */
     boolean update_date_started(long ISBN, LocalDate date_started) {
-        return userBookDao.update_date_started(ISBN, current_user, date_started);
+        return userBookDao.update_date_started(ISBN, CURRENT_USER, date_started);
     }
 
     /**
@@ -273,20 +263,20 @@ public class UserBookRepository {
      * @param ISBN - Unique identifier of the book
      * @param date_finished - Date when the user completed reading the book
      * @return true if the date was successfully updated, false otherwise
-     * @see UserBookDao#update_date_finished(long, String, LocalDate)
+     * @see UserBookDao#update_date_finished(long, int, LocalDate)
      */
     boolean update_date_finished(long ISBN, LocalDate date_finished) {
-        return userBookDao.update_date_finished(ISBN, current_user, date_finished);
+        return userBookDao.update_date_finished(ISBN, CURRENT_USER, date_finished);
     }
 
     /**
      * Removes a book from the user's library and clears it from all caches
      * @param ISBN - Unique identifier of the book
      * @return true if the book was successfully deleted, false otherwise
-     * @see UserBookDao#delete(long, String) - Delegates the actual deletion operation to this method
+     * @see UserBookDao#delete(long, int) - Delegates the actual deletion operation to this method
      */
     boolean delete(long ISBN) {
-        boolean isDeleted = userBookDao.delete(ISBN, current_user);
+        boolean isDeleted = userBookDao.delete(ISBN, CURRENT_USER);
         if (isDeleted) {
             deleteBooksFromCache(ISBN);
         }
@@ -316,10 +306,10 @@ public class UserBookRepository {
      * Retrieves the reading status of a specific book in the user's library
      * @param isbn - Unique identifier of the book
      * @return ReadingStatus object representing the current reading status, or null if not found
-     * @see UserBookDao#getStatus(long, String)
+     * @see UserBookDao#getStatus(long, int)
      */
     ReadingStatus get_status(long isbn) {
-        return userBookDao.getStatus(isbn, current_user);
+        return userBookDao.getStatus(isbn, CURRENT_USER);
     }
 
 }
