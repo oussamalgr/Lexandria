@@ -18,6 +18,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -109,7 +110,7 @@ public class BookDetailPresenter {
                     total_pages, suggestions, statut, commentView, commentField, currentPage,
                     secondTitle, startRead, endRead, settings);
             detailView.show(scene);
-            executor = Executors.newSingleThreadExecutor();
+            executor = Executors.newFixedThreadPool(3);
             loadDataAsync();
             detailView.closeThread(this::cleanup);
         } catch (IOException e) {
@@ -123,55 +124,53 @@ public class BookDetailPresenter {
      * Initializes and populates the UI components with book details retrieved from the data access layer.
      */
     private void loadDataAsync() {
-        CompletableFuture.runAsync(() -> {
-            Book book = bookdetail;
-            Platform.runLater(() -> {
-                updateBookDetails(book);
-                loadBookStatus(book.isbn());
-                loadAuthorBooks();
-                loadComments();
-            });
-        }, executor);
+        Book book = bookdetail;
+        // Utilisation des 3 threads  qui sont éxécutés  parallèlement et en arrière plan
+        CompletableFuture.runAsync(() -> updateBookDetailsAsync(book), executor);
+        CompletableFuture.runAsync(() -> loadBookStatusAsync(book.isbn()), executor);
+        CompletableFuture.runAsync(() -> loadAuthorBooksAsync(book.author(), book.isbn()), executor);
+        CompletableFuture.runAsync(() -> loadCommentsAsync(book.isbn()), executor);
+
     }
 
 
-    private void updateBookDetails(Book book) {
+    private void updateBookDetailsAsync(Book book) {
         try {
-            int curr_page = dataAccessFacade.getCurrentPage(book.isbn());
-            LocalDate started_book_read = dataAccessFacade.getStartedBookDate(book.isbn());
-            LocalDate ended_book_read = dataAccessFacade.getEndedBookDate(book.isbn());
-            detailView.setBookInfo(book.title(), book.summary(), book.author(), book.publishers(), book.nbPages(),
-                    curr_page, started_book_read, ended_book_read);
+            int currPage = dataAccessFacade.getCurrentPage(book.isbn());
+            LocalDate started = dataAccessFacade.getStartedBookDate(book.isbn());
+            LocalDate ended = dataAccessFacade.getEndedBookDate(book.isbn());
 
             String imageUrl = (book.image() == null || book.image().isEmpty()) ? DEFAULT_COVER : book.image();
-            loadImageAsync(cover, imageUrl);
+
+            Platform.runLater(() -> {
+                detailView.setBookInfo(book.title(), book.summary(), book.author(), book.publishers(),
+                        book.nbPages(), currPage, started, ended);
+                loadImageAsync(cover, imageUrl);
+            });
         } catch (Exception e) {
-            detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors de la mise à jour de l'interface");
-            System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
+            throw new RuntimeException("Erreur lors du chargement des détails du livre : " + e.getMessage(), e);
         }
     }
 
-    private void loadBookStatus(long isbn) {
+    private void loadBookStatusAsync(long isbn) {
         try {
             ReadingStatus status = dataAccessFacade.get_status(isbn);
-            final String statusMessage = convertingEnum(status);
-            statut.setText("Statut : " + statusMessage);
+            String statusMessage = convertingEnum(status);
+            Platform.runLater(() -> statut.setText("Statut : " + statusMessage));
         } catch (Exception e) {
-            System.err.println(": " + e.getMessage());
-            detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargement du statut");
-
+            throw new RuntimeException("Erreur lors du chargement du statut : " + e.getMessage(), e);
         }
     }
 
-    private void loadAuthorBooks() {
+    private void loadAuthorBooksAsync(String author, long currentIsbn) {
         try {
-            List<Book> books = dataAccessFacade.findBookByAuthor(bookdetail.author());
-            authorBooks = new ArrayList<>(books);
-            authorBooks.removeIf(b -> b.isbn() == bookdetail.isbn());
-            initSuggestedBooks();
+            List<Book> books = dataAccessFacade.findBookByAuthor(author);
+            books.removeIf(b -> b.isbn() == currentIsbn);
+            this.authorBooks = new ArrayList<>(books);
+
+            Platform.runLater(this::initSuggestedBooks);
         } catch (Exception e) {
-            System.err.println("Erreur lors du chargement des livres de l'auteur: " + e.getMessage());
-            detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors du chargements des livres de l'auteur");
+            throw new RuntimeException("Erreur lors du chargement des livres de l'auteur : " + e.getMessage(), e);
         }
     }
 
@@ -191,10 +190,7 @@ public class BookDetailPresenter {
     }
 
     private void initSuggestedBooks() {
-
         booksContainer.getChildren().clear();
-        authorBooks.removeIf(book -> book.isbn() == bookdetail.isbn());
-
         if (authorBooks.isEmpty()) {
             VBox emptyMessage = createEmptyState();
             detailView.addBookToContainer(emptyMessage);
@@ -476,7 +472,7 @@ public class BookDetailPresenter {
                 boolean updated = dataAccessFacade.updateStatus(bookdetail.isbn(), selectedStatus);
                 if (updated) {
                     detailView.updateStatusInfo(convertingEnum(selectedStatus));
-                    updateBookDetails(bookdetail);
+                    updateBookDetailsAsync(bookdetail);
                     modalStage.close();
                 } else {
                     detailView.showAlert(Alert.AlertType.WARNING, "Erreur", "Erreir lors de la mise à jour du statut");
@@ -604,7 +600,7 @@ public class BookDetailPresenter {
         buttonBox.setEffect(boxShadow);
 
         buttonBox.setOnMouseClicked(event -> randomRefreshBooks());
-        buttonBox.setCursor(javafx.scene.Cursor.HAND);
+        buttonBox.setCursor(Cursor.HAND);
 
         return buttonBox;
     }
@@ -633,7 +629,7 @@ public class BookDetailPresenter {
         Comment comment = new Comment(0, comment_text, date_comment, bookdetail.isbn(), UserManager.getUserId());
         if (dataAccessFacade.saveComment(comment)) {
             commentView.getChildren().clear();
-            loadComments();
+            loadCommentsAsync(comment.getBook_isbn());
 
         } else {
             detailView.showAlert(Alert.AlertType.ERROR, "Commentaire no envoyé", "Erreur lors de l'envoie du commentaire");
@@ -641,28 +637,27 @@ public class BookDetailPresenter {
 
     }
 
-    private void loadComments() {
-        List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(bookdetail.isbn());
-        if (allComments.isEmpty()) {
-            VBox emptyCommentBox = createEmptyCommentState();
-            detailView.addCommentsToContainer(emptyCommentBox);
-            return;
+    private void loadCommentsAsync(long isbn) {
+        try {
+            List<Comment> allComments = dataAccessFacade.findAllCommentByISBN(isbn);
+
+            allComments.sort((c1, c2) -> {
+                int dateCompare = c2.getComment_date().compareTo(c1.getComment_date());
+                return dateCompare == 0 ? Integer.compare(c2.getId(), c1.getId()) : dateCompare;
+            });
+
+            Platform.runLater(() -> {
+                if (allComments.isEmpty()) {
+                    detailView.addCommentsToContainer(createEmptyCommentState());
+                } else {
+                    allComments.forEach(comment ->
+                            detailView.addCommentsToContainer(createCommentBox(comment))
+                    );
+                }
+            });
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur lors du chargement des commentaires : " + e.getMessage(), e);
         }
-
-        allComments.sort((comment1, comment2) -> {
-            int dateCompare = comment2.getComment_date().compareTo(comment1.getComment_date());
-
-            if (dateCompare == 0) {
-                return Integer.compare(comment2.getId(), comment1.getId());
-            }
-
-            return dateCompare;
-        });
-        for (Comment comment : allComments) {
-            VBox commentBox = createCommentBox(comment);
-            detailView.addCommentsToContainer(commentBox);
-        }
-
     }
 
     private VBox createEmptyCommentState() {
@@ -845,8 +840,8 @@ public class BookDetailPresenter {
             try {
                 int current_page = Integer.parseInt(currentPageInput.getText());
                 if (dataAccessFacade.updateCurrentPage(bookdetail.isbn(), current_page)) {
-                    loadBookStatus(bookdetail.isbn());
-                    updateBookDetails(bookdetail);
+                    loadBookStatusAsync(bookdetail.isbn());
+                    updateBookDetailsAsync(bookdetail);
                 } else {
                     detailView.showAlert(Alert.AlertType.WARNING, "Attention", "Vous avez dépassé le nombre de pages total !");
                 }
@@ -891,7 +886,7 @@ public class BookDetailPresenter {
                         detailView.showAlert(Alert.AlertType.WARNING, "Date incorrecte", "Merci de ne pas finir un livre avant de l'avoir commencé");
                     }
                 }
-                updateBookDetails(bookdetail);
+                updateBookDetailsAsync(bookdetail);
             }
         });
 
