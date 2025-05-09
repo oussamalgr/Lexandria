@@ -108,10 +108,10 @@ class CommentRepositoryTest {
     @Test
     void testFindAllByISBN(){
         System.out.println("testFindAllByISBN");
-        when(commentDAO.findAllCommentOfISBN(comment.getBook_isbn())).thenReturn(List.of(comment));
+        when(commentDAO.findAllCommentsOfISBN(comment.getBook_isbn())).thenReturn(List.of(comment));
         List<Comment> allBooks = commentRepository.findAllbyISBN(comment.getBook_isbn());
         assertEquals(1,allBooks.size());
-        verify(commentDAO,times(1)).findAllCommentOfISBN(comment.getBook_isbn());
+        verify(commentDAO,times(1)).findAllCommentsOfISBN(comment.getBook_isbn());
     }
 
 }
