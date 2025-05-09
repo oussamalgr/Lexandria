@@ -107,14 +107,7 @@ class UserDaoTest {
         assertFalse(result);
     }
 
-    @Test
-    void testFindCredentialsByPseudoSuccess(){
-        System.out.println("testFindCredentialsByPseudoSuccess");
-        Optional<UserDTO> userDTO = userDAOInstance.findCredentialsByPseudo("Oussama");
-        assertNotNull(userDTO.get().getHashedPassword());
-        assertNotNull(userDTO.get().getSalt());
 
-    }
 
     @Test
     void findIdByPseudoSuccess(){

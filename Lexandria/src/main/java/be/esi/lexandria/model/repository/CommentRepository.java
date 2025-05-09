@@ -5,7 +5,6 @@ import be.esi.lexandria.model.dto.Comment;
 import java.sql.Connection;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 /**
  * Repository for managing comments. This class acts as an intermediary between the data access layer (DAO)
@@ -111,8 +110,8 @@ public class CommentRepository {
      * @param isbn the ISBN of the book whose comments are to be retrieved
      * @return a list of comments associated with the specified ISBN
      */
-    public List<Comment>findAllbyISBN(long isbn){
-      return  commentDAO.findAllCommentOfISBN(isbn);
+     List<Comment>findAllbyISBN(long isbn){
+      return  commentDAO.findAllCommentsOfISBN(isbn);
     }
 
     private void close() {

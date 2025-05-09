@@ -33,6 +33,7 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
+
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -48,29 +49,44 @@ import static javafx.stage.Modality.WINDOW_MODAL;
 
 public class BookDetailPresenter {
 
-    @FXML private ImageView cover;
-    @FXML private Label title;
-    @FXML private Label summary;
-    @FXML private Label author;
-    @FXML private HBox booksContainer;
-    @FXML private Label publisher;
-    @FXML private Label total_pages;
-    @FXML private Label suggestions;
-    @FXML private Label startRead;
-    @FXML private Label endRead;
-    @FXML private Label statut;
-    @FXML private TextArea commentField;
-    @FXML private Label secondTitle;
-    @FXML private VBox commentView;
-    @FXML private Label currentPage;
-    @FXML private Label settings;
+    @FXML
+    private ImageView cover;
+    @FXML
+    private Label title;
+    @FXML
+    private Label summary;
+    @FXML
+    private Label author;
+    @FXML
+    private HBox booksContainer;
+    @FXML
+    private Label publisher;
+    @FXML
+    private Label total_pages;
+    @FXML
+    private Label suggestions;
+    @FXML
+    private Label startRead;
+    @FXML
+    private Label endRead;
+    @FXML
+    private Label statut;
+    @FXML
+    private TextArea commentField;
+    @FXML
+    private Label secondTitle;
+    @FXML
+    private VBox commentView;
+    @FXML
+    private Label currentPage;
+    @FXML
+    private Label settings;
 
     private WebSearcher webSearcher;
     private BookDetailView detailView;
     private List<Book> authorBooks;
     private Book bookdetail;
     private final DataAccessFacade dataAccessFacade;
-    private ExecutorService imageLoadExecutor;
     private ExecutorService executor;
     private static final String DEFAULT_COVER = BookDetailPresenter.class.getResource("/be/esi/lexandria/lexandria/default_image/book-cover-unavailable.png").toString();
     private final int BOOKS_PER_PAGE = 6;
@@ -81,7 +97,7 @@ public class BookDetailPresenter {
         this.bookdetail = book;
         loadFXML();
     }
-    
+
     private void loadFXML() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/be/esi/lexandria/lexandria/detailpage.fxml"));
@@ -94,8 +110,6 @@ public class BookDetailPresenter {
                     secondTitle, startRead, endRead, settings);
             detailView.show(scene);
             executor = Executors.newSingleThreadExecutor();
-            // créée 3 threads => utile pour charger les images
-            imageLoadExecutor = Executors.newFixedThreadPool(3);
             loadDataAsync();
             detailView.closeThread(this::cleanup);
         } catch (IOException e) {
@@ -114,7 +128,7 @@ public class BookDetailPresenter {
             Platform.runLater(() -> {
                 updateBookDetails(book);
                 loadBookStatus(book.isbn());
-                loadAuthorBooks(book.author());
+                loadAuthorBooks();
                 loadComments();
             });
         }, executor);
@@ -130,11 +144,9 @@ public class BookDetailPresenter {
                     curr_page, started_book_read, ended_book_read);
 
             String imageUrl = (book.image() == null || book.image().isEmpty()) ? DEFAULT_COVER : book.image();
-            System.out.println("Cover : "+cover);
-            System.out.println("imageUrl" + imageUrl);
             loadImageAsync(cover, imageUrl);
         } catch (Exception e) {
-            detailView.showAlert(Alert.AlertType.ERROR,"Erreur","Erreur lors de la mise à jour de l'interface");
+            detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "Erreur lors de la mise à jour de l'interface");
             System.err.println("Erreur lors de la mise à jour de l'interface: " + e.getMessage());
         }
     }
@@ -151,7 +163,7 @@ public class BookDetailPresenter {
         }
     }
 
-    private void loadAuthorBooks(String authorName) {
+    private void loadAuthorBooks() {
         try {
             List<Book> books = dataAccessFacade.findBookByAuthor(bookdetail.author());
             authorBooks = new ArrayList<>(books);
@@ -392,12 +404,12 @@ public class BookDetailPresenter {
 
 
     private void loadImageAsync(ImageView imageView, String imageUrl) {
-        imageLoadExecutor.submit(() -> {
+        executor.submit(() -> {
             try {
                 final Image image;
                 String url = (imageUrl != null) ? imageUrl : DEFAULT_COVER;
                 image = ImageUtils.getImage(url);
-                Platform.runLater(() -> imageView.setImage(image));
+                imageView.setImage(image);
             } catch (Exception e) {
                 detailView.showAlert(Alert.AlertType.ERROR, "Erreur", "impossible du chargement de certaine image");
                 System.err.println("Erreur de chargement d'image: " + e.getMessage());
@@ -467,7 +479,7 @@ public class BookDetailPresenter {
                     updateBookDetails(bookdetail);
                     modalStage.close();
                 } else {
-                    detailView.showAlert(Alert.AlertType.WARNING,"Erreur","Erreir lors de la mise à jour du statut");
+                    detailView.showAlert(Alert.AlertType.WARNING, "Erreur", "Erreir lors de la mise à jour du statut");
 
                     System.err.println("Échec de mise à jour du statut.");
                 }
@@ -562,7 +574,6 @@ public class BookDetailPresenter {
     @FXML
     private void backToMain() {
         cleanup();
-        Stage mainStage = new Stage();
         MainView mainView = new MainView(detailView.getStage());
         MainPresenter mainPresenter = new MainPresenter(mainView, dataAccessFacade);
 
@@ -600,8 +611,8 @@ public class BookDetailPresenter {
 
 
     private void cleanup() {
+
         executor.shutdown();
-        imageLoadExecutor.shutdown();
     }
 
     private void openNewDetailView(Book book) {

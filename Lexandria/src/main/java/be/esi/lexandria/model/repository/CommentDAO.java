@@ -191,7 +191,7 @@ public class CommentDAO {
      * @param isbn the ISBN of the book to retrieve comments for
      * @return a list of comments for the specified book
      */
-    List<Comment> findAllCommentOfISBN(long isbn) {
+    List<Comment> findAllCommentsOfISBN(long isbn) {
         List<Comment> comments = new ArrayList<>();
         String sql = """
                 SELECT id,comment_text,comment_date,pseudo,book_isbn,NumUser

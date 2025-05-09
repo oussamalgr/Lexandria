@@ -119,33 +119,6 @@ public class UserDao {
 
 
     /**
-     * Retrieves the credentials (username, hashed password, and salt) of a user by their pseudo (username).
-     *
-     * @param pseudo the pseudo (username) of the user
-     * @return an Optional containing the user if found, or an empty Optional if not
-     */
-     Optional<UserDTO> findCredentialsByPseudo(String pseudo) {
-        String SQLQuery = "select * from users where lower(pseudo) = lower(?)";
-        try {
-            PreparedStatement pstmt = connection.prepareStatement(SQLQuery);
-            pstmt.setString(1, pseudo);
-            ResultSet result = pstmt.executeQuery();
-            {
-                if (!result.next()) {
-                    return Optional.empty();
-                }
-                String username = result.getString("pseudo");
-                String hashed_password = result.getString("hashed_password");
-                String salt = result.getString("salt");
-                UserDTO user = new UserDTO(username,hashed_password,salt);
-                return Optional.of(user);
-            }
-        } catch (SQLException e) {
-            return Optional.empty();
-        }
-    }
-
-    /**
      * Retrieves the user ID for a given username.
      *
      * @param username the username to find the ID for

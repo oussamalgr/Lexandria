@@ -182,7 +182,7 @@ class CommentDAOTest {
         LocalDate publishDate = LocalDate.parse("2021-05-29", dateTimeFormatter);
         Comment comment1 = new Comment(2, "autre commentaire", publishDate, comment.getBook_isbn(), CURRENT_USER);
         commentDAOInstance.save(comment1);
-        List<Comment> allISBNComments = commentDAOInstance.findAllCommentOfISBN(this.comment.getBook_isbn());
+        List<Comment> allISBNComments = commentDAOInstance.findAllCommentsOfISBN(this.comment.getBook_isbn());
         assertEquals(2, allISBNComments.size());
     }
 
