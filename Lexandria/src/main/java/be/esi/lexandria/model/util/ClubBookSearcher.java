@@ -12,12 +12,8 @@ import java.net.URISyntaxException;
  */
 public class ClubBookSearcher implements WebSearcher {
 
-    /**
-     * Builds a Club search URL using the provided ISBN.
-     *
-     * @param ISBN The ISBN of the book to search for.
-     * @return A complete URL that performs a search on Club for the given ISBN.
-     */
+
+    @Override
     public String buildSearchUrl(String ISBN) {
         return "https://www.club.be/c/search?filter=search(" + ISBN +
                ")&page=1&page_size=24&sort=RelevanceClub&sort_type=desc";

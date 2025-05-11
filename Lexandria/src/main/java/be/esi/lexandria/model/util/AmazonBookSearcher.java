@@ -16,12 +16,8 @@ import java.nio.charset.StandardCharsets;
 public class AmazonBookSearcher implements WebSearcher{
 
 
-    /**
-     * Builds a Amazon search URL using the provided ISBN.
-     *
-     * @param ISBN The ISBN of the book to search for.
-     * @return A complete URL that performs a search on Amazon for the given ISBN.
-     */
+
+    @Override
     public String buildSearchUrl(String ISBN) {
         return "https://www.amazon.fr/s?k=" + URLEncoder.encode(ISBN, StandardCharsets.UTF_8);
     }

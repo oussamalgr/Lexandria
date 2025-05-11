@@ -160,11 +160,13 @@ public class BookDetailView {
      * @param cover the book view to add
      */
     public void addBookToContainer(VBox cover){
-
         booksContainer.getChildren().add(cover);
 
     }
 
+    public void setStatus(String text){
+        status.setText(text);
+    }
 
     /**
      * Displays an alert dialog.

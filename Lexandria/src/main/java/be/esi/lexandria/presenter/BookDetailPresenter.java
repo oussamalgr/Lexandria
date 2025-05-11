@@ -114,7 +114,6 @@ public class BookDetailPresenter {
             loadDataAsync();
             detailView.closeThread(this::cleanup);
         } catch (IOException e) {
-            e.printStackTrace();
             System.err.println("Erreur lors du chargement  de la vue de connexion: " + e.getMessage());
         }
     }
@@ -149,7 +148,7 @@ public class BookDetailPresenter {
                 loadImageAsync(cover, imageUrl);
             });
         } catch (Exception e) {
-            throw new RuntimeException("Erreur lors du chargement des détails du livre : " + e.getMessage(), e);
+            System.err.println("Erreur lors du chargement des détails du livre : " + e.getMessage());
         }
     }
 
@@ -157,9 +156,10 @@ public class BookDetailPresenter {
         try {
             ReadingStatus status = dataAccessFacade.get_status(isbn);
             String statusMessage = convertingEnum(status);
-            Platform.runLater(() -> statut.setText("Statut : " + statusMessage));
+            Platform.runLater(() ->
+                    detailView.setStatus("Statut : " + statusMessage));
         } catch (Exception e) {
-            throw new RuntimeException("Erreur lors du chargement du statut : " + e.getMessage(), e);
+            System.err.println("Erreur lors du chargement du statut : " + e.getMessage());
         }
     }
 
@@ -171,7 +171,7 @@ public class BookDetailPresenter {
 
             Platform.runLater(this::initSuggestedBooks);
         } catch (Exception e) {
-            throw new RuntimeException("Erreur lors du chargement des livres de l'auteur : " + e.getMessage(), e);
+            System.err.println("Erreur lors du chargement des livres de l'auteur : " + e.getMessage());
         }
     }
 

@@ -16,12 +16,8 @@ import java.nio.charset.StandardCharsets;
  */
 public class FnacBookSearcher implements WebSearcher{
 
-    /**
-     * Builds a Fnac search URL using the provided ISBN.
-     *
-     * @param ISBN The ISBN of the book to search for.
-     * @return A complete URL that performs a search on Fnac for the given ISBN.
-     */
+
+    @Override
     public String buildSearchUrl(String ISBN) {
         return "https://www.fnac.com/SearchResult/ResultList.aspx?Search="
                + URLEncoder.encode(ISBN, StandardCharsets.UTF_8);

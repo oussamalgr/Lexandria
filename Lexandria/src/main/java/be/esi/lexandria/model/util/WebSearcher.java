@@ -8,4 +8,12 @@ public interface WebSearcher {
      * @param ISBN The ISBN of the book to search for.
      */
     void  getBookResults(String ISBN);
+
+    /**
+     * Builds a website search URL using the provided ISBN.
+     *
+     * @param ISBN The ISBN of the book to search for.
+     * @return A complete URL that performs a search on Fnac for the given ISBN.
+     */
+    String buildSearchUrl(String ISBN);
 }
