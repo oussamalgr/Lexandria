@@ -110,7 +110,7 @@ public class BookDetailPresenter {
                     total_pages, suggestions, statut, commentView, commentField, currentPage,
                     secondTitle, startRead, endRead, settings);
             detailView.show(scene);
-            executor = Executors.newFixedThreadPool(3);
+            executor = Executors.newSingleThreadExecutor();
             loadDataAsync();
             detailView.closeThread(this::cleanup);
         } catch (IOException e) {
@@ -125,11 +125,12 @@ public class BookDetailPresenter {
      */
     private void loadDataAsync() {
         Book book = bookdetail;
-        // Utilisation des 3 threads  qui sont éxécutés  parallèlement et en arrière plan
-        CompletableFuture.runAsync(() -> updateBookDetailsAsync(book), executor);
-        CompletableFuture.runAsync(() -> loadBookStatusAsync(book.isbn()), executor);
-        CompletableFuture.runAsync(() -> loadAuthorBooksAsync(book.author(), book.isbn()), executor);
-        CompletableFuture.runAsync(() -> loadCommentsAsync(book.isbn()), executor);
+        CompletableFuture.runAsync(() -> {
+            updateBookDetailsAsync(book);
+            loadBookStatusAsync(book.isbn());
+            loadAuthorBooksAsync(book.author(), book.isbn());
+            loadCommentsAsync(book.isbn());
+        }, executor);
 
     }
 
@@ -228,7 +229,6 @@ public class BookDetailPresenter {
                 final VBox bookBox = createBookBox(book);
                 newBookBoxes.add(bookBox);
             }
-
             // Ajouter le bouton de rafraîchissement si nécessaire
             final VBox refreshButton = shuffledBooks.size() > BOOKS_PER_PAGE ?
                     createRandomRefreshButton() : null;
